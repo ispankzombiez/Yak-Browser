@@ -1,0 +1,136 @@
+<resources>
+    <string name="error_message">No se pudo cargar el juego.\nComprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="retry">Reintentar</string>
+    <string name="no_browser_found">No se encontró un navegador para abrir este enlace</string>
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_main_tab">General</string>
+    <string name="settings_notifications_tab">Notificaciones</string>
+    <string name="orientation_warning_title">¿Activar el modo vertical?</string>
+    <string name="orientation_warning_message">El equipo de desarrollo diseñó el juego para el modo horizontal. Forzar el modo vertical puede causar efectos imprevistos. El equipo de desarrollo no se hace responsable de los errores causados al forzar el modo vertical. ¿Quieres continuar?</string>
+    <string name="orientation_warning_continue">Continuar</string>
+    <string name="notification_permission_title">Permitir notificaciones</string>
+    <string name="notification_permission_enable">Activar</string>
+    <string name="notification_permission_granted">Permitidas</string>
+    <string name="notification_permission_enable_description">Activar notificaciones</string>
+    <string name="notification_permission_granted_description">Permiso de notificaciones concedido</string>
+    <string name="notification_settings_unavailable">No se pudieron abrir los ajustes de notificaciones. Permite las notificaciones de YakBrowser en los ajustes del dispositivo.</string>
+    <string name="disclaimer_title">Aviso de aplicación no oficial</string>
+    <string name="disclaimer_message">YakBrowser es una aplicación no oficial creada y mantenida por miembros independientes de la comunidad y aficionados. No está afiliada, respaldada ni vinculada a Yakkamon ni a su equipo de desarrollo.</string>
+    <string name="disclaimer_acknowledge">Entendido</string>
+    <string name="battle_notification_title">¡Nuevos desafíos de combate!</string>
+    <string name="battle_notification_text">Hay nuevos desafíos disponibles en Combates.</string>
+    <string name="shortcut_settings_short">Ajustes</string>
+    <string name="shortcut_settings_long">Ajustes de YakBrowser</string>
+    <string name="shortcut_reload_short">Recargar</string>
+    <string name="shortcut_reload_long">Recargar juego</string>
+    <string name="test_notification_sent">Notificación de prueba enviada</string>
+    <string name="test_notification_blocked">Las notificaciones están bloqueadas. Permítelas para YakBrowser en los ajustes del dispositivo.</string>
+    <string name="exact_alarm_unavailable">No se pudo abrir el ajuste de alarmas exactas. Permite «Alarmas y recordatorios» para YakBrowser en los ajustes del dispositivo.</string>
+    <string name="no_email_app">No se encontró una aplicación de correo</string>
+    <string name="farm_reminder_title">Revisa tu granja</string>
+    <string name="farm_reminder_text">Puede que un Yakkamon salvaje esté a punto de aparecer en tu granja. Su llegada no está garantizada.</string>
+    <string name="safari_notification_title">Han aparecido nuevos Yakkamon</string>
+    <string name="safari_notification_text">Busca nuevos Yakkamon en Safari.</string>
+    <string name="settings_languages_tab">Idiomas</string>
+    <string name="app_language">Idioma de la aplicación</string>
+    <string name="language_system_default">Predeterminado del sistema</string>
+    <string name="language_scope">Cambia los menús, diálogos y notificaciones de YakBrowser. No cambia el idioma del juego.</string>
+    <string name="orientation_lock_title">Bloquear orientación</string>
+    <string name="orientation_lock_off">Sigue la rotación del dispositivo; envía la orientación real al sitio</string>
+    <string name="orientation_lock_on">El juego permanece en vertical (el sitio recibe la orientación horizontal)</string>
+    <string name="settings_access_title">Acceso a los ajustes</string>
+    <string name="settings_access_off">Se muestra el botón flotante de ajustes en el juego</string>
+    <string name="settings_access_on">Botón flotante oculto; abre los ajustes desde Información de la aplicación en tu dispositivo</string>
+    <string name="keep_screen_on_title">Mantener pantalla encendida</string>
+    <string name="keep_screen_on_off">La pantalla puede apagarse mientras el juego está abierto</string>
+    <string name="keep_screen_on_on">La pantalla permanece encendida durante el juego</string>
+    <string name="status_bar_title">Mostrar barra de estado</string>
+    <string name="status_bar_off">Se oculta al jugar; desliza para mostrarla</string>
+    <string name="status_bar_on">La barra de estado de Android permanece visible (hora, batería y notificaciones)</string>
+    <string name="navigation_bar_title">Mostrar barra de navegación</string>
+    <string name="navigation_bar_off">Se oculta al jugar; desliza para mostrarla</string>
+    <string name="navigation_bar_on">Los botones de navegación o la barra de gestos de Android permanecen visibles</string>
+    <string name="clock_top_left_title">Reloj arriba a la izquierda</string>
+    <string name="clock_top_left_off">El reloj permanece en la esquina inferior derecha</string>
+    <string name="clock_top_left_on">Mueve el reloj arriba a la izquierda (solo en vertical; sin cambios en horizontal)</string>
+    <string name="enlarge_bottom_bar_title">Ampliar barra inferior</string>
+    <string name="enlarge_bottom_bar_off">La barra de objetos no se amplía</string>
+    <string name="enlarge_bottom_bar_on" formatted="false">Amplía la barra de objetos hasta un ~18% para facilitar los toques (solo en vertical; sin cambios en horizontal)</string>
+    <string name="top_bottom_battles_title">Combates de arriba abajo</string>
+    <string name="top_bottom_battles_off">Los equipos combaten de izquierda a derecha</string>
+    <string name="top_bottom_battles_on">Tu equipo abajo y los enemigos arriba, sin alejar más la vista (solo en vertical). Se aplica durante la preparación, o en el siguiente combate si ya ha comenzado.</string>
+    <string name="reload_game_title">Recargar juego</string>
+    <string name="reload_game_summary">Reinicia la página del juego sin cerrar la aplicación</string>
+    <string name="login_title">Iniciar sesión</string>
+    <string name="login_summary">Abre yakkamon.com para iniciar sesión dentro de la aplicación</string>
+    <string name="about_title">Acerca de</string>
+    <string name="version_title">Versión</string>
+    <string name="version_unknown">Desconocida</string>
+    <string name="privacy_title">Política de privacidad</string>
+    <string name="privacy_summary">Se abre en tu navegador</string>
+    <string name="support_title">Contactar con soporte</string>
+    <string name="arrival_alerts_title">Avisos de llegada de Yakkamon</string>
+    <string name="arrival_alerts_off">Sin avisos de zonas de caza ni recordatorios de visitantes de la granja</string>
+    <string name="arrival_alerts_on">Avisos de zonas de caza y posibles visitantes de la granja (abre el juego para obtener los temporizadores; las llegadas a la granja no están garantizadas)</string>
+    <string name="battle_alerts_title">Nuevos desafíos de combate</string>
+    <string name="battle_alerts_off">Sin avisos de nuevos desafíos de combate</string>
+    <string name="battle_alerts_on">Abre Combates para programar su próxima renovación de desafíos. Puedes recibir un aviso con la aplicación cerrada; vuelve a abrir Combates para programar el siguiente.</string>
+    <string name="exact_alarms_title">Horario exacto de avisos</string>
+    <string name="exact_alarms_off">Horario aproximado: Android puede retrasar los avisos para ahorrar batería</string>
+    <string name="exact_alarms_on">Horario exacto para avisos de llegadas y combates (requiere el permiso «Alarmas y recordatorios»)</string>
+    <string name="test_notification_title">Enviar notificación de prueba</string>
+    <string name="test_notification_summary">Envía una notificación de ejemplo para comprobar los avisos en este dispositivo</string>
+    <string name="test_notification_sample_title">Prueba de YakBrowser</string>
+    <string name="test_notification_sample_text">YakBrowser puede avisarte de llegadas y nuevos desafíos de combate.</string>
+    <string name="arrival_channel_name">Llegadas de Yakkamon</string>
+    <string name="arrival_channel_description">Llegadas a zonas de caza y recordatorios de posibles visitantes de la granja</string>
+    <string name="battle_channel_name">Desafíos de combate</string>
+    <string name="battle_channel_description">La próxima renovación de desafíos obtenida de Combates</string>
+    <string name="whats_new_title">Novedades de la v%1$s</string>
+    <string-array name="whats_new_1_0_3">
+        <item>Icono de ajustes con un contorno de contraste</item>
+        <item>«Acceso a los ajustes» opcional: oculta el botón flotante</item>
+        <item>Ajustes accesibles en cualquier teléfono (mantén pulsado el icono de la aplicación)</item>
+    </string-array>
+    <string-array name="whats_new_1_0_4">
+        <item>Recargar juego: vuelve a empezar sin cerrar la aplicación (también desde el menú del icono)</item>
+        <item>Sección Acerca de: versión, privacidad y contacto de soporte</item>
+        <item>Opción para mantener la pantalla encendida</item>
+        <item>Todas las ventanas del juego caben en vertical, incluidas las añadidas más adelante</item>
+    </string-array>
+    <string-array name="whats_new_1_0_5">
+        <item>Este diálogo de novedades muestra las notas tras cada actualización</item>
+        <item>Solicitud ocasional de valoración en Play tras varias sesiones</item>
+    </string-array>
+    <string-array name="whats_new_1_0_6">
+        <item>Las ventanas se muestran a tamaño completo en vertical, sin texto encogido</item>
+        <item>Corregidas las tarjetas aplastadas del Dojo y los botones de pestañas superpuestos</item>
+        <item>Botón de cierre en la esquina superior derecha</item>
+    </string-array>
+    <string-array name="whats_new_1_0_7">
+        <item>Inicio limpio: la aplicación siempre abre la página oficial de Yakkamon, como un navegador</item>
+    </string-array>
+    <string-array name="whats_new_1_0_8">
+        <item>Nuevo botón para iniciar sesión en yakkamon.com dentro de la aplicación</item>
+        <item>Recargar juego siempre vuelve a la página del juego</item>
+        <item>Las instalaciones nuevas empiezan limpias; las actualizaciones conservan la sesión y la caché</item>
+        <item>Ventana de información de monstruos más grande en vertical, más fácil de leer y tocar</item>
+    </string-array>
+    <string-array name="whats_new_1_0_9">
+        <item>Las pantallas de gimnasio y combate caben en vertical sin recortar Yakkamon</item>
+        <item>Todo el tablero de combate se ve a la vez, ligeramente alejado para que quepa</item>
+    </string-array>
+    <string-array name="whats_new_1_0_10">
+        <item>Opción «Reloj arriba a la izquierda» para mover el grupo del reloj</item>
+        <item>Opción «Ampliar barra inferior» para facilitar los toques en los objetos</item>
+    </string-array>
+    <string-array name="whats_new_1_0_11">
+        <item>Los ajustes de diseño se aplican antes del primer dibujo, sin destellos ni saltos al cargar o navegar</item>
+        <item>Comparación de versiones reforzada para futuras versiones</item>
+    </string-array>
+    <string-array name="whats_new_1_0_12">
+        <item>Nueva pestaña Idiomas: menús, diálogos y notificaciones de YakBrowser en inglés, español, chino simplificado, japonés o neerlandés (el juego mantiene su idioma)</item>
+        <item>Los botones “+” de batalla ahora se colocan en tus huecos vacíos en vertical</item>
+        <item>Correcciones en vertical: la fila inferior de acciones cabe en pantalla y el engranaje de ajustes ya no tapa el botón Luchar</item>
+    </string-array>
+</resources>

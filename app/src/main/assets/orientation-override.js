@@ -34,6 +34,13 @@
  * pinned to the HUD's left edge and fitted to the measured space before the
  * right-side controls. The right cluster is zoomed slightly as before.
  *
+ * The overworld's bottom action row (hint bubble + Move / Dig up / Done)
+ * is laid out for landscape widths too: its fixed-width buttons run past
+ * the right screen edge in portrait. Section 4c measures that row, lets the
+ * hint bubble give up space first (its text wraps, the font size stays) and
+ * scales the buttons down by whatever is left, so every option stays on
+ * screen and tappable.
+ *
  * A second portrait-only fix (section 5) handles the game's wide windows
  * (Workshop, Shop, Squad, Quests, ...): they are two-column layouts that the
  * game lays out for landscape widths, and whose detail/action column is
@@ -461,7 +468,7 @@
   }
 
   /* 4. Portrait layout fix: bottom bar vs. right-side button cluster ----------- */
-  (function () {
+  var yakFitBottomBar = (function () {
     // The tray width changes with game controls (the orb adds another 56px).
     // Measure instead of assuming a 248px tray and a fixed -64px offset.
     // Zoom the contents only when needed; the optional 1.18x enlargement on
@@ -480,8 +487,7 @@
       '}';
     (document.head || document.documentElement).appendChild(style);
 
-    var observer;
-    var resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null;
+    var resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(yakFitWindows) : null;
     var resizeTargets = [];
 
     function observeSizes(targets) {
@@ -559,28 +565,10 @@
         observeSizes(targets);
       } catch (e) {
         console.warn('YakBrowser: bottom HUD layout failed.', e);
-      } finally {
-        // Discard our own style/marker mutations to avoid feeding the watcher.
-        if (observer) observer.takeRecords();
       }
     }
 
-    // React mounts the HUD after document-start. Mutation delivery runs before
-    // paint, so the tray is first shown already fitted, without a delayed jump.
-    observer = new MutationObserver(update);
-    observer.observe(document, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: ['class', 'style', 'data-yak-clock-tl', 'data-yak-bar-lg']
-    });
-    window.addEventListener('resize', update);
-    document.addEventListener('load', update, true);
-    if (document.fonts && typeof document.fonts.addEventListener === 'function') {
-      document.fonts.addEventListener('loadingdone', update);
-    }
-    update();
+    return update;
   })();
 
   /* 4b. Catch celebration: native portrait layout, before its first paint. */
@@ -676,6 +664,107 @@
     fitCaught();
   })();
 
+  /* 4c. Portrait fit: the overworld's bottom action row ------------------- */
+  var yakFitActionRow = (function () {
+    // The row holds the hint bubble, a flexible spacer and the action
+    // buttons (Move / Dig up / Done / ...). The buttons are fixed-width and
+    // the bubble carries a landscape `min-width`, so on a 384 px portrait
+    // viewport the row simply runs past the right screen edge and the extra
+    // options become untappable. Measured like the tray fit above: the
+    // bubble gives up space first (it re-wraps instead of scaling, so the
+    // hint stays readable), the buttons scale down by only what is left,
+    // and every override is cleared in landscape.
+    var GAP_PX = 8;
+    var MIN_ZOOM = 0.5;
+    var MIN_BUBBLE_PX = 120;
+    var ROW = 'div[class*="bg-blue"] > div[class*="flex"][class*="items-center"][class*="gap-3"]';
+
+    function clearRow(row) {
+      row.style.removeProperty('column-gap');
+      row.removeAttribute('data-yak-action-fit');
+      var kids = row.children;
+      for (var i = 0; i < kids.length; i++) kids[i].style.removeProperty('zoom');
+      if (kids[0]) kids[0].style.removeProperty('min-width');
+    }
+
+    function update() {
+      try {
+        var d = document.documentElement;
+        var vw = d.clientWidth || window.innerWidth;
+        var vh = d.clientHeight || window.innerHeight;
+        if (!vw || !vh) return;
+        // Landscape keeps the game's own layout untouched (section 4 rule).
+        var portrait = vh >= vw;
+        var rows = document.querySelectorAll(ROW);
+        for (var r = 0; r < rows.length; r++) {
+          var row = rows[r];
+          var kids = row.children;
+          if (kids.length < 2) continue;
+          clearRow(row);
+          if (!portrait) continue;
+
+          var cs = getComputedStyle(row);
+          var box = row.getBoundingClientRect();
+          var padL = parseFloat(cs.paddingLeft) || 0;
+          var padR = parseFloat(cs.paddingRight) || 0;
+          // Never let a fit push content past the screen edge, even if the
+          // row itself is wider than the viewport.
+          var left = Math.max(box.left + padL, 0);
+          var right = Math.min(box.right - padR, vw);
+          var available = right - left;
+          if (available <= 0) continue;
+
+          var natural = GAP_PX * (kids.length - 1);
+          for (var i = 0; i < kids.length; i++) natural += kids[i].getBoundingClientRect().width;
+          if (natural <= available) continue; // already fits natively
+
+          row.style.setProperty('column-gap', GAP_PX + 'px', 'important');
+          // The hint bubble is the only child carrying text: it shrinks to a
+          // floor instead of scaling, so its font size never changes.
+          var bubble = kids[0].querySelector && kids[0].querySelector('p') ? kids[0] : null;
+          var first = bubble ? 1 : 0;
+          var rest = 0;
+          for (var j = first; j < kids.length; j++) rest += kids[j].getBoundingClientRect().width;
+          var gaps = GAP_PX * (kids.length - 1);
+          var zoom = 1;
+          if (rest > 0) {
+            if (bubble) {
+              var floor = Math.min(
+                bubble.getBoundingClientRect().width,
+                Math.max(MIN_BUBBLE_PX, Math.round(available * 0.55))
+              );
+              bubble.style.setProperty('min-width', Math.round(floor) + 'px', 'important');
+            }
+            var used = bubble ? bubble.getBoundingClientRect().width : 0;
+            zoom = (available - used - gaps) / rest;
+            if (zoom < MIN_ZOOM) {
+              // Too many options for the bubble floor: hold the buttons at
+              // MIN_ZOOM and let the bubble take only what is left over.
+              zoom = MIN_ZOOM;
+              if (bubble) {
+                bubble.style.setProperty(
+                  'min-width',
+                  Math.round(Math.max(MIN_BUBBLE_PX, available - gaps - zoom * rest)) + 'px',
+                  'important'
+                );
+              }
+            }
+          }
+          if (zoom < 1) {
+            for (var k = first; k < kids.length; k++) {
+              kids[k].style.setProperty('zoom', String(zoom), 'important');
+            }
+          }
+          row.setAttribute('data-yak-action-fit', '');
+        }
+      } catch (e) {
+        console.warn('YakBrowser: bottom action bar layout failed.', e);
+      }
+    }
+
+    return update;
+  })();
+
   /* Shared helpers for the window-fit passes (sections 5 and 6). ----------- */
 
   var yakWindowFits = [];
@@ -683,6 +772,8 @@
   var yakWindowSizes;
   var yakSizedWindows = [];
   var yakFittingWindows = false;
+  // Current world -> screen scale (1 in landscape), owned by yakFitWorldOverlays.
+  var yakWorldZoom = 1;
   var yakWindowStyle = document.createElement('style');
   yakWindowStyle.textContent =
     '[data-yak-modal-pending] { visibility: hidden !important; }\n' +
@@ -692,14 +783,10 @@
     '  [data-yak-modal-fit].animate-modal-in { animation: none !important; }\n' +
     '}\n' +
     '@media (orientation: portrait) and (max-width: 639.98px) {\n' +
-    '  [data-yak-battle-hud] > div.absolute.left-1\\/2[class*="top-2"] { top: 64px !important; }\n' +
-    '  [data-yak-battle-hud] > div.absolute.right-3.bottom-2 {\n' +
-    '    left: 0 !important; right: 0 !important; justify-content: center !important;\n' +
-    '    pointer-events: none !important;\n' +
-    '  }\n' +
-    '  [data-yak-battle-hud] > div.absolute.right-3.bottom-2 > * { pointer-events: auto; }\n' +
-    '  [data-yak-battle-hud] > div.absolute.right-3.bottom-2 > :nth-child(2) {\n' +
-    '    position: absolute !important; right: 12px !important; bottom: 0 !important;\n' +
+    '  /* ONLY the settings-gear button is targeted here. The "+" select-a-Yakkamon markers live in their own fixed body-level portals and are re-projected onto their dirt spots by yakFitSpotMarkers(), never by CSS. */\n' +
+    '  [data-yak-battle-hud] > div.absolute.right-3.bottom-2 > :nth-child(1) {\n' +
+    '    position: absolute !important; right: 0 !important; bottom: 0 !important;\n' +
+    '    width: 40px !important; height: 40px !important;\n' +
     '  }\n' +
     '}';
   (document.head || document.documentElement).appendChild(yakWindowStyle);
@@ -734,6 +821,7 @@
     if (d.style.getPropertyValue('--yak-world-zoom') !== String(zoom)) {
       d.style.setProperty('--yak-world-zoom', String(zoom));
     }
+    yakWorldZoom = zoom;
     for (var i = 0; i < root.children.length; i++) {
       var layer = root.children[i];
       if (yakIsWorldLayer(layer)) {
@@ -765,11 +853,36 @@
     }
   }
 
+  /* 4d. Portrait fit: the battle "+" markers ride their own dirt spots ----- */
+  // The game locates each empty (player) dirt spot in WORLD coordinates —
+  // `homeOf("player") - lineStep * slot`, the space the world overlay is
+  // projected from — but paints it straight onto a fixed, unzoomed portal as
+  // CSS left/top. Those numbers only line up while the world draws 1:1
+  // (landscape). In portrait the world renders at --yak-world-zoom, so the
+  // portals keep world coordinates and drift low and to the right, out over
+  // the enemy line, instead of sitting on the spots that open "Choose your
+  // team". Zooming the portal the same way `[data-yak-world-overlay]` is
+  // zoomed carries both its anchor point and the glyph onto the spot, and the
+  // game still owns left/top — nothing is written into its values.
+  function yakFitSpotMarkers() {
+    if (typeof document.querySelectorAll !== 'function') return;
+    var want = yakWorldZoom && yakWorldZoom !== 1 ? String(yakWorldZoom) : '';
+    var icons = document.querySelectorAll('img[class*="animate-spot-plus-hover"]');
+    for (var i = 0; i < icons.length; i++) {
+      var marker = icons[i].parentElement;
+      if (!marker || !marker.classList || !marker.classList.contains('fixed')) continue;
+      if ((marker.style.zoom || '') === want) continue;
+      if (want) marker.style.zoom = want;
+      else if (marker.style.removeProperty) marker.style.removeProperty('zoom');
+    }
+  }
+
   function yakFitWindows() {
     if (yakFittingWindows) return;
     yakFittingWindows = true;
     try {
       yakFitWorldOverlays();
+      yakFitSpotMarkers();
       for (var i = yakSizedWindows.length - 1; i >= 0; i--) {
         if (!document.contains(yakSizedWindows[i])) {
           yakWindowSizes.unobserve(yakSizedWindows[i]);
@@ -778,8 +891,8 @@
       }
       for (var j = 0; j < yakWindowFits.length; j++) yakWindowFits[j]();
     } finally {
-      // Attribute/style writes made by our own fit must not schedule another
-      // fit; React's later mutations and genuine size changes still do.
+      // HUD and popup fits share this observer so their style writes cannot
+      // trigger each other indefinitely. Later game mutations still run both.
       if (yakWindowObserver) yakWindowObserver.takeRecords();
       yakFittingWindows = false;
     }
@@ -790,8 +903,8 @@
     if (!yakWindowObserver) {
       yakWindowObserver = new MutationObserver(yakFitWindows);
       yakWindowObserver.observe(document, {
-        childList: true, subtree: true, attributes: true,
-        attributeFilter: ['class', 'style']
+        childList: true, subtree: true, characterData: true, attributes: true,
+        attributeFilter: ['class', 'style', 'data-yak-clock-tl', 'data-yak-bar-lg']
       });
       if (typeof ResizeObserver === 'function') {
         yakWindowSizes = new ResizeObserver(yakFitWindows);
@@ -929,6 +1042,10 @@
       return null;
     }
   }
+
+  // Fit the HUD and every popup in the same pre-paint mutation delivery.
+  yakWatchWindows(yakFitBottomBar);
+  yakWatchWindows(yakFitActionRow);
 
   /* 5. Portrait-native windows: stack columns, reveal the hidden pane ------- */
   // These windows are two-column layouts designed for landscape widths. Below

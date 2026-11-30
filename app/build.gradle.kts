@@ -26,8 +26,8 @@ android {
         // Galaxy S7 on stock Android 7; app code uses no API > 24 paths.
         minSdk = 24
         targetSdk = 36
-        versionCode = 13
-        versionName = "1.0.11"
+        versionCode = 14
+        versionName = "1.0.12"
     }
 
     signingConfigs {

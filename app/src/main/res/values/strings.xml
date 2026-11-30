@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">YakBrowser</string>
+    <string name="app_name" translatable="false">YakBrowser</string>
     <string name="error_message">Couldn\'t load the game.\nCheck your connection and try again.</string>
     <string name="retry">Retry</string>
     <string name="no_browser_found">No browser app found to open this link</string>
@@ -30,4 +30,108 @@
     <string name="no_email_app">No email app found</string>
     <string name="farm_reminder_title">Check your farm</string>
     <string name="farm_reminder_text">A wild Yakkamon may be ready to appear at your farm. Arrival isn\'t guaranteed.</string>
+    <string name="safari_notification_title">New Yakkamon Have Appeared</string>
+    <string name="safari_notification_text">Check Safari for new Yakkamon.</string>
+    <string name="settings_languages_tab">Languages</string>
+    <string name="app_language">App language</string>
+    <string name="language_system_default">System default</string>
+    <string name="language_scope">Changes YakBrowser menus, dialogs and notifications. The game language is not changed.</string>
+    <string name="orientation_lock_title">Lock orientation</string>
+    <string name="orientation_lock_off">Follows device rotation — real orientation sent to the site</string>
+    <string name="orientation_lock_on">Game always stays in portrait (site is told it’s landscape)</string>
+    <string name="settings_access_title">Settings access</string>
+    <string name="settings_access_off">Floating gear button shown on the game screen</string>
+    <string name="settings_access_on">Floating gear hidden — open Settings from your device’s App info page</string>
+    <string name="keep_screen_on_title">Keep screen on</string>
+    <string name="keep_screen_on_off">Screen may sleep while the game is open</string>
+    <string name="keep_screen_on_on">Screen stays awake during play</string>
+    <string name="status_bar_title">Keep status bar visible</string>
+    <string name="status_bar_off">Status bar hides during play; swipe to reveal it</string>
+    <string name="status_bar_on">Android status bar stays visible (time, battery and notifications)</string>
+    <string name="navigation_bar_title">Keep navigation bar visible</string>
+    <string name="navigation_bar_off">Navigation bar hides during play; swipe to reveal it</string>
+    <string name="navigation_bar_on">Android navigation buttons or gesture bar stay visible</string>
+    <string name="clock_top_left_title">Clock top-left</string>
+    <string name="clock_top_left_off">Clock stays in the bottom-right corner</string>
+    <string name="clock_top_left_on">Clock moves to the top-left (portrait only — landscape unchanged)</string>
+    <string name="enlarge_bottom_bar_title">Enlarge bottom bar</string>
+    <string name="enlarge_bottom_bar_off">Items bar is not enlarged</string>
+    <string name="enlarge_bottom_bar_on" formatted="false">Items bar enlarges up to ~18% for easier taps (portrait only — landscape unchanged)</string>
+    <string name="top_bottom_battles_title">Top vs bottom battles</string>
+    <string name="top_bottom_battles_off">Teams battle left vs right</string>
+    <string name="top_bottom_battles_on">Your team below, enemies above, without the extra battle zoom-out (portrait only). Changes apply in preparation, or next battle if combat has started.</string>
+    <string name="reload_game_title">Reload game</string>
+    <string name="reload_game_summary">Restarts the game page without closing the app</string>
+    <string name="login_title">Login</string>
+    <string name="login_summary">Open yakkamon.com to sign in (right here in the app)</string>
+    <string name="about_title">About</string>
+    <string name="version_title">Version</string>
+    <string name="version_unknown">Unknown</string>
+    <string name="privacy_title">Privacy Policy</string>
+    <string name="privacy_summary">Opens in your browser</string>
+    <string name="support_title">Contact support</string>
+    <string name="arrival_alerts_title">Yakkamon arrival alerts</string>
+    <string name="arrival_alerts_off">No hunting-zone alerts or farm-visitor reminders</string>
+    <string name="arrival_alerts_on">Hunting-zone alerts and tentative farm-visitor reminders (open the game to learn timers; farm arrivals are not guaranteed)</string>
+    <string name="battle_alerts_title">New battle challenges</string>
+    <string name="battle_alerts_off">No new battle challenge alerts</string>
+    <string name="battle_alerts_on">Open Battles to schedule its next challenge refresh. One alert can arrive while the app is closed; open Battles again to schedule the next.</string>
+    <string name="exact_alarms_title">Exact alarm timing</string>
+    <string name="exact_alarms_off">Approximate timing: Android may delay alerts to save battery</string>
+    <string name="exact_alarms_on">Exact timing for arrival and battle alerts (needs the “Alarms &amp; reminders” permission)</string>
+    <string name="test_notification_title">Send test notification</string>
+    <string name="test_notification_summary">Sends a sample notification to check alerts work on this device</string>
+    <string name="test_notification_sample_title">YakBrowser test</string>
+    <string name="test_notification_sample_text">YakBrowser can alert you about arrivals and new battle challenges.</string>
+    <string name="arrival_channel_name">Yakkamon arrivals</string>
+    <string name="arrival_channel_description">Hunting-zone arrivals and tentative farm-visitor reminders</string>
+    <string name="battle_channel_name">Battle challenges</string>
+    <string name="battle_channel_description">The next challenge refresh learned from Battles</string>
+    <string name="whats_new_title">What\'s New in v%1$s</string>
+    <string-array name="whats_new_1_0_3">
+        <item>Proper gear icon with a contrast outline</item>
+        <item>Optional “Settings access”: hide the floating gear</item>
+        <item>Settings reachable from any phone (long-press the app icon)</item>
+    </string-array>
+    <string-array name="whats_new_1_0_4">
+        <item>Reload game — fresh start without closing the app (also in the icon’s long-press menu)</item>
+        <item>About section: version, privacy policy, support contact</item>
+        <item>Keep screen on toggle</item>
+        <item>Every game window now fits portrait — including ones the game adds later</item>
+    </string-array>
+    <string-array name="whats_new_1_0_5">
+        <item>This What’s New dialog — release notes after every update</item>
+        <item>Occasional Play rating prompt after a few play sessions</item>
+    </string-array>
+    <string-array name="whats_new_1_0_6">
+        <item>Every game window now renders at full size in portrait — no more shrunken text</item>
+        <item>Fixed squished Dojo cards and overlapping tab buttons</item>
+        <item>Close button moved to the top-right corner</item>
+    </string-array>
+    <string-array name="whats_new_1_0_7">
+        <item>Fresh start: the app now always opens to the official Yakkamon page, exactly like visiting in a browser</item>
+    </string-array>
+    <string-array name="whats_new_1_0_8">
+        <item>New in settings: a Login button that opens yakkamon.com right inside the app</item>
+        <item>Reload game now always brings you back to the game page</item>
+        <item>Fresh installs start clean — updates keep your login and cache</item>
+        <item>Bigger monster info popup in portrait — easier to read and tap</item>
+    </string-array>
+    <string-array name="whats_new_1_0_9">
+        <item>Gym and battle screens now fit portrait — no more Yakkamon cut off at the edge</item>
+        <item>The whole battle board is visible at once, slightly zoomed out to fit</item>
+    </string-array>
+    <string-array name="whats_new_1_0_10">
+        <item>Optional “Clock top-left” — move the clock group to the top-left corner</item>
+        <item>Optional “Enlarge bottom bar” — bigger item slots for easier taps</item>
+    </string-array>
+    <string-array name="whats_new_1_0_11">
+        <item>All layout toggles now apply before first paint — no flash or jump on load, reload, or navigation</item>
+        <item>Version comparison hardened for future releases</item>
+    </string-array>
+    <string-array name="whats_new_1_0_12">
+        <item>New Languages tab — YakBrowser menus, dialogs and notifications in English, Spanish, Simplified Chinese, Japanese or Dutch (the game keeps its own language)</item>
+        <item>Battle “+” buttons now sit on your own empty spots in portrait</item>
+        <item>Portrait fixes: the bottom action row fits the screen and the settings gear no longer covers the Fight button</item>
+    </string-array>
 </resources>

@@ -15,6 +15,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.annotation.StringRes
 import org.json.JSONObject
 import org.json.JSONException
 
@@ -24,8 +25,8 @@ import org.json.JSONException
  * The page reports each zone's next arrival (the game's own absolute
  * `naturalCallAt` or farm `dueAt`, plus milliseconds remaining by the server's clock).
  * An alarm is only (re)scheduled when its server time differs from the one
- * already scheduled, so repeated state syncs cost nothing. Zones refresh at
- * different rates, so each zone has its own alarm, identified by its id.
+ * already scheduled, so repeated state syncs cost nothing. Safari zones share
+ * one arrival alarm; farm and battle reminders remain independent.
  */
 object ZoneNotifier {
 
@@ -33,6 +34,7 @@ object ZoneNotifier {
     private const val CHANNEL_ID = "zone_arrivals"
     private const val ACTION_ARRIVAL = "com.yak.browser.action.ZONE_ARRIVAL"
     private const val EXTRA_ZONE = "zone"
+    private const val SAFARI_REMINDER_ID = "_safari_arrival"
     private const val FARM_REMINDER_ID = "_farm_reminder"
     private const val BATTLE_REMINDER_ID = "_battle_refresh"
     private const val BATTLE_CHANNEL_ID = "battle_challenges"
@@ -91,14 +93,23 @@ object ZoneNotifier {
             return
         }
         var handled = 0
+        var safariAt = Long.MAX_VALUE
+        var safariRemaining = 0L
         for (id in zones.keys()) {
             if (handled++ >= MAX_ZONES) break
-            if (!ZONE_ID.matches(id) || id == FARM_REMINDER_ID || id == BATTLE_REMINDER_ID) continue
+            if (!ZONE_ID.matches(id) || id == FARM_REMINDER_ID ||
+                id == BATTLE_REMINDER_ID || id == SAFARI_REMINDER_ID) continue
             val zone = zones.optJSONObject(id) ?: continue
             val at = zone.optLong("at", 0L)
             val remaining = zone.optLong("remaining", 0L)
             if (at <= 0L || remaining <= 0L || remaining > MAX_REMAINING_MS) continue
-            schedule(context, id, at, System.currentTimeMillis() + remaining)
+            if (at < safariAt) {
+                safariAt = at
+                safariRemaining = remaining
+            }
+        }
+        if (safariRemaining > 0L) {
+            schedule(context, SAFARI_REMINDER_ID, safariAt, System.currentTimeMillis() + safariRemaining)
         }
     }
 
@@ -145,12 +156,12 @@ object ZoneNotifier {
     }
 
     /**
-     * Re-registers still-pending alarms whose type no longer matches the
-     * setting (the exact-alarm toggle changed, or the device permission was
-     * granted/revoked). Uses the arrival times already stored, so it needs
-     * no new data from the game.
+     * Re-registers future alarms at their saved times, including alarms lost
+     * after a reboot. Android provides no query for whether an alarm still
+     * exists; replacing the same PendingIntent does not create duplicates.
      */
     fun resync(context: Context) {
+        migrateSafariReminders(context)
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val exact = wantExact(context)
         val now = System.currentTimeMillis()
@@ -164,10 +175,30 @@ object ZoneNotifier {
                 continue
             }
             val trigger = prefs.getLong("$id.trigger", 0L)
-            if (trigger <= now || prefs.getBoolean("$id.exact", false) == exact) continue
+            if (trigger <= now) continue
             if (setAlarm(context, id, trigger, exact)) edit.putBoolean("$id.exact", exact)
         }
         edit.apply()
+    }
+
+    private fun migrateSafariReminders(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val ids = prefs.all.keys.filter { it.endsWith(".at") }.map { it.removeSuffix(".at") }
+        val legacyIds = ids.filter {
+            it != SAFARI_REMINDER_ID && it != FARM_REMINDER_ID && it != BATTLE_REMINDER_ID
+        }
+        if (legacyIds.isEmpty()) return
+        if (AppPreferences.isZoneNotificationsEnabled(context)) {
+            val now = System.currentTimeMillis()
+            val earliest = (legacyIds + SAFARI_REMINDER_ID)
+                .filter { prefs.getLong("$it.trigger", 0L) > now }
+                .minByOrNull { prefs.getLong("$it.trigger", 0L) }
+            if (earliest != null && earliest != SAFARI_REMINDER_ID) {
+                schedule(context, SAFARI_REMINDER_ID,
+                    prefs.getLong("$earliest.at", 0L), prefs.getLong("$earliest.trigger", 0L))
+            }
+        }
+        legacyIds.forEach { cancelReminder(context, it) }
     }
 
     /** Cancels arrival alarms without touching the independent battle reminder. */
@@ -213,7 +244,7 @@ object ZoneNotifier {
     private fun pendingIntent(context: Context, zoneId: String, flag: Int): PendingIntent? {
         val intent = Intent(context, ZoneAlarmReceiver::class.java)
             .setAction(ACTION_ARRIVAL)
-            // Distinct data URI = distinct PendingIntent per zone.
+            // Distinct data URI = distinct PendingIntent per reminder.
             .setData(Uri.parse("yakbrowser://zone/$zoneId"))
             .putExtra(EXTRA_ZONE, zoneId)
         return PendingIntent.getBroadcast(
@@ -237,8 +268,8 @@ object ZoneNotifier {
             if (AppPreferences.isBattleNotificationsEnabled(context)) {
                 post(
                     context, zoneId,
-                    context.getString(R.string.battle_notification_text),
-                    context.getString(R.string.battle_notification_title),
+                    R.string.battle_notification_text,
+                    R.string.battle_notification_title,
                     BATTLE_CHANNEL_ID
                 )
             }
@@ -248,11 +279,15 @@ object ZoneNotifier {
         if (zoneId == FARM_REMINDER_ID) {
             post(
                 context, zoneId,
-                context.getString(R.string.farm_reminder_text),
-                context.getString(R.string.farm_reminder_title)
+                R.string.farm_reminder_text,
+                R.string.farm_reminder_title
             )
-        } else {
-            post(context, zoneId, "New Yakkamon have arrived in ${zoneName(zoneId)}.")
+        } else if (zoneId == SAFARI_REMINDER_ID) {
+            post(
+                context, zoneId,
+                R.string.safari_notification_text,
+                R.string.safari_notification_title
+            )
         }
     }
 
@@ -263,23 +298,27 @@ object ZoneNotifier {
      */
     fun sendTest(context: Context): Boolean {
         if (!areNotificationsAllowed(context)) return false
-        post(context, "test", "YakBrowser can alert you about arrivals and new battle challenges.", "YakBrowser test")
-        return true
+        return post(context, "test", R.string.test_notification_sample_text, R.string.test_notification_sample_title)
     }
 
     private fun post(
-        context: Context, key: String, text: String, title: String = "New Yakkamon!",
+        context: Context, key: String, @StringRes text: Int, @StringRes title: Int,
         channelId: String = CHANNEL_ID
-    ) {
-        if (!hasNotificationPermission(context)) return
+    ): Boolean {
+        if (!hasNotificationPermission(context)) return false
+        val localized = ContextCompat.getContextForLanguage(context)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
-                channelId, if (channelId == BATTLE_CHANNEL_ID) "Battle challenges" else "Yakkamon arrivals",
+                channelId, localized.getString(
+                    if (channelId == BATTLE_CHANNEL_ID) R.string.battle_channel_name else R.string.arrival_channel_name
+                ),
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = if (channelId == BATTLE_CHANNEL_ID) "The next challenge refresh learned from Battles"
-                else "Hunting-zone arrivals and tentative farm-visitor reminders"
+                description = localized.getString(
+                    if (channelId == BATTLE_CHANNEL_ID) R.string.battle_channel_description
+                    else R.string.arrival_channel_description
+                )
             }
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
@@ -290,23 +329,19 @@ object ZoneNotifier {
         )
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(title)
-            .setContentText(text)
+            .setContentTitle(localized.getString(title))
+            .setContentText(localized.getString(text))
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()
-        NotificationManagerCompat.from(context).notify(key.hashCode(), notification)
-    }
-
-    private fun zoneName(zoneId: String): String =
-        when (zoneId) {
-            "safari" -> "Clover Meadow"
-            "bramble" -> "Bramble Fields"
-            "mistmere" -> "Mistmere Marsh"
-            "hollowshade" -> "Hollowshade Ruins"
-            "emberpeak" -> "Emberpeak Ridge"
-            else -> zoneId.replace('_', ' ').replace('-', ' ').replaceFirstChar { it.uppercase() }
+        return try {
+            NotificationManagerCompat.from(context).notify(key.hashCode(), notification)
+            true
+        } catch (e: SecurityException) {
+            Log.w("ZoneNotifier", "Notification permission changed before the notification could be posted.", e)
+            false
         }
+    }
 }
 
 /** Fires when a zone's arrival time is reached. */

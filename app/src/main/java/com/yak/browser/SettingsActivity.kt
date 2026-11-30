@@ -14,12 +14,15 @@ import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.os.LocaleListCompat
 import androidx.fragment.app.DialogFragment
 import androidx.preference.Preference
+import androidx.preference.ListPreference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreferenceCompat
@@ -41,10 +44,15 @@ class SettingsActivity : AppCompatActivity() {
         val tabs = findViewById<TabLayout>(R.id.settingsTabs)
         tabs.addTab(tabs.newTab().setText(R.string.settings_main_tab))
         tabs.addTab(tabs.newTab().setText(R.string.settings_notifications_tab))
+        tabs.addTab(tabs.newTab().setText(R.string.settings_languages_tab))
         tabs.getTabAt(savedInstanceState?.getInt(SELECTED_TAB) ?: 0)?.select()
         tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
-                showTab(if (tab.position == 0) MAIN_TAB else NOTIFICATIONS_TAB)
+                showTab(when (tab.position) {
+                    1 -> NOTIFICATIONS_TAB
+                    2 -> LANGUAGES_TAB
+                    else -> MAIN_TAB
+                })
             }
             override fun onTabUnselected(tab: TabLayout.Tab) = Unit
             override fun onTabReselected(tab: TabLayout.Tab) = Unit
@@ -79,6 +87,7 @@ class SettingsActivity : AppCompatActivity() {
     companion object {
         private const val MAIN_TAB = "main"
         private const val NOTIFICATIONS_TAB = "notifications"
+        private const val LANGUAGES_TAB = "languages"
         private const val TAB_ARGUMENT = "settings_tab"
         private const val SELECTED_TAB = "selected_tab"
     }
@@ -149,6 +158,8 @@ class SettingsActivity : AppCompatActivity() {
 
         override fun onResume() {
             super.onResume()
+            findPreference<ListPreference>(KEY_LANGUAGE)?.value =
+                AppCompatDelegate.getApplicationLocales().toLanguageTags()
             PreferenceManager.getDefaultSharedPreferences(requireContext())
                 .registerOnSharedPreferenceChangeListener(this)
             updateNotificationSettings()
@@ -211,9 +222,20 @@ class SettingsActivity : AppCompatActivity() {
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
             testAfterPermission = savedInstanceState?.getBoolean("test_after_permission") ?: false
             setPreferencesFromResource(
-                if (arguments?.getString(TAB_ARGUMENT) == NOTIFICATIONS_TAB)
-                    R.xml.notification_preferences else R.xml.root_preferences, rootKey
+                when (arguments?.getString(TAB_ARGUMENT)) {
+                    NOTIFICATIONS_TAB -> R.xml.notification_preferences
+                    LANGUAGES_TAB -> R.xml.language_preferences
+                    else -> R.xml.root_preferences
+                }, rootKey
             )
+
+            findPreference<ListPreference>(KEY_LANGUAGE)?.apply {
+                value = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+                onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->
+                    AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(newValue as String))
+                    true
+                }
+            }
 
             findPreference<Preference>(AppPreferences.KEY_ORIENTATION_LOCK)?.onPreferenceChangeListener =
                 Preference.OnPreferenceChangeListener { _, newValue ->
@@ -291,7 +313,7 @@ class SettingsActivity : AppCompatActivity() {
             findPreference<Preference>(KEY_VERSION)?.summary = runCatching {
                 requireContext().packageManager
                     .getPackageInfo(requireContext().packageName, 0).versionName
-            }.getOrNull() ?: "unknown"
+            }.getOrNull() ?: getString(R.string.version_unknown)
 
             findPreference<Preference>(KEY_PRIVACY)?.onPreferenceClickListener =
                 Preference.OnPreferenceClickListener {
@@ -331,6 +353,7 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         companion object {
+            private const val KEY_LANGUAGE = "app_language"
             private const val KEY_EXACT_ALARMS = "exact_alarms"
             private const val KEY_TEST_NOTIFICATION = "test_notification"
             private const val KEY_NOTIFICATION_PERMISSION = "notification_permission"

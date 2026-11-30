@@ -4,84 +4,84 @@
     <SwitchPreferenceCompat
         app:defaultValue="false"
         app:key="orientation_lock"
-        app:summaryOff="Follows device rotation — real orientation sent to the site"
-        app:summaryOn="Game always stays in portrait (site is told it&#8217;s landscape)"
-        app:title="Lock orientation" />
+        app:summaryOff="@string/orientation_lock_off"
+        app:summaryOn="@string/orientation_lock_on"
+        app:title="@string/orientation_lock_title" />
 
     <SwitchPreferenceCompat
         app:defaultValue="false"
         app:key="settings_access"
-        app:summaryOff="Floating gear button shown on the game screen"
-        app:summaryOn="Floating gear hidden — open Settings from your device&#8217;s App info page"
-        app:title="Settings access" />
+        app:summaryOff="@string/settings_access_off"
+        app:summaryOn="@string/settings_access_on"
+        app:title="@string/settings_access_title" />
 
     <SwitchPreferenceCompat
         app:defaultValue="false"
         app:key="keep_screen_on"
-        app:summaryOff="Screen may sleep while the game is open"
-        app:summaryOn="Screen stays awake during play"
-        app:title="Keep screen on" />
+        app:summaryOff="@string/keep_screen_on_off"
+        app:summaryOn="@string/keep_screen_on_on"
+        app:title="@string/keep_screen_on_title" />
 
     <SwitchPreferenceCompat
         app:defaultValue="false"
         app:key="keep_status_bar_visible"
-        app:summaryOff="Status bar hides during play; swipe to reveal it"
-        app:summaryOn="Android status bar stays visible (time, battery and notifications)"
-        app:title="Keep status bar visible" />
+        app:summaryOff="@string/status_bar_off"
+        app:summaryOn="@string/status_bar_on"
+        app:title="@string/status_bar_title" />
 
     <SwitchPreferenceCompat
         app:defaultValue="false"
         app:key="keep_navigation_bar_visible"
-        app:summaryOff="Navigation bar hides during play; swipe to reveal it"
-        app:summaryOn="Android navigation buttons or gesture bar stay visible"
-        app:title="Keep navigation bar visible" />
+        app:summaryOff="@string/navigation_bar_off"
+        app:summaryOn="@string/navigation_bar_on"
+        app:title="@string/navigation_bar_title" />
 
     <SwitchPreferenceCompat
         app:defaultValue="false"
         app:key="clock_top_left"
-        app:summaryOff="Clock stays in the bottom-right corner"
-        app:summaryOn="Clock moves to the top-left (portrait only — landscape unchanged)"
-        app:title="Clock top-left" />
+        app:summaryOff="@string/clock_top_left_off"
+        app:summaryOn="@string/clock_top_left_on"
+        app:title="@string/clock_top_left_title" />
 
     <SwitchPreferenceCompat
         app:defaultValue="false"
         app:key="enlarge_bottom_bar"
-        app:summaryOff="Items bar is not enlarged"
-        app:summaryOn="Items bar enlarges up to ~18% for easier taps (portrait only — landscape unchanged)"
-        app:title="Enlarge bottom bar" />
+        app:summaryOff="@string/enlarge_bottom_bar_off"
+        app:summaryOn="@string/enlarge_bottom_bar_on"
+        app:title="@string/enlarge_bottom_bar_title" />
 
     <SwitchPreferenceCompat
         app:defaultValue="false"
         app:key="top_bottom_battles"
-        app:summaryOff="Teams battle left vs right"
-        app:summaryOn="Your team below, enemies above, without the extra battle zoom-out (portrait only). Changes apply in preparation, or next battle if combat has started."
-        app:title="Top vs bottom battles" />
+        app:summaryOff="@string/top_bottom_battles_off"
+        app:summaryOn="@string/top_bottom_battles_on"
+        app:title="@string/top_bottom_battles_title" />
 
     <Preference
         app:key="reload_game"
-        app:summary="Restarts the game page without closing the app"
-        app:title="Reload game" />
+        app:summary="@string/reload_game_summary"
+        app:title="@string/reload_game_title" />
 
     <Preference
         app:key="login"
-        app:summary="Open yakkamon.com to sign in (right here in the app)"
-        app:title="Login" />
+        app:summary="@string/login_summary"
+        app:title="@string/login_title" />
 
-    <PreferenceCategory app:title="About">
+    <PreferenceCategory app:title="@string/about_title">
 
         <Preference
             app:key="about_version"
-            app:title="Version" />
+            app:title="@string/version_title" />
 
         <Preference
             app:key="about_privacy"
-            app:summary="Opens in your browser"
-            app:title="Privacy Policy" />
+            app:summary="@string/privacy_summary"
+            app:title="@string/privacy_title" />
 
         <Preference
             app:key="about_support"
             app:summary="iSPANKapps@gmail.com"
-            app:title="Contact support" />
+            app:title="@string/support_title" />
 
     </PreferenceCategory>
 

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+    <ListPreference
+        app:key="app_language"
+        app:title="@string/app_language"
+        app:dialogTitle="@string/app_language"
+        app:entries="@array/language_entries"
+        app:entryValues="@array/language_values"
+        app:persistent="false"
+        app:useSimpleSummaryProvider="true" />
+    <Preference
+        app:selectable="false"
+        app:summary="@string/language_scope" />
+</PreferenceScreen>

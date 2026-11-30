@@ -11,6 +11,7 @@ import android.content.Intent
 import android.app.Dialog
 import android.content.pm.ApplicationInfo
 import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
@@ -31,6 +32,7 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.Toast
+import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -40,6 +42,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.fragment.app.DialogFragment
+import androidx.webkit.ScriptHandler
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.google.android.play.core.review.ReviewManagerFactory
@@ -72,6 +75,7 @@ class MainActivity : AppCompatActivity() {
      * re-registered only when the HUD toggles actually change.
      */
     private var portraitStateRegistered: String? = null
+    private var portraitStateHandler: ScriptHandler? = null
 
     /**
      * True during the first load of a storage-purge install: that load may
@@ -92,6 +96,7 @@ class MainActivity : AppCompatActivity() {
 
     /** The currently showing What's New dialog, if any. */
     private var whatsNewDialog: AlertDialog? = null
+    private var whatsNewFromVersion: String? = null
     private var startupDialogsContinued = false
     private var reviewSessions: Int? = null
 
@@ -585,10 +590,10 @@ class MainActivity : AppCompatActivity() {
      * Registers [portraitStateScript] as document-start so every document
      * created AFTER registration loads with the attributes already applied —
      * the page simply renders in its final state, no flash or jump. Called
-     * at startup and again from onResume whenever either HUD toggle has changed
+     * at startup and again from onResume whenever a HUD/battle toggle has changed
      * since the last registration (document-start scripts are registered as
-     * a fixed string, so a change needs a fresh registration; the newer
-     * script runs after the older ones, so the newest state wins). The
+     * a fixed string, so the old registration is removed before replacing it).
+     * Failed registrations are retried on the next resume. The
      * live flip on the CURRENT document is applyPortraitState().
      */
     private fun installPortraitState() {
@@ -596,15 +601,17 @@ class MainActivity : AppCompatActivity() {
         if (script == portraitStateRegistered) return
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
         try {
-            WebViewCompat.addDocumentStartJavaScript(
+            portraitStateHandler?.remove()
+            portraitStateHandler = null
+            portraitStateRegistered = null
+            portraitStateHandler = WebViewCompat.addDocumentStartJavaScript(
                 webView,
                 script,
                 setOf("https://yakkamon.com", "https://*.yakkamon.com")
             )
             portraitStateRegistered = script
-        } catch (t: Throwable) {
-            // Stays null: retried on the next onResume; onPageStarted's
-            // evaluateJavascript path still applies the state either way.
+        } catch (e: RuntimeException) {
+            Log.w("YakBrowser", "Could not replace the portrait settings startup script; will retry on resume.", e)
         }
     }
 
@@ -727,8 +734,28 @@ class MainActivity : AppCompatActivity() {
         if (hasFocus) applySystemBars()
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        findViewById<View>(R.id.settingsButton).contentDescription = getString(R.string.settings_title)
+        findViewById<TextView>(R.id.errorMessage).setText(R.string.error_message)
+        findViewById<Button>(R.id.retryButton).setText(R.string.retry)
+        val disclaimer = (supportFragmentManager.findFragmentByTag(DISCLAIMER_TAG) as? StartupDisclaimerDialog)
+            ?.dialog as? AlertDialog
+        disclaimer?.apply {
+            setTitle(R.string.disclaimer_title)
+            setMessage(getString(R.string.disclaimer_message))
+            getButton(AlertDialog.BUTTON_POSITIVE)?.setText(R.string.disclaimer_acknowledge)
+        }
+        whatsNewDialog?.takeIf { it.isShowing }?.apply {
+            setTitle(getString(R.string.whats_new_title, AppPreferences.lastSeenVersion(this@MainActivity)))
+            setMessage(WhatsNew.notesSince(this@MainActivity, whatsNewFromVersion).joinToString("\n") { "•  $it" })
+            getButton(AlertDialog.BUTTON_POSITIVE)?.setText(android.R.string.ok)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
+        applyKeepScreenOn()
         applySystemBars()
         webView.onResume()
 
@@ -824,10 +851,11 @@ class MainActivity : AppCompatActivity() {
         }.getOrNull() ?: return
         val lastSeen = AppPreferences.lastSeenVersion(this)
         AppPreferences.setLastSeenVersion(this, current)
-        val notes = WhatsNew.notesSince(lastSeen)
+        val notes = WhatsNew.notesSince(this, lastSeen)
         if (notes.isEmpty()) return
+        whatsNewFromVersion = lastSeen
         whatsNewDialog = AlertDialog.Builder(this)
-            .setTitle("What's New in v$current")
+            .setTitle(getString(R.string.whats_new_title, current))
             .setMessage(notes.joinToString("\n") { "•  $it" })
             .setPositiveButton(android.R.string.ok, null)
             .show()

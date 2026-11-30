@@ -5,7 +5,9 @@ const vm = require('node:vm');
 const {test} = require('node:test');
 
 const source = fs.readFileSync(path.join(__dirname, '..', '..', 'main', 'assets', 'orientation-override.js'), 'utf8');
-const helpers = source.slice(source.indexOf('  /* Shared helpers'), source.indexOf('  /* 5. Portrait-native'));
+const hudRegistration = source.indexOf('  // Fit the HUD and every popup');
+const helpers = source.slice(source.indexOf('  /* Shared helpers'),
+  hudRegistration < 0 ? source.indexOf('  /* 5. Portrait-native') : hudRegistration);
 const cameraStart = source.indexOf('(function () {');
 const cameraSource = source.slice(cameraStart,source.indexOf('(function () {',cameraStart+1));
 
@@ -335,6 +337,76 @@ test('fits both passes synchronously when the root mounts after document-start r
   assert.equal(w.timers.size, 0);
 });
 
+test('HUD and scaled popup writes settle together and still handle later game mutations', () => {
+  const observers = [], events = {}, windowEvents = {}, warnings = [];
+  function mutate(type, attributeName) {
+    for (const observer of observers) {
+      if (observer.options?.[type] &&
+          (type !== 'attributes' || observer.options.attributeFilter.includes(attributeName))) {
+        observer.records.push({type, attributeName});
+      }
+    }
+  }
+  function style() {
+    const values = new Map();
+    return {
+      setProperty(name, value) { values.set(name, value); mutate('attributes', 'style'); },
+      removeProperty(name) { if (values.delete(name)) mutate('attributes', 'style'); }
+    };
+  }
+  const hud = {getBoundingClientRect:() => ({left:4,right:380}),querySelectorAll:() => []};
+  const tray = {
+    ...element(), style:style(), firstElementChild:{style:style()}, parentElement:hud,
+    getBoundingClientRect:() => ({left:4,right:304,top:760,bottom:820,width:300,height:60})
+  };
+  const popup = {style:style(),getBoundingClientRect:() => ({left:-128,top:200,width:640,height:400})};
+  const document = {
+    documentElement:{clientWidth:384,clientHeight:832},head:{appendChild() {}},
+    createElement:() => ({}),getElementById:() => null,contains:() => true,
+    querySelectorAll:selector => selector.includes('bottom-0') ? [tray] : [],
+    addEventListener(name, callback) { events[name] = callback; }
+  };
+  const context = vm.createContext({
+    document,window:{addEventListener(name, callback) { windowEvents[name] = callback; }},
+    console:{warn:message => warnings.push(message)},
+    MutationObserver:class {
+      constructor(callback) { this.callback = callback; this.records = []; observers.push(this); }
+      observe(target, options) { this.options = options; }
+      takeRecords() { return this.records.splice(0); }
+    },
+    ResizeObserver:class { observe() {} unobserve() {} }
+  });
+  const bottom = source.slice(source.indexOf('  /* 4. Portrait layout fix'), source.indexOf('  /* 4b.'));
+  vm.runInContext(bottom + '\n' + helpers, context);
+  if (typeof context.yakFitBottomBar === 'function') context.yakWatchWindows(context.yakFitBottomBar);
+  let popupFits = 0;
+  context.yakWatchWindows(() => { popupFits++; context.yakPlaceScaled(popup,384,832); });
+  function settle() {
+    for (let pass = 0; pass < 10; pass++) {
+      const deliveries = observers.filter(o => o.records.length).map(o => [o,o.takeRecords()]);
+      if (!deliveries.length) return;
+      for (const [observer, records] of deliveries) observer.callback(records);
+    }
+    assert.fail('HUD and popup observers keep triggering each other before the next paint');
+  }
+  settle();
+  for (const change of [
+    () => mutate('childList'),
+    () => mutate('characterData'),
+    () => mutate('attributes', 'data-yak-clock-tl'),
+    () => mutate('attributes', 'data-yak-bar-lg'),
+    () => events.load(),
+    () => windowEvents.resize()
+  ]) {
+    const before = popupFits;
+    change();
+    settle();
+    assert.equal(popupFits, before + 1);
+    assert.equal(tray.hasAttribute('data-yak-bottom-fit'), true);
+  }
+  assert.deepEqual(warnings, []);
+});
+
 test('settles finite geometry but leaves fades, decorative loops and catch reveals alone', () => {
   const w = watcher(), modal = element(), child = element();
   child.complete = true;
@@ -396,6 +468,99 @@ test('a stalled resource does not permanently hide the window and reports the ti
   assert.equal(modal.hasAttribute('data-yak-modal-pending'), false);
   assert.equal(w.warnings.length, 1);
   assert.equal(w.timers.size, 0);
+});
+
+test('fits the bottom action row in portrait and leaves landscape alone', () => {
+  const start = source.indexOf('  /* 4c.');
+  const fitting = source.slice(start, source.indexOf('  /* Shared helpers', start));
+  assert.ok(start > 0, 'section 4c must exist');
+  // The row keeps a child's natural width unless the fit overrode it: the
+  // hint bubble stops at its min-width floor (flex shrink), everything else
+  // scales with its zoom.
+  function actionRow(widths) {
+    const kids = widths.map((base, index) => {
+      const values = {};
+      return {
+        base, index,
+        style: {
+          setProperty(name, value) { values[name] = value; },
+          removeProperty(name) { delete values[name]; },
+          getPropertyValue(name) { return values[name] || ''; }
+        },
+        querySelector(selector) { return selector === 'p' && index === 0 ? {} : null; },
+        get width() {
+          const zoom = parseFloat(values.zoom) || 1;
+          const floor = parseFloat(values['min-width']) || 0;
+          return floor || this.base * zoom;
+        },
+        getBoundingClientRect() { const w = this.width; return {left:0,right:w,width:w,top:0,bottom:0,height:0}; }
+      };
+    });
+    const values = {}, attributes = new Set();
+    return {
+      children: kids,
+      style: {
+        setProperty(name, value) { values[name] = value; },
+        removeProperty(name) { delete values[name]; },
+        getPropertyValue(name) { return values[name] || ''; }
+      },
+      setAttribute(name) { attributes.add(name); },
+      removeAttribute(name) { attributes.delete(name); },
+      hasAttribute(name) { return attributes.has(name); },
+      getBoundingClientRect: () => ({left:4,right:380,width:376,top:702,bottom:786,height:84}),
+      values, attributes
+    };
+  }
+  function fit(row, width = 384, height = 792) {
+    const context = vm.createContext({
+      document: {documentElement:{clientWidth:width,clientHeight:height}, querySelectorAll:() => [row]},
+      window: {innerWidth:width, innerHeight:height},
+      getComputedStyle:() => ({paddingLeft:'16px', paddingRight:'12px'}),
+      console: {warn() {}}
+    });
+    vm.runInContext(fitting, context);
+    context.yakFitActionRow();
+    return row;
+  }
+  const span = row => row.children.reduce((total, kid) => total + kid.width, 0) +
+    8 * (row.children.length - 1);
+
+  // Hint bubble + spacer + Move / Dig up / Done: 465 px of content in a
+  // 348 px row, so the buttons used to run off the right screen edge.
+  const row = fit(actionRow([266,0,51,51,65]));
+  assert.equal(row.hasAttribute('data-yak-action-fit'), true);
+  assert.equal(row.values['column-gap'], '8px');
+  assert.equal(row.children[0].style.getPropertyValue('min-width'), '191px');
+  for (const button of row.children.slice(1)) {
+    const zoom = parseFloat(button.style.getPropertyValue('zoom'));
+    assert.ok(zoom > 0.7 && zoom < 0.8, 'buttons scale down only by what is left');
+  }
+  assert.ok(span(row) <= 348, 'every option stays inside the row');
+
+  // A row with fewer options already fits: no overrides at all.
+  const small = fit(actionRow([266,0,51]));
+  assert.equal(small.hasAttribute('data-yak-action-fit'), false);
+  assert.equal(small.children[0].style.getPropertyValue('min-width'), '');
+  assert.equal(small.values['column-gap'], undefined);
+
+  // Enough options to exhaust the bubble floor: the buttons hold MIN_ZOOM
+  // and the bubble takes only the space that is left.
+  const crowded = fit(actionRow([266,0,51,51,65,51,51]));
+  assert.equal(crowded.hasAttribute('data-yak-action-fit'), true);
+  assert.equal(parseFloat(crowded.children[1].style.getPropertyValue('zoom')), 0.5);
+  assert.ok(span(crowded) <= 349);
+  assert.ok(parseFloat(crowded.children[0].style.getPropertyValue('min-width')) >= 120);
+
+  // Landscape: the game's own layout, every override cleared again.
+  const wide = actionRow([266,0,51,51,65]);
+  wide.children[0].style.setProperty('min-width', '191px');
+  wide.children[2].style.setProperty('zoom', '0.75');
+  wide.setAttribute('data-yak-action-fit');
+  fit(wide, 832, 384);
+  assert.equal(wide.hasAttribute('data-yak-action-fit'), false);
+  assert.equal(wide.children[0].style.getPropertyValue('min-width'), '');
+  assert.equal(wide.children[2].style.getPropertyValue('zoom'), '');
+  assert.equal(wide.values['column-gap'], undefined);
 });
 
 test('world anchors are not mistaken for modal backdrops, titles, or screen-space HUD', () => {
@@ -464,4 +629,37 @@ test('opening and closing the battle picker keeps the same world projection', ()
     assert.equal(health.getAttribute('data-yak-fit'),null);
     assert.equal(w.document.documentElement.style.getPropertyValue('--yak-world-zoom'),String(384/460));
   }
+});
+
+test('re-projects the battle "+" markers onto their dirt spots with the world zoom', () => {
+  const w = watcher();
+  const world = layer('pointer-events-none fixed inset-0 z-50');
+  world.children.push(layer('absolute flex -translate-x-1/2', {left:'368px',top:'652px'}));
+  // A marker portal (the fixed body-level wrapper the game portals per spot)...
+  const marker = layer('pointer-events-none fixed z-50', {left:'80px',top:'634px'});
+  // ...and a glyph whose wrapper is not one, which must be skipped.
+  const other = layer('absolute flex', {left:'12px'});
+  const icons = [{parentElement:marker},{parentElement:other}];
+  w.document.documentElement = {clientWidth:384,clientHeight:832,style:layer('').style};
+  w.document.getElementById = () => ({children:[world]});
+  w.document.querySelector = () => ({style:{width:'640px'}});
+  w.document.querySelectorAll = selector => selector.includes('animate-spot-plus-hover') ? icons : [];
+
+  w.context.yakFitSpotMarkers();           // no world pass yet: the world is 1:1
+  assert.equal(marker.style.zoom, undefined);
+
+  w.context.yakFitWorldOverlays();          // portrait: the world renders at 384/640
+  assert.equal(w.context.yakWorldZoom, 0.6);
+  w.context.yakFitSpotMarkers();
+  assert.equal(marker.style.zoom, '0.6');
+  assert.equal(marker.style.left, '80px'); // the game still owns the spot coordinates
+  assert.equal(marker.style.top, '634px');
+  assert.equal(other.style.zoom, undefined);
+
+  w.document.documentElement.clientWidth = 832;   // landscape: back to a 1:1 world
+  w.document.documentElement.clientHeight = 384;
+  w.context.yakFitWorldOverlays();
+  w.context.yakFitSpotMarkers();
+  assert.equal(w.context.yakWorldZoom, 1);
+  assert.equal(marker.style.zoom, undefined);
 });

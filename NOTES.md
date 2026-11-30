@@ -32,11 +32,45 @@ Measured on the real page at 384×832 CSS px:
 | Clock timers half off the right edge, dark pills clipped at the bottom-left, the "SAFARI ZONE" sign behind the left rail | **Canvas-drawn game-world content** (`elementsFromPoint` returns the `<canvas>`) — world-space objects at the edge of the visible map slice. Identical behaviour in normal landscape play. | Inherent to the game; nothing to adjust from the app. |
 | Right-side controls overlapping the item bar, or Items clipped off the left edge | **Genuine portrait-only DOM collision**: the centred tray grows from 248 to 304 px when the orb is present. The old fixed `margin-left: -64px` then puts Items at x=-24 on a 384 px viewport. | Fixed in `orientation-override.js` (portrait only): measure the actual tray (including optional enlargement), pin it to the safe HUD left edge, and cap its contents' zoom to leave a 4 px gap before overlapping right-side controls. The right cluster retains its 0.78 zoom. Moved-clock fixed gear and chat buttons are included in the fit; landscape clears the tray overrides. |
 | `99+` count badges touching the moon `04:35` timer | The game's own bar layout — identical Tailwind base classes in landscape (the `lg:`/`xl:` variants never trigger at either width). | Their design; left untouched. |
+| The overworld's bottom action row — hint bubble plus the Move / Dig up / Done options — with the extra options cut off at the right screen edge | **Genuine portrait-only DOM overflow**: the hint bubble carries the game's landscape `min-width` (266 px) and the options are fixed-width (51/51/65 px), so the row needs ~465 px inside a 348 px content box at 384 px and simply runs off screen. | Fixed in `orientation-override.js` (section **4c**, portrait only): measured in the same pre-paint pass as the tray fit — row gap drops to 8 px, the hint bubble gives up space first (down to a 55% floor, its text re-wraps so the font size never changes), and the options zoom by only what is left over (floor 0.5). Landscape and rows that already fit keep the game's own layout, with every override cleared. |
+| The battle's bottom-right settings gear rendering over the centered Fight button | **Portrait-only CSS miss**: the narrow-portrait battle HUD block pins the control row (`right-3 bottom-2`) to the full width and centers its content, but only re-anchored the second child (`:nth-child(2)`), while the live control - the gear - is the row's first child; the absolutely-positioned button therefore kept its auto offsets and fell into the centred slot, right on top of the centred Fight button. | Fixed by pinning **only the settings-gear button** (`[data-yak-battle-hud] > div.absolute.right-3.bottom-2 > :nth-child(1)`) in the shared portrait battle HUD block: `position: absolute; right: 0; bottom: 0; width/height 40px`. No row-level or `> *` rules are emitted, so nothing else — the Fight button or the separate world-overlay "+" markers — can be matched; Fight stays centred, gear bottom-right. |
+| The battle's "+" select-a-Yakkamon markers floating off the player's empty dirt spots (and over the enemy line) | **A genuine portrait-only coordinate-space bug in the game, not a gear side-effect**: `syncEmptySpots()` computes each player spot in *world* space (`homeOf("player") - lineStep * slot`, the same space the world overlay projects from) and the HUD paints it straight onto a fixed, unzoomed body-level portal as CSS `left/top`. That only matches the canvas while the world draws 1:1 (landscape); in portrait the world renders at `--yak-world-zoom` (384/640 = 0.6), so the portals kept world coordinates — low and to the right of the spots they mark. | Fixed in `orientation-override.js` (section **4d**, `yakFitSpotMarkers()`, run from the same `yakFitWindows` pass): each `img[class*="animate-spot-plus-hover"]`'s fixed wrapper gets `zoom: var(--yak-world-zoom)` — the exact treatment `[data-yak-world-overlay]` already gets — which scales the portal's anchor point *and* its glyph with the world, landing the marker on the spot that opens "Choose your team". The game still owns `left/top` (never rewritten), landscape (zoom 1) removes the property, and non-portal wrappers are skipped. Verified on device by tapping two projected anchors: both opened "Choose your team". |
 | Our settings gear over the currency chips (and near the camera cutout) | Our overlay, anchored `top|end` under the chips. | Moved to `top|start` + inset-aware margins (padded by systemBars/cutout like the game's own HUD). |
 
 Note: CDP `Emulation.setDeviceMetricsOverride` is ignored by this WebView
 build, so landscape-baseline comparisons must be done by reasoning about the
 anchoring classes (or physically rotating with the lock OFF).
+
+The bottom HUD and popup fitters share one pre-paint mutation dispatcher.
+Their own style changes are drained together; separate observers previously
+triggered each other indefinitely when a scaled popup and the tray coexisted,
+freezing the renderer during Safari transitions. Game mutations, resource
+loads, viewport changes, and portrait HUD setting changes still refit both.
+Changing a portrait HUD/battle setting replaces the previous document-start
+settings script instead of accumulating registrations. Failed replacements
+are logged and retried on resume; current-page settings still apply live.
+Keep screen on also reapplies on resume, without reloading the game.
+Returning to the app re-registers future saved reminders at their original
+times, including alarms cleared by a reboot; recovery requires reopening the
+app. Disabled and expired reminders are not restored. Notification permission
+changes during posting are logged, and a failed test alert is reported as blocked.
+
+## App languages
+
+The Languages settings tab offers System default, English, Spanish, Simplified
+Chinese, Japanese, and Dutch. AndroidX AppCompat per-app locales persist the
+choice on Android 7–12; Android 13+ uses the platform app-language setting.
+System default follows the device locale with English as the fallback.
+MainActivity handles locale changes in place, refreshing native labels and
+dialogs without rebuilding or navigating the WebView. The game is not translated.
+Settings recreate in the chosen language and preserve the selected tab.
+
+All native interface text, release notes, and reminder/channel text use Android
+resources. Notification delivery resolves a localized context through
+`ContextCompat.getContextForLanguage`, including when only the alarm receiver is
+running. Future notifications use the current choice, not the language in effect
+when their alarm was scheduled. Existing posted notifications are not rewritten.
+Keep every supported translation complete when adding user-visible resources.
 
 ## Email-code login
 
@@ -52,16 +86,18 @@ and its dependencies have been removed.
 ## Arrival alerts
 
 The WebSocket watcher reads `state.hunting.grounds[id].naturalCallAt` using
-`serverTime`, which is still the current map's zone countdown. Clover Meadow
-uses the internal ground ID `safari`; notification labels also cover Bramble
-Fields, Mistmere Marsh, Hollowshade Ruins, and Emberpeak Ridge.
+`serverTime`. All Safari areas share one saved alarm and one notification:
+**New Yakkamon Have Appeared**. If reported timers differ, the earliest valid
+future arrival is used. Reopening the app consolidates older per-area alarms
+at their earliest saved future trigger time and cancels the old alarms; stale
+per-area broadcasts cannot post extra notifications.
 
 Tentative farm reminders use `state.hunting.arrivals.schedule.dueAt`. This is
 an opportunity to spawn a visitor, not a guarantee: the notification says
 **Check your farm** rather than claiming a Yakkamon arrived. A standing visitor,
 removed schedule, or elapsed due time cancels the saved farm reminder when the
 next state arrives. The farm timer has its own reserved alarm ID and is
-deduplicated independently from zone timers.
+deduplicated independently from the shared Safari timer.
 
 Both kinds use **Yakkamon arrival alerts** and the same notification channel
 and exact/approximate alarm setting. Opening the game learns/resyncs timers;

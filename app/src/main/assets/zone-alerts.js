@@ -5,9 +5,10 @@
    Read-only: the socket is subclassed (statics and instanceof keep
    working) and a passive message listener is added; nothing the game
    sends or receives is changed. state.hunting.grounds is keyed by zone id
-   and every zone has its own naturalCallAt (absolute, server clock), so
+   and each zone reports naturalCallAt (absolute, server clock), so
    the app is told the time REMAINING by the server's clock (naturalCallAt
-   - serverTime), which ignores any skew on this device's clock.
+   - serverTime), which ignores any skew on this device's clock. The app
+   combines these into one Safari arrival reminder.
 
    Farm arrivals.schedule.dueAt is an opportunity, not a guaranteed spawn.
    A missing/expired schedule or a standing visitor cancels that reminder.

@@ -1,0 +1,136 @@
+<resources>
+    <string name="error_message">ゲームを読み込めませんでした。\n接続を確認して、もう一度お試しください。</string>
+    <string name="retry">再試行</string>
+    <string name="no_browser_found">このリンクを開けるブラウザが見つかりません</string>
+    <string name="settings_title">設定</string>
+    <string name="settings_main_tab">一般</string>
+    <string name="settings_notifications_tab">通知</string>
+    <string name="orientation_warning_title">縦画面モードを有効にしますか？</string>
+    <string name="orientation_warning_message">このゲームは開発チームによって横画面向けに設計されています。縦画面を強制すると、予期しない問題が発生する場合があります。縦画面の強制によって生じた不具合について、開発チームは責任を負いません。続行しますか？</string>
+    <string name="orientation_warning_continue">続行</string>
+    <string name="notification_permission_title">通知を許可</string>
+    <string name="notification_permission_enable">有効にする</string>
+    <string name="notification_permission_granted">許可済み</string>
+    <string name="notification_permission_enable_description">通知を有効にする</string>
+    <string name="notification_permission_granted_description">通知の権限は許可されています</string>
+    <string name="notification_settings_unavailable">通知設定を開けませんでした。端末の設定で YakBrowser の通知を許可してください。</string>
+    <string name="disclaimer_title">非公式アプリについて</string>
+    <string name="disclaimer_message">YakBrowser は、独立したコミュニティメンバーとファンが作成・管理する非公式アプリです。Yakkamon およびその開発チームとは提携しておらず、承認や支援を受けているものでもありません。</string>
+    <string name="disclaimer_acknowledge">理解しました</string>
+    <string name="battle_notification_title">新しいバトルチャレンジ！</string>
+    <string name="battle_notification_text">バトルに新しいチャレンジが登場しました。</string>
+    <string name="shortcut_settings_short">設定</string>
+    <string name="shortcut_settings_long">YakBrowser の設定</string>
+    <string name="shortcut_reload_short">再読み込み</string>
+    <string name="shortcut_reload_long">ゲームを再読み込み</string>
+    <string name="test_notification_sent">テスト通知を送信しました</string>
+    <string name="test_notification_blocked">通知がブロックされています。端末の設定で YakBrowser の通知を許可してください。</string>
+    <string name="exact_alarm_unavailable">正確なアラームの設定を開けませんでした。端末の設定で YakBrowser の「アラームとリマインダー」を許可してください。</string>
+    <string name="no_email_app">メールアプリが見つかりません</string>
+    <string name="farm_reminder_title">農場を確認しましょう</string>
+    <string name="farm_reminder_text">野生の Yakkamon が農場に現れるかもしれません。出現は保証されません。</string>
+    <string name="safari_notification_title">新しい Yakkamon が現れました</string>
+    <string name="safari_notification_text">Safari で新しい Yakkamon を探しましょう。</string>
+    <string name="settings_languages_tab">言語</string>
+    <string name="app_language">アプリの言語</string>
+    <string name="language_system_default">システムのデフォルト</string>
+    <string name="language_scope">YakBrowser のメニュー、ダイアログ、通知の言語を変更します。ゲームの言語は変更されません。</string>
+    <string name="orientation_lock_title">画面の向きを固定</string>
+    <string name="orientation_lock_off">端末の回転に従い、実際の向きをサイトに伝えます</string>
+    <string name="orientation_lock_on">ゲームを常に縦画面にします（サイトには横画面と伝えます）</string>
+    <string name="settings_access_title">設定へのアクセス</string>
+    <string name="settings_access_off">ゲーム画面にフローティング設定ボタンを表示します</string>
+    <string name="settings_access_on">設定ボタンを非表示にします。端末のアプリ情報から設定を開けます</string>
+    <string name="keep_screen_on_title">画面を常にオン</string>
+    <string name="keep_screen_on_off">ゲームを開いている間も画面をスリープできます</string>
+    <string name="keep_screen_on_on">プレイ中は画面をオンに保ちます</string>
+    <string name="status_bar_title">ステータスバーを表示</string>
+    <string name="status_bar_off">プレイ中は非表示にします。スワイプで表示できます</string>
+    <string name="status_bar_on">Android のステータスバー（時刻、電池、通知）を常に表示します</string>
+    <string name="navigation_bar_title">ナビゲーションバーを表示</string>
+    <string name="navigation_bar_off">プレイ中は非表示にします。スワイプで表示できます</string>
+    <string name="navigation_bar_on">Android のナビゲーションボタンまたはジェスチャーバーを常に表示します</string>
+    <string name="clock_top_left_title">時計を左上に移動</string>
+    <string name="clock_top_left_off">時計を右下に表示します</string>
+    <string name="clock_top_left_on">時計を左上に移動します（縦画面のみ。横画面は変更しません）</string>
+    <string name="enlarge_bottom_bar_title">下部バーを拡大</string>
+    <string name="enlarge_bottom_bar_off">アイテムバーを拡大しません</string>
+    <string name="enlarge_bottom_bar_on" formatted="false">アイテムバーを最大約 18% 拡大してタップしやすくします（縦画面のみ。横画面は変更しません）</string>
+    <string name="top_bottom_battles_title">上下配置のバトル</string>
+    <string name="top_bottom_battles_off">チームを左右に配置します</string>
+    <string name="top_bottom_battles_on">味方を下、敵を上に配置し、追加のズームアウトを行いません（縦画面のみ）。準備中に適用され、戦闘開始後は次のバトルから適用されます。</string>
+    <string name="reload_game_title">ゲームを再読み込み</string>
+    <string name="reload_game_summary">アプリを閉じずにゲームページを再起動します</string>
+    <string name="login_title">ログイン</string>
+    <string name="login_summary">アプリ内で yakkamon.com を開いてログインします</string>
+    <string name="about_title">このアプリについて</string>
+    <string name="version_title">バージョン</string>
+    <string name="version_unknown">不明</string>
+    <string name="privacy_title">プライバシーポリシー</string>
+    <string name="privacy_summary">ブラウザで開きます</string>
+    <string name="support_title">サポートに問い合わせ</string>
+    <string name="arrival_alerts_title">Yakkamon の出現通知</string>
+    <string name="arrival_alerts_off">狩猟エリアの通知と農場の訪問リマインダーを送信しません</string>
+    <string name="arrival_alerts_on">狩猟エリアの通知と農場への訪問の可能性をお知らせします（ゲームを開いて時刻を取得してください。農場への出現は保証されません）</string>
+    <string name="battle_alerts_title">新しいバトルチャレンジ</string>
+    <string name="battle_alerts_off">新しいバトルチャレンジを通知しません</string>
+    <string name="battle_alerts_on">バトルを開くと、次回のチャレンジ更新を通知予約します。アプリを閉じても一度通知できます。次の予約には再度バトルを開いてください。</string>
+    <string name="exact_alarms_title">正確な通知時刻</string>
+    <string name="exact_alarms_off">おおよその時刻：節電のため Android が通知を遅らせる場合があります</string>
+    <string name="exact_alarms_on">出現とバトルを正確な時刻に通知します（「アラームとリマインダー」の権限が必要です）</string>
+    <string name="test_notification_title">テスト通知を送信</string>
+    <string name="test_notification_summary">この端末で通知が動作するか確認するため、サンプルを送信します</string>
+    <string name="test_notification_sample_title">YakBrowser のテスト</string>
+    <string name="test_notification_sample_text">YakBrowser は出現や新しいバトルチャレンジを通知できます。</string>
+    <string name="arrival_channel_name">Yakkamon の出現</string>
+    <string name="arrival_channel_description">狩猟エリアへの出現と農場への訪問の可能性のリマインダー</string>
+    <string name="battle_channel_name">バトルチャレンジ</string>
+    <string name="battle_channel_description">バトルから取得した次回のチャレンジ更新</string>
+    <string name="whats_new_title">v%1$s の新機能</string>
+    <string-array name="whats_new_1_0_3">
+        <item>見やすい縁取り付きの設定アイコン</item>
+        <item>設定ボタンを隠せる「設定へのアクセス」オプション</item>
+        <item>アプリアイコンの長押しで、どの端末からも設定を開けます</item>
+    </string-array>
+    <string-array name="whats_new_1_0_4">
+        <item>アプリを閉じずにゲームを再読み込みできます（アイコンの長押しメニューからも利用可能）</item>
+        <item>アプリ情報にバージョン、プライバシーポリシー、サポート連絡先を追加</item>
+        <item>画面をオンに保つスイッチ</item>
+        <item>後から追加されるものを含め、すべてのゲームウィンドウが縦画面に収まります</item>
+    </string-array>
+    <string-array name="whats_new_1_0_5">
+        <item>更新のたびにリリースノートを表示する新機能ダイアログ</item>
+        <item>数回プレイした後、Play での評価を時々お願いします</item>
+    </string-array>
+    <string-array name="whats_new_1_0_6">
+        <item>縦画面でもすべてのウィンドウを本来の大きさで表示し、文字の縮小を解消</item>
+        <item>道場カードのつぶれとタブボタンの重なりを修正</item>
+        <item>閉じるボタンを右上に移動</item>
+    </string-array>
+    <string-array name="whats_new_1_0_7">
+        <item>ブラウザと同じように、常に Yakkamon の公式ページから起動します</item>
+    </string-array>
+    <string-array name="whats_new_1_0_8">
+        <item>アプリ内で yakkamon.com を開けるログインボタンを設定に追加</item>
+        <item>再読み込みで常にゲームページに戻るようになりました</item>
+        <item>新規インストールはデータなしで開始し、更新時はログインとキャッシュを保持します</item>
+        <item>縦画面のモンスター情報を大きくし、読みやすさと操作性を向上</item>
+    </string-array>
+    <string-array name="whats_new_1_0_9">
+        <item>ジムとバトルの画面が縦画面に収まり、Yakkamon が端で切れなくなりました</item>
+        <item>少しズームアウトし、戦場全体を一度に表示します</item>
+    </string-array>
+    <string-array name="whats_new_1_0_10">
+        <item>時計グループを移動する「時計を左上に移動」オプション</item>
+        <item>アイテムをタップしやすくする「下部バーを拡大」オプション</item>
+    </string-array>
+    <string-array name="whats_new_1_0_11">
+        <item>描画前にレイアウト設定を適用し、読み込みや画面移動時のちらつきやずれを解消</item>
+        <item>将来のリリースに向けてバージョン比較を強化</item>
+    </string-array>
+    <string-array name="whats_new_1_0_12">
+        <item>新しい「言語」タブ：YakBrowser のメニュー・ダイアログ・通知を英語、スペイン語、簡体中国語、日本語、オランダ語で表示できます（ゲームの言語は変わりません）</item>
+        <item>縦画面で戦闘の「+」ボタンが自分の空きスポットの上に表示されるようになりました</item>
+        <item>縦画面の修正：下部のアクション行が画面内に収まり、設定の歯車がファイトボタンに重ならなくなりました</item>
+    </string-array>
+</resources>

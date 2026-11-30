@@ -4,11 +4,20 @@ import android.Manifest
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
+import android.webkit.WebView
+import android.widget.Button
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.preference.PreferenceManager
+import androidx.webkit.ScriptHandler
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -24,6 +33,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowDialog
 
 @RunWith(RobolectricTestRunner::class)
@@ -33,6 +44,7 @@ class MainActivityTest {
 
     @Before
     fun prepare() {
+        DocumentStartScriptShadow.reset()
         val application = RuntimeEnvironment.getApplication()
         PreferenceManager.getDefaultSharedPreferences(application).edit().clear().commit()
         shadowOf(application).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
@@ -47,6 +59,27 @@ class MainActivityTest {
         controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         shadowOf(Looper.getMainLooper()).idle()
         return controller!!.get()
+    }
+
+    @Test
+    @Config(sdk = [24], qualifiers = "en")
+    fun changingLanguageUpdatesNativeViewsWithoutReplacingOrNavigatingTheGame() {
+        val activity = openApp()
+        val game = activity.findViewById<WebView>(R.id.webView)
+        val url = game.url
+        try {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("es"))
+            shadowOf(Looper.getMainLooper()).idle()
+            assertFalse(activity.isChangingConfigurations)
+            assertSame(game, activity.findViewById<WebView>(R.id.webView))
+            assertEquals(url, game.url)
+            assertEquals("Ajustes", activity.findViewById<View>(R.id.settingsButton).contentDescription)
+            assertEquals("Reintentar", activity.findViewById<Button>(R.id.retryButton).text.toString())
+            assertEquals(activity.getString(R.string.error_message),
+                activity.findViewById<TextView>(R.id.errorMessage).text.toString())
+        } finally {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
+        }
     }
 
     @Test
@@ -125,6 +158,23 @@ class MainActivityTest {
     }
 
     @Test
+    fun keepScreenOnAppliesInBothDirectionsWhenReturningFromSettingsWithoutReloading() {
+        AppPreferences.acknowledgeDisclaimer(RuntimeEnvironment.getApplication())
+        val activity = openApp()
+        val webView = activity.findViewById<View>(R.id.webView)
+        val preferences = PreferenceManager.getDefaultSharedPreferences(activity)
+        val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        assertEquals(0, activity.window.attributes.flags and flag)
+        for (enabled in listOf(true, false)) {
+            controller!!.pause()
+            preferences.edit().putBoolean(AppPreferences.KEY_KEEP_SCREEN_ON, enabled).commit()
+            controller!!.resume()
+            assertEquals(if (enabled) flag else 0, activity.window.attributes.flags and flag)
+            assertSame(webView, activity.findViewById<View>(R.id.webView))
+        }
+    }
+
+    @Test
     fun persistentBarsReserveTheirInsetsButTransientBarsDoNotResizeTheGame() {
         AppPreferences.acknowledgeDisclaimer(RuntimeEnvironment.getApplication())
         val activity = openApp()
@@ -156,6 +206,106 @@ class MainActivityTest {
         ViewCompat.dispatchApplyWindowInsets(root, landscape)
         assertEquals(42, root.paddingRight)
         assertEquals(0, root.paddingBottom)
+    }
+
+    @Test
+    @Config(
+        shadows = [DocumentStartFeatureShadow::class, DocumentStartScriptShadow::class],
+        instrumentedPackages = ["androidx.webkit"]
+    )
+    fun portraitSettingsReplaceOldStartupScriptsWithoutReloadingTheGame() {
+        val activity = openApp()
+        val webView = activity.findViewById<View>(R.id.webView)
+        val preferences = PreferenceManager.getDefaultSharedPreferences(activity)
+        for (key in listOf(
+            AppPreferences.KEY_CLOCK_TOP_LEFT,
+            AppPreferences.KEY_ENLARGE_BOTTOM_BAR,
+            AppPreferences.KEY_TOP_BOTTOM_BATTLES
+        )) {
+            for (enabled in listOf(true, false, true)) {
+                val old = DocumentStartScriptShadow.portraitScripts().single()
+                controller!!.pause()
+                preferences.edit().putBoolean(key, enabled).commit()
+                controller!!.resume()
+                val current = DocumentStartScriptShadow.portraitScripts().single()
+                assertTrue(old.removed)
+                assertFalse(current.removed)
+                assertSame(webView, activity.findViewById<View>(R.id.webView))
+                val registrations = DocumentStartScriptShadow.scripts.size
+                controller!!.pause().resume()
+                assertEquals(registrations, DocumentStartScriptShadow.scripts.size)
+            }
+        }
+        val current = DocumentStartScriptShadow.portraitScripts().single()
+        for (attribute in listOf("data-yak-clock-tl", "data-yak-bar-lg", "data-yak-battle-tb")) {
+            assertTrue(current.script.contains("setAttribute('$attribute','1')"))
+        }
+        assertTrue(DocumentStartScriptShadow.scripts.filterNot { it.isPortraitState }.none { it.removed })
+    }
+
+    @Test
+    @Config(
+        shadows = [DocumentStartFeatureShadow::class, DocumentStartScriptShadow::class],
+        instrumentedPackages = ["androidx.webkit"]
+    )
+    fun failedPortraitReplacementDoesNotLeaveAStaleScriptAndRetriesOnResume() {
+        val activity = openApp()
+        val old = DocumentStartScriptShadow.portraitScripts().single()
+        controller!!.pause()
+        PreferenceManager.getDefaultSharedPreferences(activity).edit()
+            .putBoolean(AppPreferences.KEY_CLOCK_TOP_LEFT, true).commit()
+        DocumentStartScriptShadow.failNextRegistration = true
+        controller!!.resume()
+        assertTrue(old.removed)
+        assertTrue(DocumentStartScriptShadow.portraitScripts().isEmpty())
+        controller!!.pause().resume()
+        val current = DocumentStartScriptShadow.portraitScripts().single()
+        assertTrue(current.script.contains("setAttribute('data-yak-clock-tl','1')"))
+    }
+
+    @Implements(value = WebViewFeature::class, isInAndroidSdk = false)
+    class DocumentStartFeatureShadow {
+        companion object {
+            @JvmStatic
+            @Implementation
+            fun isFeatureSupported(feature: String): Boolean =
+                feature == WebViewFeature.DOCUMENT_START_SCRIPT
+        }
+    }
+
+    @Implements(value = WebViewCompat::class, isInAndroidSdk = false)
+    class DocumentStartScriptShadow {
+        class Registration(val script: String) : ScriptHandler {
+            val isPortraitState = script.startsWith("(function f(){var d=document.documentElement;")
+            var removed = false
+            override fun remove() { removed = true }
+        }
+
+        companion object {
+            val scripts = mutableListOf<Registration>()
+            var failNextRegistration = false
+
+            fun portraitScripts(): List<Registration> = scripts.filter { it.isPortraitState && !it.removed }
+
+            fun reset() {
+                scripts.clear()
+                failNextRegistration = false
+            }
+
+            @JvmStatic
+            @Implementation
+            fun addDocumentStartJavaScript(
+                webView: android.webkit.WebView,
+                script: String,
+                allowedOriginRules: Set<String>
+            ): ScriptHandler {
+                if (failNextRegistration) {
+                    failNextRegistration = false
+                    throw IllegalStateException("Test registration failure")
+                }
+                return Registration(script).also { scripts.add(it) }
+            }
+        }
     }
 
 }

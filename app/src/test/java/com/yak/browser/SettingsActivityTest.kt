@@ -3,12 +3,16 @@ package com.yak.browser
 import android.Manifest
 import android.app.Application
 import android.app.NotificationManager
+import android.os.Build
 import android.os.Looper
 import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.Button
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
+import androidx.preference.ListPreference
 import androidx.preference.PreferenceManager
 import androidx.preference.PreferenceViewHolder
 import androidx.preference.SwitchPreferenceCompat
@@ -166,5 +170,55 @@ class SettingsActivityTest {
         val restored = controller!!.get().supportFragmentManager.findFragmentById(R.id.settingsContainer) as SettingsActivity.SettingsFragment
         assertTrue(restored.childFragmentManager.findFragmentByTag("orientation_warning") is SettingsActivity.OrientationWarningDialog)
         assertFalse(AppPreferences.isOrientationLockEnabled(application))
+    }
+
+    @Test
+    @Config(sdk = [24, 33], qualifiers = "en")
+    fun languageSelectionUpdatesSettingsAndSurvivesReopeningAndSystemDefault() {
+        openSettings()
+        val expected = mapOf("en" to "Settings", "es" to "Ajustes", "zh-Hans" to "设置",
+            "ja" to "設定", "nl" to "Instellingen")
+        try {
+            for ((language, title) in expected) {
+                var activity = controller!!.get()
+                activity.findViewById<TabLayout>(R.id.settingsTabs).getTabAt(2)!!.select()
+                val fragment = activity.supportFragmentManager.findFragmentById(R.id.settingsContainer)
+                    as SettingsActivity.SettingsFragment
+                assertTrue(fragment.findPreference<ListPreference>("app_language")!!.callChangeListener(language))
+                if (Build.VERSION.SDK_INT >= 33) {
+                    // LocaleManager's shadow records the choice but does not dispatch the OS resource update.
+                    RuntimeEnvironment.setQualifiers("+${if (language == "zh-Hans") "b+zh+Hans" else language}")
+                }
+                controller!!.recreate()
+                shadowOf(Looper.getMainLooper()).idle()
+                activity = controller!!.get()
+                assertEquals(language, AppCompatDelegate.getApplicationLocales().toLanguageTags())
+                assertEquals(title, activity.getString(R.string.settings_title))
+                assertEquals(2, activity.findViewById<TabLayout>(R.id.settingsTabs).selectedTabPosition)
+                val restored = activity.supportFragmentManager.findFragmentById(R.id.settingsContainer)
+                    as SettingsActivity.SettingsFragment
+                assertEquals(language, restored.findPreference<ListPreference>("app_language")!!.value)
+                activity.findViewById<TabLayout>(R.id.settingsTabs).getTabAt(0)!!.select()
+                val main = activity.supportFragmentManager.findFragmentById(R.id.settingsContainer)
+                    as SettingsActivity.SettingsFragment
+                assertEquals(activity.getString(R.string.keep_screen_on_title),
+                    main.findPreference<SwitchPreferenceCompat>(AppPreferences.KEY_KEEP_SCREEN_ON)!!.title)
+            }
+            controller!!.get().findViewById<TabLayout>(R.id.settingsTabs).getTabAt(2)!!.select()
+            val fragment = controller!!.get().supportFragmentManager.findFragmentById(R.id.settingsContainer)
+                as SettingsActivity.SettingsFragment
+            // Restore the device locale: Robolectric shares recreated Activity resources with Application.
+            RuntimeEnvironment.setQualifiers("+en")
+            assertTrue(fragment.findPreference<ListPreference>("app_language")!!.callChangeListener(""))
+            controller!!.recreate()
+            assertTrue(AppCompatDelegate.getApplicationLocales().isEmpty)
+            assertEquals("Settings", controller!!.get().getString(R.string.settings_title))
+            RuntimeEnvironment.setQualifiers("+nl")
+            controller!!.recreate()
+            assertEquals("Instellingen", controller!!.get().getString(R.string.settings_title))
+        } finally {
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
+            RuntimeEnvironment.setQualifiers("+en")
+        }
     }
 }

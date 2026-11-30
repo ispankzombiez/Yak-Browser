@@ -8,27 +8,27 @@
     <SwitchPreferenceCompat
         app:defaultValue="true"
         app:key="zone_notifications"
-        app:summaryOff="No hunting-zone alerts or farm-visitor reminders"
-        app:summaryOn="Hunting-zone alerts and tentative farm-visitor reminders (open the game to learn timers; farm arrivals are not guaranteed)"
-        app:title="Yakkamon arrival alerts" />
+        app:summaryOff="@string/arrival_alerts_off"
+        app:summaryOn="@string/arrival_alerts_on"
+        app:title="@string/arrival_alerts_title" />
 
     <SwitchPreferenceCompat
         app:defaultValue="false"
         app:key="battle_notifications"
-        app:summaryOff="No new battle challenge alerts"
-        app:summaryOn="Open Battles to schedule its next challenge refresh. One alert can arrive while the app is closed; open Battles again to schedule the next."
-        app:title="New battle challenges" />
+        app:summaryOff="@string/battle_alerts_off"
+        app:summaryOn="@string/battle_alerts_on"
+        app:title="@string/battle_alerts_title" />
 
     <SwitchPreferenceCompat
         app:defaultValue="false"
         app:key="exact_alarms"
-        app:summaryOff="Approximate timing: Android may delay alerts to save battery"
-        app:summaryOn="Exact timing for arrival and battle alerts (needs the &#8220;Alarms &amp; reminders&#8221; permission)"
-        app:title="Exact alarm timing" />
+        app:summaryOff="@string/exact_alarms_off"
+        app:summaryOn="@string/exact_alarms_on"
+        app:title="@string/exact_alarms_title" />
 
     <Preference
         app:key="test_notification"
-        app:summary="Sends a sample notification to check alerts work on this device"
-        app:title="Send test notification" />
+        app:summary="@string/test_notification_summary"
+        app:title="@string/test_notification_title" />
 
 </PreferenceScreen>

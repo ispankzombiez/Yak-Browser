@@ -28,7 +28,7 @@ class NotificationPermissionPreference(context: Context, attrs: AttributeSet?) :
         )
         button.isEnabled = isEnabled
         button.alpha = if (isEnabled) 1f else 0.5f
-        button.setOnClickListener { performClick() }
+        button.setOnClickListener { holder.itemView.performClick() }
         button.isClickable = isEnabled
     }
 }

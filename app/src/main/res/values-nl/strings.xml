@@ -1,0 +1,137 @@
+<resources>
+    <string name="error_message">Het spel kon niet worden geladen.\nControleer je verbinding en probeer het opnieuw.</string>
+    <string name="retry">Opnieuw proberen</string>
+    <string name="no_browser_found">Geen browser gevonden om deze link te openen</string>
+    <string name="settings_title">Instellingen</string>
+    <string name="settings_main_tab">Algemeen</string>
+    <string name="settings_notifications_tab">Meldingen</string>
+    <string name="orientation_warning_title">Staande modus inschakelen?</string>
+    <string name="orientation_warning_message">Het ontwikkelteam heeft het spel ontworpen voor de liggende modus. Het afdwingen van de staande modus kan onverwachte gevolgen hebben. Het ontwikkelteam is niet verantwoordelijk voor fouten die hierdoor ontstaan. Wil je doorgaan?</string>
+    <string name="orientation_warning_continue">Doorgaan</string>
+    <string name="notification_permission_title">Toestemming voor meldingen</string>
+    <string name="notification_permission_enable">Inschakelen</string>
+    <string name="notification_permission_granted">Toegestaan</string>
+    <string name="notification_permission_enable_description">Meldingen inschakelen</string>
+    <string name="notification_permission_granted_description">Toestemming voor meldingen verleend</string>
+    <string name="notification_settings_unavailable">De meldingsinstellingen konden niet worden geopend. Sta meldingen voor YakBrowser toe in de apparaatinstellingen.</string>
+    <string name="disclaimer_title">Niet-officiële app</string>
+    <string name="disclaimer_message">YakBrowser is een niet-officiële app, gemaakt en onderhouden door onafhankelijke communityleden en fans. De app is niet verbonden aan, goedgekeurd door of gelieerd aan Yakkamon of het ontwikkelteam.</string>
+    <string name="disclaimer_acknowledge">Ik begrijp het</string>
+    <string name="battle_notification_title">Nieuwe gevechtsuitdagingen!</string>
+    <string name="battle_notification_text">Er staan nieuwe uitdagingen klaar bij Gevechten.</string>
+    <string name="shortcut_settings_short">Instellingen</string>
+    <string name="shortcut_settings_long">YakBrowser-instellingen</string>
+    <string name="shortcut_reload_short">Herladen</string>
+    <string name="shortcut_reload_long">Spel herladen</string>
+    <string name="test_notification_sent">Testmelding verzonden</string>
+    <string name="test_notification_blocked">Meldingen zijn geblokkeerd. Sta ze voor YakBrowser toe in de apparaatinstellingen.</string>
+    <string name="exact_alarm_unavailable">De instelling voor exacte alarmen kon niet worden geopend. Sta ‘Alarmen en herinneringen’ voor YakBrowser toe in de apparaatinstellingen.</string>
+    <string name="no_email_app">Geen e-mailapp gevonden</string>
+    <string name="farm_reminder_title">Kijk op je boerderij</string>
+    <string name="farm_reminder_text">Er kan binnenkort een wilde Yakkamon op je boerderij verschijnen. Een aankomst is niet gegarandeerd.</string>
+    <string name="safari_notification_title">Er zijn nieuwe Yakkamon verschenen</string>
+    <string name="safari_notification_text">Zoek in Safari naar nieuwe Yakkamon.</string>
+    <string name="settings_languages_tab">Talen</string>
+    <string name="app_language">App-taal</string>
+    <string name="language_system_default">Systeemstandaard</string>
+    <string name="language_scope">Wijzigt de menu’s, dialoogvensters en meldingen van YakBrowser. De taal van het spel verandert niet.</string>
+    <string name="orientation_lock_title">Schermoriëntatie vergrendelen</string>
+    <string name="orientation_lock_off">Volgt de draaiing van het apparaat en geeft de echte oriëntatie door aan de site</string>
+    <string name="orientation_lock_on">Het spel blijft in staande modus (de site krijgt liggende modus door)</string>
+    <string name="settings_access_title">Toegang tot instellingen</string>
+    <string name="settings_access_off">De zwevende instellingenknop is zichtbaar in het spel</string>
+    <string name="settings_access_on">Zwevende knop verborgen; open Instellingen via App-info op je apparaat</string>
+    <string name="keep_screen_on_title">Scherm aanhouden</string>
+    <string name="keep_screen_on_off">Het scherm mag in slaapstand terwijl het spel open is</string>
+    <string name="keep_screen_on_on">Het scherm blijft aan tijdens het spelen</string>
+    <string name="status_bar_title">Statusbalk zichtbaar houden</string>
+    <string name="status_bar_off">Verborgen tijdens het spelen; veeg om te tonen</string>
+    <string name="status_bar_on">De Android-statusbalk blijft zichtbaar (tijd, batterij en meldingen)</string>
+    <string name="navigation_bar_title">Navigatiebalk zichtbaar houden</string>
+    <string name="navigation_bar_off">Verborgen tijdens het spelen; veeg om te tonen</string>
+    <string name="navigation_bar_on">De Android-navigatieknoppen of gebarenbalk blijven zichtbaar</string>
+    <string name="clock_top_left_title">Klok linksboven</string>
+    <string name="clock_top_left_off">De klok blijft rechtsonder</string>
+    <string name="clock_top_left_on">Verplaatst de klok naar linksboven (alleen staand; liggend ongewijzigd)</string>
+    <string name="enlarge_bottom_bar_title">Onderbalk vergroten</string>
+    <string name="enlarge_bottom_bar_off">De voorwerpenbalk wordt niet vergroot</string>
+    <string name="enlarge_bottom_bar_on" formatted="false">Vergroot de voorwerpenbalk tot ongeveer 18% voor makkelijker tikken (alleen staand; liggend ongewijzigd)</string>
+    <string name="top_bottom_battles_title">Gevechten boven en onder</string>
+    <string name="top_bottom_battles_off">Teams vechten links tegen rechts</string>
+    <string name="top_bottom_battles_on">Jouw team onder, vijanden boven, zonder extra uitzoomen (alleen staand). Geldt tijdens de voorbereiding, of vanaf het volgende gevecht als het al begonnen is.</string>
+    <string name="reload_game_title">Spel herladen</string>
+    <string name="reload_game_summary">Herstart de spelpagina zonder de app te sluiten</string>
+    <string name="login_title">Inloggen</string>
+    <string name="login_summary">Open yakkamon.com om binnen de app in te loggen</string>
+    <string name="about_title">Over</string>
+    <string name="version_title">Versie</string>
+    <string name="version_unknown">Onbekend</string>
+    <string name="privacy_title">Privacybeleid</string>
+    <string name="privacy_summary">Opent in je browser</string>
+    <string name="support_title">Contact met ondersteuning</string>
+    <string name="arrival_alerts_title">Yakkamon-aankomstmeldingen</string>
+    <string name="arrival_alerts_off">Geen meldingen voor jachtgebieden of boerderijbezoekers</string>
+    <string name="arrival_alerts_on">Meldingen voor jachtgebieden en mogelijke boerderijbezoekers (open het spel om timers op te halen; boerderijbezoek is niet gegarandeerd)</string>
+    <string name="battle_alerts_title">Nieuwe gevechtsuitdagingen</string>
+    <string name="battle_alerts_off">Geen meldingen voor nieuwe gevechtsuitdagingen</string>
+    <string name="battle_alerts_on">Open Gevechten om een melding voor de volgende vernieuwing te plannen. Eén melding kan aankomen terwijl de app gesloten is; open Gevechten opnieuw voor de volgende.</string>
+    <string name="exact_alarms_title">Exacte meldingstijd</string>
+    <string name="exact_alarms_off">Tijd bij benadering: Android kan meldingen uitstellen om batterij te besparen</string>
+    <string name="exact_alarms_on">Exacte timing voor aankomst- en gevechtsmeldingen (toestemming voor ‘Alarmen en herinneringen’ vereist)</string>
+    <string name="test_notification_title">Testmelding verzenden</string>
+    <string name="test_notification_summary">Verstuurt een voorbeeldmelding om meldingen op dit apparaat te controleren</string>
+    <string name="test_notification_sample_title">YakBrowser-test</string>
+    <string name="test_notification_sample_text">YakBrowser kan je waarschuwen voor aankomsten en nieuwe gevechtsuitdagingen.</string>
+    <string name="arrival_channel_name">Yakkamon-aankomsten</string>
+    <string name="arrival_channel_description">Aankomsten in jachtgebieden en herinneringen voor mogelijke boerderijbezoekers</string>
+    <string name="battle_channel_name">Gevechtsuitdagingen</string>
+    <string name="battle_channel_description">De volgende vernieuwing van uitdagingen, opgehaald bij Gevechten</string>
+    <string name="whats_new_title">Nieuw in v%1$s</string>
+    <string-array name="whats_new_1_0_3">
+        <item>Duidelijk instellingenpictogram met contrasterende omtrek</item>
+        <item>Optionele instelling ‘Toegang tot instellingen’: verberg de zwevende knop</item>
+        <item>Instellingen bereikbaar op elke telefoon door het app-pictogram ingedrukt te houden</item>
+    </string-array>
+    <string-array name="whats_new_1_0_4">
+        <item>Spel herladen zonder de app te sluiten, ook via het snelmenu van het pictogram</item>
+        <item>Over-sectie met versie, privacybeleid en ondersteuning</item>
+        <item>Schakelaar om het scherm aan te houden</item>
+        <item>Alle spelvensters passen nu in staande modus, ook later toegevoegde vensters</item>
+    </string-array>
+    <string-array name="whats_new_1_0_5">
+        <item>Dit venster toont de wijzigingen na elke update</item>
+        <item>Af en toe een verzoek om een Play-beoordeling na enkele speelsessies</item>
+    </string-array>
+    <string-array name="whats_new_1_0_6">
+        <item>Spelvensters worden op volledige grootte weergegeven in staande modus, zonder verkleinde tekst</item>
+        <item>Samengedrukte Dojo-kaarten en overlappende tabknoppen verholpen</item>
+        <item>Sluitknop naar rechtsboven verplaatst</item>
+    </string-array>
+    <string-array name="whats_new_1_0_7">
+        <item>Een frisse start: de app opent altijd de officiële Yakkamon-pagina, net als een browser</item>
+    </string-array>
+    <string-array name="whats_new_1_0_8">
+        <item>Nieuwe inlogknop in de instellingen opent yakkamon.com binnen de app</item>
+        <item>Spel herladen brengt je altijd terug naar de spelpagina</item>
+        <item>Nieuwe installaties beginnen schoon; updates behouden je login en cache</item>
+        <item>Groter informatievenster voor monsters in staande modus, makkelijker te lezen en aan te tikken</item>
+    </string-array>
+    <string-array name="whats_new_1_0_9">
+        <item>Gym- en gevechtsschermen passen in staande modus zonder afgesneden Yakkamon</item>
+        <item>Het volledige gevechtsveld is tegelijk zichtbaar, iets uitgezoomd om te passen</item>
+    </string-array>
+    <string-array name="whats_new_1_0_10">
+        <item>Optionele instelling ‘Klok linksboven’ verplaatst de klokgroep</item>
+        <item>Optionele instelling ‘Onderbalk vergroten’ maakt voorwerpen makkelijker aan te tikken</item>
+    </string-array>
+    <string-array name="whats_new_1_0_11">
+        <item>Alle lay-outinstellingen gelden vóór het eerste beeld, zonder flitsen of verspringen bij laden of navigeren</item>
+        <item>Versievergelijking robuuster gemaakt voor toekomstige releases</item>
+    </string-array>
+
+    <string-array name="whats_new_1_0_12">
+        <item>Nieuwe tab Talen: YakBrowser-menu\'s, dialoogvensters en meldingen in Engels, Spaans, Vereenvoudigd Chinees, Japans of Nederlands (de spel-taal blijft ongewijzigd)</item>
+        <item>De “+”-knoppen in gevechten staan nu op jouw lege plekken in portretmodus</item>
+        <item>Portretcorrecties: de onderste actierij past op het scherm en het instellingen-radje bedekt de Vecht-knop niet meer</item>
+    </string-array>
+</resources>
