@@ -41,7 +41,10 @@ class ZoneNotifierTest {
         val context = RuntimeEnvironment.getApplication()
         PreferenceManager.getDefaultSharedPreferences(context).edit().clear()
             .putBoolean(AppPreferences.KEY_ZONE_NOTIFICATIONS, true)
-            .putBoolean(AppPreferences.KEY_BATTLE_NOTIFICATIONS, true).commit()
+            .putBoolean(AppPreferences.KEY_BATTLE_NOTIFICATIONS, true)
+            // Push alerts ship OFF; the tests below exercise the machinery by
+            // turning the master switch on first.
+            .putBoolean(AppPreferences.KEY_PUSH_NOTIFICATIONS_ENABLED, true).commit()
         context.getSharedPreferences("zone_alarms", Context.MODE_PRIVATE).edit().clear().commit()
         ShadowAlarmManager.setCanScheduleExactAlarms(true)
         shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
@@ -101,6 +104,29 @@ class ZoneNotifierTest {
         assertTrue(shadowOf(alarms).scheduledAlarms.isEmpty())
         assertFalse(saved.contains("_safari_arrival.at"))
         assertFalse(saved.contains("_farm_reminder.at"))
+    }
+
+    @Test
+    fun pushSwitchOffCancelsScheduledAlertsAndBlocksEveryNewOne() {
+        val context = RuntimeEnvironment.getApplication()
+        val alarms = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val notifications = shadowOf(context.getSystemService(NotificationManager::class.java))
+        reportTimers(context)
+        assertEquals(3, shadowOf(alarms).scheduledAlarms.size)
+
+        PreferenceManager.getDefaultSharedPreferences(context).edit()
+            .putBoolean(AppPreferences.KEY_PUSH_NOTIFICATIONS_ENABLED, false).commit()
+        ZoneNotifier.resync(context)
+        assertTrue(shadowOf(alarms).scheduledAlarms.isEmpty())
+
+        // Neither a fresh report, nor a reminder firing late, nor the test
+        // button can produce anything while push alerts are off.
+        reportTimers(context)
+        assertTrue(shadowOf(alarms).scheduledAlarms.isEmpty())
+        ZoneNotifier.notify(context, "_safari_arrival")
+        ZoneNotifier.notify(context, "_battle_refresh")
+        assertFalse(ZoneNotifier.sendTest(context))
+        assertTrue(notifications.allNotifications.isEmpty())
     }
 
     @Test

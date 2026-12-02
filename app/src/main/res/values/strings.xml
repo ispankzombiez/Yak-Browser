@@ -15,6 +15,8 @@
     <string name="notification_permission_enable_description">Enable notifications</string>
     <string name="notification_permission_granted_description">Notification permission granted</string>
     <string name="notification_settings_unavailable">Couldn\'t open notification settings. Allow notifications for YakBrowser in your device settings.</string>
+    <string name="notifications_disabled_title">Notifications are disabled</string>
+    <string name="notifications_disabled_notice">Notifications are disabled for now until the game is further developed, so that we don\'t need to change large portions of code multiple times</string>
     <string name="disclaimer_title">Unofficial app disclaimer</string>
     <string name="disclaimer_message">YakBrowser is an unofficial app created and maintained by independent community members and fans. It is not affiliated with, endorsed by, or connected to Yakkamon or its development team.</string>
     <string name="disclaimer_acknowledge">I understand</string>
@@ -38,10 +40,13 @@
     <string name="language_scope">Changes YakBrowser menus, dialogs and notifications. The game language is not changed.</string>
     <string name="orientation_lock_title">Lock orientation</string>
     <string name="orientation_lock_off">Follows device rotation — real orientation sent to the site</string>
-    <string name="orientation_lock_on">Game always stays in portrait (site is told it’s landscape)</string>
+    <string name="orientation_lock_on">Orientation is locked — portrait or landscape, chosen below</string>
+    <string name="orientation_lock_mode_title">Locked orientation</string>
+    <string name="orientation_portrait">Portrait</string>
+    <string name="orientation_landscape">Landscape</string>
     <string name="settings_access_title">Settings access</string>
-    <string name="settings_access_off">Floating gear button shown on the game screen</string>
-    <string name="settings_access_on">Floating gear hidden — open Settings from your device’s App info page</string>
+    <string name="settings_access_off">Floating gear hidden — open Settings from your device’s App info page</string>
+    <string name="settings_access_on">Floating gear button shown on the game screen</string>
     <string name="keep_screen_on_title">Keep screen on</string>
     <string name="keep_screen_on_off">Screen may sleep while the game is open</string>
     <string name="keep_screen_on_on">Screen stays awake during play</string>
@@ -133,5 +138,13 @@
         <item>New Languages tab — YakBrowser menus, dialogs and notifications in English, Spanish, Simplified Chinese, Japanese or Dutch (the game keeps its own language)</item>
         <item>Battle “+” buttons now sit on your own empty spots in portrait</item>
         <item>Portrait fixes: the bottom action row fits the screen and the settings gear no longer covers the Fight button</item>
+    </string-array>
+    <string-array name="orientation_lock_modes">
+        <item>@string/orientation_portrait</item>
+        <item>@string/orientation_landscape</item>
+    </string-array>
+    <string-array name="orientation_lock_mode_values" translatable="false">
+        <item>portrait</item>
+        <item>landscape</item>
     </string-array>
 </resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The "About" settings tab: version, privacy policy and support contact.
+  Moved out of root_preferences.xml so it gets a tab of its own; the tab
+  label replaces the old "About" category heading.
+-->
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <Preference
+        app:key="about_version"
+        app:title="@string/version_title" />
+
+    <Preference
+        app:key="about_privacy"
+        app:summary="@string/privacy_summary"
+        app:title="@string/privacy_title" />
+
+    <Preference
+        app:key="about_support"
+        app:summary="iSPANKapps@gmail.com"
+        app:title="@string/support_title" />
+
+</PreferenceScreen>

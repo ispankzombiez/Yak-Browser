@@ -44,6 +44,10 @@ object ZoneNotifier {
 
     /** Null entries cancel reminders; battle reports are accepted only while the game is open. */
     fun onArrivalsReported(context: Context, json: String, isGameOpen: Boolean) {
+        // Push alerts are off until the game is further developed: the report
+        // is accepted but schedules nothing (resync() also cancels whatever
+        // was scheduled while they were still on).
+        if (!AppPreferences.isPushNotificationsEnabled(context)) return
         val message = try {
             JSONObject(json)
         } catch (e: JSONException) {
@@ -124,6 +128,8 @@ object ZoneNotifier {
         AppPreferences.isExactAlarms(context) && canUseExactAlarms(context)
 
     private fun schedule(context: Context, zoneId: String, serverAt: Long, triggerAt: Long) {
+        // No alarm is ever set while push alerts are off.
+        if (!AppPreferences.isPushNotificationsEnabled(context)) return
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val exact = wantExact(context)
         val sameTime = prefs.getLong("$zoneId.at", 0L) == serverAt
@@ -163,14 +169,16 @@ object ZoneNotifier {
     fun resync(context: Context) {
         migrateSafariReminders(context)
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val push = AppPreferences.isPushNotificationsEnabled(context)
         val exact = wantExact(context)
         val now = System.currentTimeMillis()
         val edit = prefs.edit()
         for (id in prefs.all.keys.filter { it.endsWith(".at") }.map { it.removeSuffix(".at") }) {
-            val enabled = if (id == BATTLE_REMINDER_ID)
+            val typeEnabled = if (id == BATTLE_REMINDER_ID)
                 AppPreferences.isBattleNotificationsEnabled(context)
             else AppPreferences.isZoneNotificationsEnabled(context)
-            if (!enabled) {
+            // Push alerts off -> this cancels every reminder left behind.
+            if (!push || !typeEnabled) {
                 cancelReminder(context, id)
                 continue
             }
@@ -264,6 +272,7 @@ object ZoneNotifier {
             NotificationManagerCompat.from(context).areNotificationsEnabled()
 
     internal fun notify(context: Context, zoneId: String) {
+        if (!AppPreferences.isPushNotificationsEnabled(context)) return
         if (zoneId == BATTLE_REMINDER_ID) {
             if (AppPreferences.isBattleNotificationsEnabled(context)) {
                 post(
@@ -297,6 +306,7 @@ object ZoneNotifier {
      * would block it (no permission, or notifications turned off for the app).
      */
     fun sendTest(context: Context): Boolean {
+        if (!AppPreferences.isPushNotificationsEnabled(context)) return false
         if (!areNotificationsAllowed(context)) return false
         return post(context, "test", R.string.test_notification_sample_text, R.string.test_notification_sample_title)
     }

@@ -1,6 +1,7 @@
 package com.yak.browser
 
 import android.Manifest
+import android.content.pm.ActivityInfo
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
@@ -171,6 +172,26 @@ class MainActivityTest {
             controller!!.resume()
             assertEquals(if (enabled) flag else 0, activity.window.attributes.flags and flag)
             assertSame(webView, activity.findViewById<View>(R.id.webView))
+        }
+    }
+
+    @Test
+    fun orientationLockModeChoosesBetweenPortraitLandscapeAndSensor() {
+        val application = RuntimeEnvironment.getApplication()
+        AppPreferences.acknowledgeDisclaimer(application)
+        val preferences = PreferenceManager.getDefaultSharedPreferences(application)
+        val cases = listOf(
+            Triple(false, AppPreferences.ORIENTATION_PORTRAIT, ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR),
+            Triple(true, AppPreferences.ORIENTATION_PORTRAIT, ActivityInfo.SCREEN_ORIENTATION_PORTRAIT),
+            Triple(true, AppPreferences.ORIENTATION_LANDSCAPE, ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
+        )
+        for ((lock, mode, expected) in cases) {
+            controller?.pause()?.stop()?.destroy()
+            controller = null
+            preferences.edit()
+                .putBoolean(AppPreferences.KEY_ORIENTATION_LOCK, lock)
+                .putString(AppPreferences.KEY_ORIENTATION_MODE, mode).commit()
+            assertEquals(expected, openApp().requestedOrientation)
         }
     }
 

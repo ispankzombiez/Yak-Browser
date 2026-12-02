@@ -14,6 +14,8 @@
     <string name="notification_permission_enable_description">通知を有効にする</string>
     <string name="notification_permission_granted_description">通知の権限は許可されています</string>
     <string name="notification_settings_unavailable">通知設定を開けませんでした。端末の設定で YakBrowser の通知を許可してください。</string>
+    <string name="notifications_disabled_title">通知は無効です</string>
+    <string name="notifications_disabled_notice">ゲームがさらに開発されるまで、今は通知を無効にしています。コードの大半を何度も変更しなくて済むようにするためです</string>
     <string name="disclaimer_title">非公式アプリについて</string>
     <string name="disclaimer_message">YakBrowser は、独立したコミュニティメンバーとファンが作成・管理する非公式アプリです。Yakkamon およびその開発チームとは提携しておらず、承認や支援を受けているものでもありません。</string>
     <string name="disclaimer_acknowledge">理解しました</string>
@@ -37,10 +39,13 @@
     <string name="language_scope">YakBrowser のメニュー、ダイアログ、通知の言語を変更します。ゲームの言語は変更されません。</string>
     <string name="orientation_lock_title">画面の向きを固定</string>
     <string name="orientation_lock_off">端末の回転に従い、実際の向きをサイトに伝えます</string>
-    <string name="orientation_lock_on">ゲームを常に縦画面にします（サイトには横画面と伝えます）</string>
+    <string name="orientation_lock_on">画面の向きを固定します（縦画面または横画面、下で選択）</string>
+    <string name="orientation_lock_mode_title">固定する画面の向き</string>
+    <string name="orientation_portrait">縦画面</string>
+    <string name="orientation_landscape">横画面</string>
     <string name="settings_access_title">設定へのアクセス</string>
-    <string name="settings_access_off">ゲーム画面にフローティング設定ボタンを表示します</string>
-    <string name="settings_access_on">設定ボタンを非表示にします。端末のアプリ情報から設定を開けます</string>
+    <string name="settings_access_off">設定ボタンを非表示にします。端末のアプリ情報から設定を開けます</string>
+    <string name="settings_access_on">ゲーム画面にフローティング設定ボタンを表示します</string>
     <string name="keep_screen_on_title">画面を常にオン</string>
     <string name="keep_screen_on_off">ゲームを開いている間も画面をスリープできます</string>
     <string name="keep_screen_on_on">プレイ中は画面をオンに保ちます</string>
@@ -132,5 +137,13 @@
         <item>新しい「言語」タブ：YakBrowser のメニュー・ダイアログ・通知を英語、スペイン語、簡体中国語、日本語、オランダ語で表示できます（ゲームの言語は変わりません）</item>
         <item>縦画面で戦闘の「+」ボタンが自分の空きスポットの上に表示されるようになりました</item>
         <item>縦画面の修正：下部のアクション行が画面内に収まり、設定の歯車がファイトボタンに重ならなくなりました</item>
+    </string-array>
+    <string-array name="orientation_lock_modes">
+        <item>@string/orientation_portrait</item>
+        <item>@string/orientation_landscape</item>
+    </string-array>
+    <string-array name="orientation_lock_mode_values" translatable="false">
+        <item>portrait</item>
+        <item>landscape</item>
     </string-array>
 </resources>

@@ -50,12 +50,13 @@ import com.google.android.play.core.review.ReviewManagerFactory
 /**
  * The whole app: a single fullscreen WebView pointed at the Yakkamon game.
  *
- * Orientation note: with the orientation lock ON, the activity is
- * locked to **portrait** so the game can be held and played one-handed, while
- * [ORIENTATION_SCRIPT] is injected at document start to tell the site the
- * device is in **landscape**. The game refuses to run in portrait (it shows a
- * "rotate your phone" gate), so it must be told a white lie about the
- * orientation. With the lock OFF (default) the app follows the device sensor and the
+ * Orientation note: with the orientation lock ON, the activity is locked to
+ * the orientation picked in Settings — **portrait** (held one-handed, with
+ * [ORIENTATION_SCRIPT] injected at document start to tell the site the
+ * device is in **landscape**, because the game refuses to run in portrait
+ * and must be told a white lie) or **landscape** (the orientation the game
+ * was designed for, so the site sees the truth and no spoof is installed).
+ * With the lock OFF (default) the app follows the device sensor and the
  * page receives real orientation values (no spoof is installed).
  */
 class MainActivity : AppCompatActivity() {
@@ -90,6 +91,13 @@ class MainActivity : AppCompatActivity() {
      * at onCreate and re-checked in onResume to detect settings changes.
      */
     private var orientationLockEnabled = false
+
+    /**
+     * The locked orientation captured at onCreate ([AppPreferences.ORIENTATION_PORTRAIT]
+     * or [AppPreferences.ORIENTATION_LANDSCAPE]); compared in onResume so a
+     * mode change rebuilds the screen like an on/off change does.
+     */
+    private var orientationLockMode = AppPreferences.ORIENTATION_PORTRAIT
 
     /** True when the spoof should be injected (lock on), regardless of method. */
     private var spoofDesired = false
@@ -256,11 +264,13 @@ class MainActivity : AppCompatActivity() {
 
         // Apply the saved orientation setting, then register the document-start
         // spoof BEFORE any loadUrl() call, so the very first frame of
-        // yakkamon.com already sees a landscape viewport. When the lock is off,
-        // no spoof is installed and the page receives real orientation values.
+        // yakkamon.com already sees a landscape viewport. When the lock is off
+        // — or is locking to landscape — no spoof is installed and the page
+        // receives real orientation values.
         orientationLockEnabled = AppPreferences.isOrientationLockEnabled(this)
-        applyOrientationLock(orientationLockEnabled)
-        if (orientationLockEnabled) {
+        orientationLockMode = AppPreferences.orientationLockMode(this)
+        applyOrientationLock(orientationLockEnabled, orientationLockMode)
+        if (orientationLockEnabled && orientationLockMode == AppPreferences.ORIENTATION_PORTRAIT) {
             installOrientationOverride()
         }
 
@@ -691,17 +701,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Orientation lock ON -> lock the app to portrait. The injected
-     * script still tells the site it is in landscape, which bypasses the game's
-     * "rotate your phone to landscape" gate so it is playable in portrait.
-     * Orientation lock OFF (default) -> follow the device sensor; the page then receives
-     * real orientation values (no spoof is installed).
+     * Orientation lock OFF (default) -> follow the device sensor; the page
+     * then receives real orientation values (no spoof is installed).
+     * Orientation lock ON -> pin the activity to the chosen mode: portrait
+     * locks upright while the injected script still tells the site it is in
+     * landscape (which bypasses the game's "rotate your phone to landscape"
+     * gate so it is playable in portrait); landscape locks sideways, where
+     * the site natively sees landscape and needs no spoof at all.
      */
-    private fun applyOrientationLock(enabled: Boolean) {
-        requestedOrientation = if (enabled) {
-            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        } else {
-            ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
+    private fun applyOrientationLock(enabled: Boolean, mode: String) {
+        requestedOrientation = when {
+            !enabled -> ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
+            mode == AppPreferences.ORIENTATION_LANDSCAPE -> ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            else -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
     }
 
@@ -759,10 +771,12 @@ class MainActivity : AppCompatActivity() {
         applySystemBars()
         webView.onResume()
 
-        // Coming back from the settings page: if the orientation lock changed,
-        // rebuild so the spoof is installed (or removed) for the next load.
+        // Coming back from the settings page: if the orientation lock (or the
+        // way it locks) changed, rebuild so the spoof is installed (or removed)
+        // for the next load and the activity pins to the new orientation.
         val nowEnabled = AppPreferences.isOrientationLockEnabled(this)
-        if (nowEnabled != orientationLockEnabled) {
+        val nowMode = AppPreferences.orientationLockMode(this)
+        if (nowEnabled != orientationLockEnabled || nowMode != orientationLockMode) {
             recreate()
         }
 
@@ -803,7 +817,7 @@ class MainActivity : AppCompatActivity() {
     /** Applies the "Settings access" toggle to the floating gear button. */
     private fun applySettingsAccess() {
         findViewById<ImageView>(R.id.settingsButton).visibility =
-            if (AppPreferences.isSettingsAccessHidden(this)) View.GONE else View.VISIBLE
+            if (AppPreferences.isSettingsGearVisible(this)) View.VISIBLE else View.GONE
     }
 
     /**

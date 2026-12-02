@@ -14,6 +14,8 @@
     <string name="notification_permission_enable_description">Activar notificaciones</string>
     <string name="notification_permission_granted_description">Permiso de notificaciones concedido</string>
     <string name="notification_settings_unavailable">No se pudieron abrir los ajustes de notificaciones. Permite las notificaciones de YakBrowser en los ajustes del dispositivo.</string>
+    <string name="notifications_disabled_title">Las notificaciones están desactivadas</string>
+    <string name="notifications_disabled_notice">Las notificaciones están desactivadas por ahora hasta que el juego esté más desarrollado, para no tener que cambiar grandes partes del código varias veces</string>
     <string name="disclaimer_title">Aviso de aplicación no oficial</string>
     <string name="disclaimer_message">YakBrowser es una aplicación no oficial creada y mantenida por miembros independientes de la comunidad y aficionados. No está afiliada, respaldada ni vinculada a Yakkamon ni a su equipo de desarrollo.</string>
     <string name="disclaimer_acknowledge">Entendido</string>
@@ -37,10 +39,13 @@
     <string name="language_scope">Cambia los menús, diálogos y notificaciones de YakBrowser. No cambia el idioma del juego.</string>
     <string name="orientation_lock_title">Bloquear orientación</string>
     <string name="orientation_lock_off">Sigue la rotación del dispositivo; envía la orientación real al sitio</string>
-    <string name="orientation_lock_on">El juego permanece en vertical (el sitio recibe la orientación horizontal)</string>
+    <string name="orientation_lock_on">La orientación está bloqueada: vertical u horizontal, se elige abajo</string>
+    <string name="orientation_lock_mode_title">Orientación bloqueada</string>
+    <string name="orientation_portrait">Vertical</string>
+    <string name="orientation_landscape">Horizontal</string>
     <string name="settings_access_title">Acceso a los ajustes</string>
-    <string name="settings_access_off">Se muestra el botón flotante de ajustes en el juego</string>
-    <string name="settings_access_on">Botón flotante oculto; abre los ajustes desde Información de la aplicación en tu dispositivo</string>
+    <string name="settings_access_off">Botón flotante oculto; abre los ajustes desde Información de la aplicación en tu dispositivo</string>
+    <string name="settings_access_on">Se muestra el botón flotante de ajustes en el juego</string>
     <string name="keep_screen_on_title">Mantener pantalla encendida</string>
     <string name="keep_screen_on_off">La pantalla puede apagarse mientras el juego está abierto</string>
     <string name="keep_screen_on_on">La pantalla permanece encendida durante el juego</string>
@@ -132,5 +137,13 @@
         <item>Nueva pestaña Idiomas: menús, diálogos y notificaciones de YakBrowser en inglés, español, chino simplificado, japonés o neerlandés (el juego mantiene su idioma)</item>
         <item>Los botones “+” de batalla ahora se colocan en tus huecos vacíos en vertical</item>
         <item>Correcciones en vertical: la fila inferior de acciones cabe en pantalla y el engranaje de ajustes ya no tapa el botón Luchar</item>
+    </string-array>
+    <string-array name="orientation_lock_modes">
+        <item>@string/orientation_portrait</item>
+        <item>@string/orientation_landscape</item>
+    </string-array>
+    <string-array name="orientation_lock_mode_values" translatable="false">
+        <item>portrait</item>
+        <item>landscape</item>
     </string-array>
 </resources>

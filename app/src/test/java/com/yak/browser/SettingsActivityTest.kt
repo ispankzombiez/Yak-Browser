@@ -13,6 +13,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.preference.ListPreference
+import androidx.preference.Preference
 import androidx.preference.PreferenceManager
 import androidx.preference.PreferenceViewHolder
 import androidx.preference.SwitchPreferenceCompat
@@ -20,6 +21,7 @@ import com.google.android.material.tabs.TabLayout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -73,27 +75,63 @@ class SettingsActivityTest {
     fun freshMainSettingsAreOffWithoutChangingExistingChoices() {
         val fragment = openSettings()
         val keys = listOf(
-            AppPreferences.KEY_ORIENTATION_LOCK, AppPreferences.KEY_SETTINGS_ACCESS,
+            AppPreferences.KEY_ORIENTATION_LOCK,
             AppPreferences.KEY_KEEP_SCREEN_ON, AppPreferences.KEY_CLOCK_TOP_LEFT,
             AppPreferences.KEY_KEEP_STATUS_BAR_VISIBLE, AppPreferences.KEY_KEEP_NAVIGATION_BAR_VISIBLE,
             AppPreferences.KEY_ENLARGE_BOTTOM_BAR, AppPreferences.KEY_TOP_BOTTOM_BATTLES
         )
         for (key in keys) assertFalse(fragment.findPreference<SwitchPreferenceCompat>(key)!!.isChecked)
+        // "Settings access" is the one Main toggle that starts ON: the gear shows.
+        assertTrue(fragment.findPreference<SwitchPreferenceCompat>(AppPreferences.KEY_SETTINGS_GEAR_VISIBLE)!!.isChecked)
+        assertTrue(AppPreferences.isSettingsGearVisible(application))
         assertFalse(AppPreferences.isOrientationLockEnabled(application))
         assertFalse(AppPreferences.isKeepScreenOn(application))
         PreferenceManager.getDefaultSharedPreferences(application).edit()
             .putBoolean(AppPreferences.KEY_ORIENTATION_LOCK, true)
+            .putBoolean(AppPreferences.KEY_SETTINGS_GEAR_VISIBLE, false)
             .putBoolean(AppPreferences.KEY_KEEP_SCREEN_ON, true)
             .putBoolean(AppPreferences.KEY_KEEP_STATUS_BAR_VISIBLE, true)
             .putBoolean(AppPreferences.KEY_KEEP_NAVIGATION_BAR_VISIBLE, true).commit()
         controller!!.recreate()
         assertTrue(AppPreferences.isOrientationLockEnabled(application))
+        assertFalse(AppPreferences.isSettingsGearVisible(application))
         assertTrue(AppPreferences.isKeepScreenOn(application))
         val restored = controller!!.get().supportFragmentManager.findFragmentById(R.id.settingsContainer) as SettingsActivity.SettingsFragment
         assertTrue(restored.findPreference<SwitchPreferenceCompat>(AppPreferences.KEY_ORIENTATION_LOCK)!!.isChecked)
+        assertFalse(restored.findPreference<SwitchPreferenceCompat>(AppPreferences.KEY_SETTINGS_GEAR_VISIBLE)!!.isChecked)
         assertTrue(restored.findPreference<SwitchPreferenceCompat>(AppPreferences.KEY_KEEP_SCREEN_ON)!!.isChecked)
         assertTrue(restored.findPreference<SwitchPreferenceCompat>(AppPreferences.KEY_KEEP_STATUS_BAR_VISIBLE)!!.isChecked)
         assertTrue(restored.findPreference<SwitchPreferenceCompat>(AppPreferences.KEY_KEEP_NAVIGATION_BAR_VISIBLE)!!.isChecked)
+    }
+
+    @Test
+    fun legacySettingsAccessChoiceSurvivesTheToggleInversion() {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(application)
+        // The old toggle read ON = gear hidden, OFF = gear shown; the new one
+        // means the opposite, so a stored choice must be carried over.
+        prefs.edit().putBoolean(AppPreferences.KEY_SETTINGS_ACCESS, true).commit()
+        assertFalse(AppPreferences.isSettingsGearVisible(application))
+        prefs.edit().clear().putBoolean(AppPreferences.KEY_SETTINGS_ACCESS, false).commit()
+        assertTrue(AppPreferences.isSettingsGearVisible(application))
+        // Nothing stored at all = fresh install: the new default (visible) wins.
+        prefs.edit().clear().commit()
+        assertTrue(AppPreferences.isSettingsGearVisible(application))
+    }
+
+    @Test
+    fun aboutIsItsOwnTabAndNoLongerSitsInsideMain() {
+        val fragment = openSettings()
+        assertNull(fragment.findPreference<Preference>("about_version"))
+        val tabs = controller!!.get().findViewById<TabLayout>(R.id.settingsTabs)
+        assertEquals(4, tabs.tabCount)
+        tabs.getTabAt(3)!!.select()
+        shadowOf(Looper.getMainLooper()).idle()
+        val about = controller!!.get().supportFragmentManager.findFragmentById(R.id.settingsContainer)
+            as SettingsActivity.SettingsFragment
+        assertNotNull(about.findPreference<Preference>("about_version"))
+        assertNotNull(about.findPreference<Preference>("about_privacy"))
+        assertNotNull(about.findPreference<Preference>("about_support"))
+        assertNull(about.findPreference<SwitchPreferenceCompat>(AppPreferences.KEY_KEEP_SCREEN_ON))
     }
 
     @Test

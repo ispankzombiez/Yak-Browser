@@ -8,9 +8,19 @@
         app:summaryOn="@string/orientation_lock_on"
         app:title="@string/orientation_lock_title" />
 
+    <!-- Only usable while "Lock orientation" is on: picks which way it locks. -->
+    <ListPreference
+        app:defaultValue="portrait"
+        app:dependency="orientation_lock"
+        app:entries="@array/orientation_lock_modes"
+        app:entryValues="@array/orientation_lock_mode_values"
+        app:key="orientation_lock_mode"
+        app:title="@string/orientation_lock_mode_title"
+        app:useSimpleSummaryProvider="true" />
+
     <SwitchPreferenceCompat
-        app:defaultValue="false"
-        app:key="settings_access"
+        app:defaultValue="true"
+        app:key="settings_gear_visible"
         app:summaryOff="@string/settings_access_off"
         app:summaryOn="@string/settings_access_on"
         app:title="@string/settings_access_title" />
@@ -66,23 +76,5 @@
         app:key="login"
         app:summary="@string/login_summary"
         app:title="@string/login_title" />
-
-    <PreferenceCategory app:title="@string/about_title">
-
-        <Preference
-            app:key="about_version"
-            app:title="@string/version_title" />
-
-        <Preference
-            app:key="about_privacy"
-            app:summary="@string/privacy_summary"
-            app:title="@string/privacy_title" />
-
-        <Preference
-            app:key="about_support"
-            app:summary="iSPANKapps@gmail.com"
-            app:title="@string/support_title" />
-
-    </PreferenceCategory>
 
 </PreferenceScreen>

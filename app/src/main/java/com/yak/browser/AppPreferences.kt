@@ -7,19 +7,51 @@ import androidx.preference.PreferenceManager
 object AppPreferences {
 
     /**
-     * When true, the app is locked to portrait and the site is told
-     * the device is in landscape (so the game runs while held in portrait).
-     * When false, the app follows the device sensor and the page gets real
-     * orientation values. Default false.
+     * When true, the app ignores the device sensor and stays in the
+     * orientation picked by [KEY_ORIENTATION_MODE]. When false (default) it
+     * follows the device sensor and the page gets real orientation values.
      */
     const val KEY_ORIENTATION_LOCK = "orientation_lock"
 
     /**
-     * When true, the floating settings gear on the game screen is hidden and
-     * settings are reached through an entry point on the device instead.
-     * Default false: the floating gear shows, as always.
+     * Which way [KEY_ORIENTATION_LOCK] locks the screen:
+     * [ORIENTATION_PORTRAIT] (default) locks upright and — because the game
+     * only runs in landscape — keeps telling the site it is in landscape;
+     * [ORIENTATION_LANDSCAPE] locks sideways, where the site already sees a
+     * real landscape viewport, so no spoof is injected. Only meaningful
+     * while the lock itself is on.
+     */
+    const val KEY_ORIENTATION_MODE = "orientation_lock_mode"
+
+    const val ORIENTATION_PORTRAIT = "portrait"
+    const val ORIENTATION_LANDSCAPE = "landscape"
+
+    /**
+     * When true (default), the floating settings gear shows on the game
+     * screen; when false it is hidden and settings are reached through an
+     * entry point on the device instead.
+     *
+     * The key replaced [KEY_SETTINGS_ACCESS] when the toggle's meaning was
+     * inverted (it used to read ON = hidden, default OFF); see
+     * [migrateSettingsAccess].
+     */
+    const val KEY_SETTINGS_GEAR_VISIBLE = "settings_gear_visible"
+
+    /**
+     * Legacy toggle (v1.0.12 and earlier): ON hid the floating gear.
+     * Kept only so [migrateSettingsAccess] can carry the player's choice
+     * over to [KEY_SETTINGS_GEAR_VISIBLE]; never read or written otherwise.
      */
     const val KEY_SETTINGS_ACCESS = "settings_access"
+
+    /**
+     * Temporary master switch behind every push alert (arrival, farm and
+     * battle reminders). Default false: notifications are off until the
+     * game is further developed, so their code does not have to be
+     * rewritten several times. Flip it to true — or expose a toggle —
+     * when they come back.
+     */
+    const val KEY_PUSH_NOTIFICATIONS_ENABLED = "push_notifications_enabled"
 
     /**
      * When true, the game screen keeps the device awake while it is
@@ -100,9 +132,39 @@ object AppPreferences {
         PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(KEY_ORIENTATION_LOCK, false)
 
-    fun isSettingsAccessHidden(context: Context): Boolean =
+    /** The locked orientation; ignored while [KEY_ORIENTATION_LOCK] is off. */
+    fun orientationLockMode(context: Context): String =
         PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(KEY_SETTINGS_ACCESS, false)
+            .getString(KEY_ORIENTATION_MODE, ORIENTATION_PORTRAIT) ?: ORIENTATION_PORTRAIT
+
+    /**
+     * One-time conversion of the legacy inverted toggle into
+     * [KEY_SETTINGS_GEAR_VISIBLE], run before either screen reads the key:
+     * the legacy ON ("hide the gear") becomes the new OFF, so every player
+     * keeps the gear exactly as they left it. Safe to call as often as
+     * needed — after the first run the new key exists and nothing is
+     * touched. A fresh install has neither key and lands on the new default
+     * (gear visible).
+     */
+    fun migrateSettingsAccess(context: Context) {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        if (prefs.contains(KEY_SETTINGS_GEAR_VISIBLE)) return
+        prefs.edit()
+            .putBoolean(KEY_SETTINGS_GEAR_VISIBLE, !prefs.getBoolean(KEY_SETTINGS_ACCESS, false))
+            .apply()
+    }
+
+    /** True while the floating gear button is shown on the game screen. */
+    fun isSettingsGearVisible(context: Context): Boolean {
+        migrateSettingsAccess(context)
+        return PreferenceManager.getDefaultSharedPreferences(context)
+            .getBoolean(KEY_SETTINGS_GEAR_VISIBLE, true)
+    }
+
+    /** True while any push alert may be scheduled or posted. */
+    fun isPushNotificationsEnabled(context: Context): Boolean =
+        PreferenceManager.getDefaultSharedPreferences(context)
+            .getBoolean(KEY_PUSH_NOTIFICATIONS_ENABLED, false)
 
     fun isKeepScreenOn(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context)

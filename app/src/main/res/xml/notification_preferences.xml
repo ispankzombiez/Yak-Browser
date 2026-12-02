@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <!-- Shown first: explains why every control below is currently inert. -->
+    <Preference
+        app:key="notifications_disabled_notice"
+        app:selectable="false"
+        app:summary="@string/notifications_disabled_notice"
+        app:title="@string/notifications_disabled_title" />
+
     <com.yak.browser.NotificationPermissionPreference
         app:key="notification_permission"
         app:title="@string/notification_permission_title" />

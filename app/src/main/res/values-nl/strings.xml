@@ -14,6 +14,8 @@
     <string name="notification_permission_enable_description">Meldingen inschakelen</string>
     <string name="notification_permission_granted_description">Toestemming voor meldingen verleend</string>
     <string name="notification_settings_unavailable">De meldingsinstellingen konden niet worden geopend. Sta meldingen voor YakBrowser toe in de apparaatinstellingen.</string>
+    <string name="notifications_disabled_title">Meldingen zijn uitgeschakeld</string>
+    <string name="notifications_disabled_notice">Meldingen zijn voorlopig uitgeschakeld totdat het spel verder ontwikkeld is, zodat we niet grote delen van de code meerdere keren hoeven te wijzigen</string>
     <string name="disclaimer_title">Niet-officiële app</string>
     <string name="disclaimer_message">YakBrowser is een niet-officiële app, gemaakt en onderhouden door onafhankelijke communityleden en fans. De app is niet verbonden aan, goedgekeurd door of gelieerd aan Yakkamon of het ontwikkelteam.</string>
     <string name="disclaimer_acknowledge">Ik begrijp het</string>
@@ -37,10 +39,13 @@
     <string name="language_scope">Wijzigt de menu’s, dialoogvensters en meldingen van YakBrowser. De taal van het spel verandert niet.</string>
     <string name="orientation_lock_title">Schermoriëntatie vergrendelen</string>
     <string name="orientation_lock_off">Volgt de draaiing van het apparaat en geeft de echte oriëntatie door aan de site</string>
-    <string name="orientation_lock_on">Het spel blijft in staande modus (de site krijgt liggende modus door)</string>
+    <string name="orientation_lock_on">De oriëntatie is vergrendeld — staand of liggend, hieronder te kiezen</string>
+    <string name="orientation_lock_mode_title">Vergrendelde oriëntatie</string>
+    <string name="orientation_portrait">Staand</string>
+    <string name="orientation_landscape">Liggend</string>
     <string name="settings_access_title">Toegang tot instellingen</string>
-    <string name="settings_access_off">De zwevende instellingenknop is zichtbaar in het spel</string>
-    <string name="settings_access_on">Zwevende knop verborgen; open Instellingen via App-info op je apparaat</string>
+    <string name="settings_access_off">Zwevende knop verborgen; open Instellingen via App-info op je apparaat</string>
+    <string name="settings_access_on">De zwevende instellingenknop is zichtbaar in het spel</string>
     <string name="keep_screen_on_title">Scherm aanhouden</string>
     <string name="keep_screen_on_off">Het scherm mag in slaapstand terwijl het spel open is</string>
     <string name="keep_screen_on_on">Het scherm blijft aan tijdens het spelen</string>
@@ -133,5 +138,13 @@
         <item>Nieuwe tab Talen: YakBrowser-menu\'s, dialoogvensters en meldingen in Engels, Spaans, Vereenvoudigd Chinees, Japans of Nederlands (de spel-taal blijft ongewijzigd)</item>
         <item>De “+”-knoppen in gevechten staan nu op jouw lege plekken in portretmodus</item>
         <item>Portretcorrecties: de onderste actierij past op het scherm en het instellingen-radje bedekt de Vecht-knop niet meer</item>
+    </string-array>
+    <string-array name="orientation_lock_modes">
+        <item>@string/orientation_portrait</item>
+        <item>@string/orientation_landscape</item>
+    </string-array>
+    <string-array name="orientation_lock_mode_values" translatable="false">
+        <item>portrait</item>
+        <item>landscape</item>
     </string-array>
 </resources>

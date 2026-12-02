@@ -14,6 +14,8 @@
     <string name="notification_permission_enable_description">启用通知</string>
     <string name="notification_permission_granted_description">已授予通知权限</string>
     <string name="notification_settings_unavailable">无法打开通知设置。请在设备设置中允许 YakBrowser 发送通知。</string>
+    <string name="notifications_disabled_title">通知已禁用</string>
+    <string name="notifications_disabled_notice">通知目前处于禁用状态，直到游戏进一步开发完成，这样我们就不必多次修改大部分代码</string>
     <string name="disclaimer_title">非官方应用声明</string>
     <string name="disclaimer_message">YakBrowser 是由独立社区成员和爱好者创建并维护的非官方应用。本应用与 Yakkamon 及其开发团队没有任何隶属、认可或关联关系。</string>
     <string name="disclaimer_acknowledge">我明白了</string>
@@ -37,10 +39,13 @@
     <string name="language_scope">更改 YakBrowser 的菜单、对话框和通知语言。不会更改游戏语言。</string>
     <string name="orientation_lock_title">锁定屏幕方向</string>
     <string name="orientation_lock_off">跟随设备旋转，向网站报告真实方向</string>
-    <string name="orientation_lock_on">游戏始终保持竖屏（向网站报告横屏方向）</string>
+    <string name="orientation_lock_on">已锁定屏幕方向 — 竖屏或横屏，在下方选择</string>
+    <string name="orientation_lock_mode_title">锁定方向</string>
+    <string name="orientation_portrait">竖屏</string>
+    <string name="orientation_landscape">横屏</string>
     <string name="settings_access_title">设置入口</string>
-    <string name="settings_access_off">在游戏画面上显示悬浮设置按钮</string>
-    <string name="settings_access_on">隐藏悬浮按钮，请从设备的应用信息页面打开设置</string>
+    <string name="settings_access_off">隐藏悬浮按钮，请从设备的应用信息页面打开设置</string>
+    <string name="settings_access_on">在游戏画面上显示悬浮设置按钮</string>
     <string name="keep_screen_on_title">保持屏幕常亮</string>
     <string name="keep_screen_on_off">游戏打开时允许屏幕休眠</string>
     <string name="keep_screen_on_on">游玩期间保持屏幕常亮</string>
@@ -132,5 +137,13 @@
         <item>新增“语言”设置页：YakBrowser 的菜单、对话框和通知可选英语、西班牙语、简体中文、日语或荷兰语（游戏语言保持不变）</item>
         <item>竖屏战斗中的“+”按钮现在显示在自己的空位上</item>
         <item>竖屏修正：底部操作行不再超出屏幕，设置齿轮也不再遮挡战斗按钮</item>
+    </string-array>
+    <string-array name="orientation_lock_modes">
+        <item>@string/orientation_portrait</item>
+        <item>@string/orientation_landscape</item>
+    </string-array>
+    <string-array name="orientation_lock_mode_values" translatable="false">
+        <item>portrait</item>
+        <item>landscape</item>
     </string-array>
 </resources>

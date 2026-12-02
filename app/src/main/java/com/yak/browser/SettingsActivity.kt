@@ -38,6 +38,11 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The legacy "Settings access" toggle had the opposite meaning; convert
+        // it before any preference screen below reads its key. This activity
+        // can be the first one ever opened (long-press "Settings" shortcut),
+        // so the game screen cannot be relied on to have run first.
+        AppPreferences.migrateSettingsAccess(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_settings)
 
@@ -45,12 +50,14 @@ class SettingsActivity : AppCompatActivity() {
         tabs.addTab(tabs.newTab().setText(R.string.settings_main_tab))
         tabs.addTab(tabs.newTab().setText(R.string.settings_notifications_tab))
         tabs.addTab(tabs.newTab().setText(R.string.settings_languages_tab))
+        tabs.addTab(tabs.newTab().setText(R.string.about_title))
         tabs.getTabAt(savedInstanceState?.getInt(SELECTED_TAB) ?: 0)?.select()
         tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
                 showTab(when (tab.position) {
                     1 -> NOTIFICATIONS_TAB
                     2 -> LANGUAGES_TAB
+                    3 -> ABOUT_TAB
                     else -> MAIN_TAB
                 })
             }
@@ -88,6 +95,7 @@ class SettingsActivity : AppCompatActivity() {
         private const val MAIN_TAB = "main"
         private const val NOTIFICATIONS_TAB = "notifications"
         private const val LANGUAGES_TAB = "languages"
+        private const val ABOUT_TAB = "about"
         private const val TAB_ARGUMENT = "settings_tab"
         private const val SELECTED_TAB = "selected_tab"
     }
@@ -196,9 +204,20 @@ class SettingsActivity : AppCompatActivity() {
 
         private fun updateNotificationSettings() {
             findPreference<NotificationPermissionPreference>(KEY_NOTIFICATION_PERMISSION)?.refresh()
-            findPreference<Preference>(KEY_EXACT_ALARMS)?.isEnabled =
-                AppPreferences.isZoneNotificationsEnabled(requireContext()) ||
-                    AppPreferences.isBattleNotificationsEnabled(requireContext())
+            // Push alerts are off until the game is further developed (see the
+            // notice at the top of this tab): the delivery controls stay visible
+            // but inert, so nothing here can claim an alert that will not fire.
+            val push = AppPreferences.isPushNotificationsEnabled(requireContext())
+            val anyAlert = AppPreferences.isZoneNotificationsEnabled(requireContext()) ||
+                AppPreferences.isBattleNotificationsEnabled(requireContext())
+            for (key in listOf(
+                AppPreferences.KEY_ZONE_NOTIFICATIONS,
+                AppPreferences.KEY_BATTLE_NOTIFICATIONS,
+                KEY_TEST_NOTIFICATION
+            )) {
+                findPreference<Preference>(key)?.isEnabled = push
+            }
+            findPreference<Preference>(KEY_EXACT_ALARMS)?.isEnabled = push && anyAlert
         }
 
         override fun onSaveInstanceState(outState: Bundle) {
@@ -225,6 +244,7 @@ class SettingsActivity : AppCompatActivity() {
                 when (arguments?.getString(TAB_ARGUMENT)) {
                     NOTIFICATIONS_TAB -> R.xml.notification_preferences
                     LANGUAGES_TAB -> R.xml.language_preferences
+                    ABOUT_TAB -> R.xml.about_preferences
                     else -> R.xml.root_preferences
                 }, rootKey
             )
