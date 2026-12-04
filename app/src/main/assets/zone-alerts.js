@@ -1,27 +1,49 @@
-/* YakBrowser arrival alerts: watches the game's own server connection
-   (WebSocket) for "state" messages and reports hunting-zone refresh times
-   and tentative farm-visitor reminders to the app.
-
-   Read-only: the socket is subclassed (statics and instanceof keep
-   working) and a passive message listener is added; nothing the game
-   sends or receives is changed. state.hunting.grounds is keyed by zone id
-   and each zone reports naturalCallAt (absolute, server clock), so
-   the app is told the time REMAINING by the server's clock (naturalCallAt
-   - serverTime), which ignores any skew on this device's clock. The app
-   combines these into one Safari arrival reminder.
-
-   Farm arrivals.schedule.dueAt is an opportunity, not a guaranteed spawn.
-   A missing/expired schedule or a standing visitor cancels that reminder.
-   Times are reported on each state sync; the app skips alarms it already
-   has scheduled, including after settings/permission changes. The bridge object
-   is injected by the app for yakkamon.com only; without it this is a
-   no-op. Idempotent. */
+/* Read-only stock clocks from server syncs, exact capacities/deadlines from
+   the map's committed timer models. Never send game actions or change state. */
 (function () {
   if (window.__yakZoneAlerts) return;
-  window.__yakZoneAlerts = true;
-  var bridge = window.YakZoneBridge;
-  var Native = window.WebSocket;
+  var bridge = window.YakZoneBridge, Native = window.WebSocket;
   if (!bridge || !Native) return;
+  window.__yakZoneAlerts = true;
+  var tiers = ['common', 'uncommon', 'exotic'];
+  var lastPins = '';
+
+  function reportPins() {
+    var pins = {};
+    var buttons = document.querySelectorAll('button[aria-label]');
+    for (var i = 0; i < buttons.length; i++) {
+      var button = buttons[i];
+      var bar = button.querySelector('span[style*="width"]');
+      if (!bar) continue;
+      var key = Object.keys(bar).find(function (k) { return k.indexOf('__reactFiber$') === 0; });
+      var fiber = key && bar[key], root = fiber;
+      for (var depth = 0; root && root.return && depth < 100; depth++) root = root.return;
+      if (root && root.stateNode && root.stateNode.current !== root && fiber.alternate) fiber = fiber.alternate;
+      for (var level = 0; fiber && level < 12; level++, fiber = fiber.return) {
+        var id = fiber.memoizedProps && fiber.memoizedProps.zone;
+        if (typeof id !== 'string') continue;
+        // The map calls the original Safari ground "clover".
+        if (id === 'clover') id = 'safari';
+        for (var hook = fiber.memoizedState, n = 0; hook && n < 50; hook = hook.next, n++) {
+          var model = hook.memoizedState;
+          if (!model || typeof model.capacity !== 'number' || typeof model.full !== 'boolean' ||
+              typeof model.held !== 'number') continue;
+          pins[id] = {
+            name: button.getAttribute('aria-label'), capacity: model.capacity,
+            held: model.held, full: model.full,
+            fullAt: model.fullAt == null ? null : model.fullAt
+          };
+          break;
+        }
+        break;
+      }
+    }
+    var json = JSON.stringify({pins: pins});
+    if (Object.keys(pins).length && json !== lastPins) {
+      lastPins = json;
+      bridge.postMessage(json);
+    }
+  }
 
   function onState(msg) {
     var hunting = msg && msg.state && msg.state.hunting;
@@ -30,23 +52,32 @@
       console.warn('YakBrowser: arrival state has no valid hunting data or server clock.');
       return;
     }
-    var zones = {};
-    var grounds = hunting.grounds || {};
-    for (var id in grounds) {
-      if (!Object.prototype.hasOwnProperty.call(grounds, id)) continue;
-      var at = grounds[id] && grounds[id].naturalCallAt;
-      if (typeof at !== 'number' || !isFinite(at) || at <= serverTime) continue;
-      zones[id] = { at: at, remaining: at - serverTime };
-    }
+    var zones = {}, grounds = hunting.grounds || {};
+    Object.keys(grounds).forEach(function (id) {
+      var g = grounds[id];
+      if (!g || !g.stockClocks) return;
+      var held = {common:0, uncommon:0, exotic:0};
+      var residents = (g.residents || []).filter(function (r) { return !r.needed; });
+      residents.forEach(function (r) { if (tiers.indexOf(r.tier) >= 0) held[r.tier]++; });
+      zones[id] = {
+        seed:g.seed, anchor:g.stockAnchor == null ? g.stockClocks.exotic : g.stockAnchor,
+        clocks:g.stockClocks, held:held,
+        residents:residents.map(function (r) { return r.serial; }).sort(function (a,b) { return a-b; })
+      };
+    });
     var arrivals = hunting.arrivals;
     var dueAt = arrivals && arrivals.schedule && arrivals.schedule.dueAt;
     var farm = null;
     if (dueAt != null && (typeof dueAt !== 'number' || !isFinite(dueAt))) {
       console.warn('YakBrowser: ignoring an invalid farm arrival time.');
     } else if (arrivals && !arrivals.standing && typeof dueAt === 'number' && dueAt > serverTime) {
-      farm = { at: dueAt, remaining: dueAt - serverTime };
+      farm = {at:dueAt, remaining:dueAt-serverTime};
     }
-    bridge.postMessage(JSON.stringify({ zones: zones, farm: farm }));
+    bridge.postMessage(JSON.stringify({
+      stock:{serverTime:serverTime, devTimeScale:hunting.devTimeScale, zones:zones}, farm:farm
+    }));
+    // Let React commit the new stock before reading its derived pin models.
+    lastPins = '';
   }
 
   function Watched(url, protocols) {
@@ -65,4 +96,11 @@
   Watched.prototype = Native.prototype;
   ['CONNECTING', 'OPEN', 'CLOSING', 'CLOSED'].forEach(function (k) { Watched[k] = Native[k]; });
   window.WebSocket = Watched;
+  if (typeof MutationObserver !== 'undefined') {
+    new MutationObserver(reportPins).observe(document, {
+      childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['style']
+    });
+    document.addEventListener('visibilitychange', reportPins);
+    reportPins();
+  }
 })();

@@ -1,0 +1,24 @@
+<resources>
+    <string-array name="whats_new_1_0_14">
+        <item>エリア通知が復活：満員時の通知（前倒し設定可）、または新しいYakkamonがX体出現するごとの通知を選べます</item>
+        <item>新しいエリア別タイマーと定員に対応し、満員の種類は数えず、アプリ終了や端末再起動後も通知を維持します</item>
+    </string-array>
+    <string name="push_alerts_title">通知を有効にする</string>
+    <string name="stock_alerts_notice">ゲームとマップを開いて定員と時刻を取得してください。予測は最後に確認した数、解放状況、VIP状態に基づきます。変化したらマップを開き直してください。数による通知は満員になるまで新たな出現ごとに繰り返し、狩猟や通知設定の変更で数え直します。空きがX未満なら通知しません。農場の出現は保証されません。正確な時刻設定がない場合、Androidが通知を遅らせることがあります。</string>
+    <string name="zone_alert_mode_title">通知のタイミング</string>
+    <string name="zone_alert_full">満員時のみ</string>
+    <string name="zone_alert_count">X体ごと</string>
+    <string name="zone_alert_offset_title">満員になる前に通知（0 = 満員時）</string>
+    <string name="zone_alert_unit_title">時間の単位</string>
+    <string name="zone_alert_count_title">通知ごとの新しいYakkamon（1〜28）</string>
+    <string name="zone_alert_seconds">秒</string>
+    <string name="zone_alert_minutes">分</string>
+    <string name="zone_alert_hours">時間</string>
+    <string name="zone_alert_invalid">%1$dから%2$dまでの整数を入力してください。</string>
+    <string name="zone_alert_unit_invalid">通知の前倒しは7日以内です。単位を変える前に値を小さくしてください。</string>
+    <plurals name="zone_count_notification">
+        <item quantity="other">%2$sにYakkamonが%1$d体出現しました。</item>
+    </plurals>
+    <string name="zone_full_notification">%1$sがYakkamonで満員になりました。</string>
+    <string name="zone_soon_notification">%1$sはまもなくYakkamonで満員になります。</string>
+</resources>

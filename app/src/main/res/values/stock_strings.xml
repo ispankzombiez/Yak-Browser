@@ -1,0 +1,43 @@
+<resources>
+    <string-array name="whats_new_1_0_14">
+        <item>Zone notifications are back: choose Only full with an optional advance offset, or an alert for every X new Yakkamon</item>
+        <item>Per-area reminders use the new stock timers and capacities, stop counting full tiers, and survive app closure and reboot</item>
+    </string-array>
+    <string name="push_alerts_title">Enable notifications</string>
+    <string name="stock_alerts_notice">Open the game and Map to learn zone capacities and timers. Predictions use the last known stock, unlocks and VIP status; reopen Map after these change. Count alerts repeat for actual arrivals until full, restarting after hunting or alert-setting changes. No alert is sent if fewer than X spaces remain. Farm reminders are tentative. Android may delay delivery without exact timing.</string>
+    <string name="zone_alert_mode_title">Notify me</string>
+    <string name="zone_alert_full">Only full</string>
+    <string name="zone_alert_count">Only X number</string>
+    <string name="zone_alert_offset_title">Notify before full (0 = when full)</string>
+    <string name="zone_alert_unit_title">Offset unit</string>
+    <string name="zone_alert_count_title">New Yakkamon per notification (1 to 28)</string>
+    <string name="zone_alert_seconds">Seconds</string>
+    <string name="zone_alert_minutes">Minutes</string>
+    <string name="zone_alert_hours">Hours</string>
+    <string name="zone_alert_invalid">Enter a whole number from %1$d to %2$d.</string>
+    <string name="zone_alert_unit_invalid">The offset cannot exceed 7 days. Reduce its value before changing units.</string>
+    <plurals name="zone_count_notification">
+        <item quantity="one">%1$d Yakkamon has appeared in %2$s.</item>
+        <item quantity="other">%1$d Yakkamon have appeared in %2$s.</item>
+    </plurals>
+    <string name="zone_full_notification">%1$s is completely full of Yakkamon.</string>
+    <string name="zone_soon_notification">%1$s will be full of Yakkamon soon.</string>
+    <string-array name="zone_alert_modes">
+        <item>@string/zone_alert_full</item>
+        <item>@string/zone_alert_count</item>
+    </string-array>
+    <string-array name="zone_alert_mode_values" translatable="false">
+        <item>full</item>
+        <item>count</item>
+    </string-array>
+    <string-array name="zone_alert_units">
+        <item>@string/zone_alert_seconds</item>
+        <item>@string/zone_alert_minutes</item>
+        <item>@string/zone_alert_hours</item>
+    </string-array>
+    <string-array name="zone_alert_unit_values" translatable="false">
+        <item>1</item>
+        <item>60</item>
+        <item>3600</item>
+    </string-array>
+</resources>

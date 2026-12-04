@@ -1,0 +1,25 @@
+<resources>
+    <string-array name="whats_new_1_0_14">
+        <item>Vuelven los avisos de zonas: al llenarse con antelación opcional, o por cada X nuevos Yakkamon</item>
+        <item>Los recordatorios usan los nuevos tiempos y capacidades de cada zona, no cuentan niveles llenos y se conservan al cerrar la app o reiniciar</item>
+    </string-array>
+    <string name="push_alerts_title">Activar notificaciones</string>
+    <string name="stock_alerts_notice">Abre el juego y el mapa para obtener capacidades y tiempos. Las predicciones usan las existencias, desbloqueos y estado VIP conocidos; vuelve a abrir el mapa si cambian. Los avisos de cantidad se repiten con nuevas llegadas hasta llenar la zona y se reinician al cazar o cambiar los ajustes. No hay aviso si quedan menos de X espacios. Los recordatorios de granja no garantizan llegadas. Android puede retrasar los avisos sin temporización exacta.</string>
+    <string name="zone_alert_mode_title">Notificarme</string>
+    <string name="zone_alert_full">Solo al llenarse</string>
+    <string name="zone_alert_count">Solo X Yakkamon</string>
+    <string name="zone_alert_offset_title">Avisar antes de llenarse (0 = al llenarse)</string>
+    <string name="zone_alert_unit_title">Unidad de antelación</string>
+    <string name="zone_alert_count_title">Nuevos Yakkamon por aviso (1 a 28)</string>
+    <string name="zone_alert_seconds">Segundos</string>
+    <string name="zone_alert_minutes">Minutos</string>
+    <string name="zone_alert_hours">Horas</string>
+    <string name="zone_alert_invalid">Introduce un número entero entre %1$d y %2$d.</string>
+    <string name="zone_alert_unit_invalid">La antelación no puede superar 7 días. Reduce el valor antes de cambiar de unidad.</string>
+    <plurals name="zone_count_notification">
+        <item quantity="one">Ha aparecido %1$d Yakkamon en %2$s.</item>
+        <item quantity="other">Han aparecido %1$d Yakkamon en %2$s.</item>
+    </plurals>
+    <string name="zone_full_notification">%1$s está completamente llena de Yakkamon.</string>
+    <string name="zone_soon_notification">%1$s pronto estará llena de Yakkamon.</string>
+</resources>

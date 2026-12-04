@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Build
 import android.provider.Settings
+import android.text.InputType
 import android.util.Log
 import android.view.View
 import android.widget.Toast
@@ -23,6 +24,7 @@ import androidx.core.os.LocaleListCompat
 import androidx.fragment.app.DialogFragment
 import androidx.preference.Preference
 import androidx.preference.ListPreference
+import androidx.preference.EditTextPreference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
 import androidx.preference.SwitchPreferenceCompat
@@ -195,7 +197,19 @@ class SettingsActivity : AppCompatActivity() {
                 findPreference<SwitchPreferenceCompat>(key)?.isChecked =
                     AppPreferences.isOrientationLockEnabled(requireContext())
             }
-            if (key == AppPreferences.KEY_ZONE_NOTIFICATIONS ||
+            if (key in listOf(
+                    AppPreferences.KEY_PUSH_NOTIFICATIONS_ENABLED,
+                    AppPreferences.KEY_ZONE_NOTIFICATIONS,
+                    AppPreferences.KEY_ZONE_ALERT_MODE,
+                    AppPreferences.KEY_ZONE_ALERT_COUNT,
+                    AppPreferences.KEY_ZONE_ALERT_OFFSET,
+                    AppPreferences.KEY_ZONE_ALERT_OFFSET_UNIT
+                )) {
+                StockNotifier.settingsChanged(requireContext().applicationContext)
+                updateNotificationSettings()
+            }
+            if (key == AppPreferences.KEY_PUSH_NOTIFICATIONS_ENABLED ||
+                key == AppPreferences.KEY_ZONE_NOTIFICATIONS ||
                 key == AppPreferences.KEY_BATTLE_NOTIFICATIONS || key == KEY_EXACT_ALARMS) {
                 updateNotificationSettings()
                 ZoneNotifier.resync(requireContext().applicationContext)
@@ -204,9 +218,6 @@ class SettingsActivity : AppCompatActivity() {
 
         private fun updateNotificationSettings() {
             findPreference<NotificationPermissionPreference>(KEY_NOTIFICATION_PERMISSION)?.refresh()
-            // Push alerts are off until the game is further developed (see the
-            // notice at the top of this tab): the delivery controls stay visible
-            // but inert, so nothing here can claim an alert that will not fire.
             val push = AppPreferences.isPushNotificationsEnabled(requireContext())
             val anyAlert = AppPreferences.isZoneNotificationsEnabled(requireContext()) ||
                 AppPreferences.isBattleNotificationsEnabled(requireContext())
@@ -218,6 +229,16 @@ class SettingsActivity : AppCompatActivity() {
                 findPreference<Preference>(key)?.isEnabled = push
             }
             findPreference<Preference>(KEY_EXACT_ALARMS)?.isEnabled = push && anyAlert
+            val zones = push && AppPreferences.isZoneNotificationsEnabled(requireContext())
+            val full = AppPreferences.zoneAlertMode(requireContext()) == AppPreferences.ZONE_MODE_FULL
+            findPreference<Preference>(AppPreferences.KEY_ZONE_ALERT_MODE)?.isEnabled = zones
+            findPreference<Preference>(AppPreferences.KEY_ZONE_ALERT_OFFSET)?.isVisible = full
+            findPreference<Preference>(AppPreferences.KEY_ZONE_ALERT_OFFSET_UNIT)?.isVisible = full
+            findPreference<Preference>(AppPreferences.KEY_ZONE_ALERT_COUNT)?.isVisible = !full
+            for (key in listOf(AppPreferences.KEY_ZONE_ALERT_OFFSET,
+                AppPreferences.KEY_ZONE_ALERT_OFFSET_UNIT, AppPreferences.KEY_ZONE_ALERT_COUNT)) {
+                findPreference<Preference>(key)?.isEnabled = zones
+            }
         }
 
         override fun onSaveInstanceState(outState: Bundle) {
@@ -249,6 +270,33 @@ class SettingsActivity : AppCompatActivity() {
                 }, rootKey
             )
 
+            for (key in listOf(AppPreferences.KEY_ZONE_ALERT_COUNT, AppPreferences.KEY_ZONE_ALERT_OFFSET)) {
+                findPreference<EditTextPreference>(key)?.apply {
+                    setOnBindEditTextListener { it.inputType = InputType.TYPE_CLASS_NUMBER }
+                    onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->
+                        val count = key == AppPreferences.KEY_ZONE_ALERT_COUNT
+                        val min = if (count) 1 else 0
+                        val max = if (count) 28 else (604800 / AppPreferences.zoneAlertOffsetUnit(requireContext())).toInt()
+                        val value = (newValue as? String)?.toIntOrNull()
+                        if (value == null || value !in min..max) {
+                            Toast.makeText(requireContext(), getString(R.string.zone_alert_invalid, min, max),
+                                Toast.LENGTH_LONG).show()
+                            false
+                        } else true
+                    }
+                }
+            }
+            findPreference<ListPreference>(AppPreferences.KEY_ZONE_ALERT_OFFSET_UNIT)?.onPreferenceChangeListener =
+                Preference.OnPreferenceChangeListener { _, newValue ->
+                    val seconds = (newValue as? String)?.toLongOrNull()
+                    val amount = AppPreferences.zoneAlertOffsetMs(requireContext()) /
+                        (1000 * AppPreferences.zoneAlertOffsetUnit(requireContext()))
+                    if (seconds !in listOf(1L, 60L, 3600L) || amount * (seconds ?: 0) > 604800) {
+                        Toast.makeText(requireContext(), R.string.zone_alert_unit_invalid, Toast.LENGTH_LONG).show()
+                        false
+                    } else true
+                }
+
             findPreference<ListPreference>(KEY_LANGUAGE)?.apply {
                 value = AppCompatDelegate.getApplicationLocales().toLanguageTags()
                 onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->
@@ -273,7 +321,8 @@ class SettingsActivity : AppCompatActivity() {
                     true
                 }
 
-            for (key in listOf(AppPreferences.KEY_ZONE_NOTIFICATIONS, AppPreferences.KEY_BATTLE_NOTIFICATIONS)) {
+            for (key in listOf(AppPreferences.KEY_PUSH_NOTIFICATIONS_ENABLED,
+                AppPreferences.KEY_ZONE_NOTIFICATIONS, AppPreferences.KEY_BATTLE_NOTIFICATIONS)) {
                 findPreference<Preference>(key)?.onPreferenceChangeListener =
                     Preference.OnPreferenceChangeListener { _, newValue ->
                         if (newValue == true && !ZoneNotifier.areNotificationsAllowed(requireContext())) {

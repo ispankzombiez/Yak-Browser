@@ -44,14 +44,14 @@ object AppPreferences {
      */
     const val KEY_SETTINGS_ACCESS = "settings_access"
 
-    /**
-     * Temporary master switch behind every push alert (arrival, farm and
-     * battle reminders). Default false: notifications are off until the
-     * game is further developed, so their code does not have to be
-     * rewritten several times. Flip it to true — or expose a toggle —
-     * when they come back.
-     */
+    /** Opt-in master switch for arrival, farm and battle reminders. */
     const val KEY_PUSH_NOTIFICATIONS_ENABLED = "push_notifications_enabled"
+    const val KEY_ZONE_ALERT_MODE = "zone_alert_mode"
+    const val KEY_ZONE_ALERT_COUNT = "zone_alert_count"
+    const val KEY_ZONE_ALERT_OFFSET = "zone_alert_offset"
+    const val KEY_ZONE_ALERT_OFFSET_UNIT = "zone_alert_offset_unit"
+    const val ZONE_MODE_FULL = "full"
+    const val ZONE_MODE_COUNT = "count"
 
     /**
      * When true, the game screen keeps the device awake while it is
@@ -193,6 +193,22 @@ object AppPreferences {
     fun isZoneNotificationsEnabled(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(KEY_ZONE_NOTIFICATIONS, true)
+
+    fun zoneAlertMode(context: Context): String =
+        PreferenceManager.getDefaultSharedPreferences(context)
+            .getString(KEY_ZONE_ALERT_MODE, ZONE_MODE_FULL) ?: ZONE_MODE_FULL
+
+    fun zoneAlertCount(context: Context): Int =
+        PreferenceManager.getDefaultSharedPreferences(context)
+            .getString(KEY_ZONE_ALERT_COUNT, "1")!!.toInt().coerceIn(1, 28)
+
+    fun zoneAlertOffsetUnit(context: Context): Long =
+        PreferenceManager.getDefaultSharedPreferences(context)
+            .getString(KEY_ZONE_ALERT_OFFSET_UNIT, "60")!!.toLong()
+
+    fun zoneAlertOffsetMs(context: Context): Long =
+        PreferenceManager.getDefaultSharedPreferences(context)
+            .getString(KEY_ZONE_ALERT_OFFSET, "0")!!.toLong() * zoneAlertOffsetUnit(context) * 1000
 
     fun isBattleNotificationsEnabled(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context)

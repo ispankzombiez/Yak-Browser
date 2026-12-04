@@ -13,6 +13,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.preference.ListPreference
+import androidx.preference.EditTextPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceManager
 import androidx.preference.PreferenceViewHolder
@@ -69,6 +70,41 @@ class SettingsActivityTest {
         inflater.inflate(preference.widgetLayoutResource, row.findViewById<ViewGroup>(android.R.id.widget_frame))
         preference.onBindViewHolder(PreferenceViewHolder.createInstanceForTests(row))
         return row.findViewById(R.id.notificationPermissionButton)
+    }
+
+    @Test
+    fun notificationMasterEnablesModeControlsAndValidatesCountAndOffsetUnits() {
+        val fragment = openSettings(notifications = true)
+        val prefs = PreferenceManager.getDefaultSharedPreferences(application)
+        val master = fragment.findPreference<SwitchPreferenceCompat>(AppPreferences.KEY_PUSH_NOTIFICATIONS_ENABLED)!!
+        val mode = fragment.findPreference<ListPreference>(AppPreferences.KEY_ZONE_ALERT_MODE)!!
+        val count = fragment.findPreference<EditTextPreference>(AppPreferences.KEY_ZONE_ALERT_COUNT)!!
+        val offset = fragment.findPreference<EditTextPreference>(AppPreferences.KEY_ZONE_ALERT_OFFSET)!!
+        val unit = fragment.findPreference<ListPreference>(AppPreferences.KEY_ZONE_ALERT_OFFSET_UNIT)!!
+        assertFalse(master.isChecked)
+        assertFalse(mode.isEnabled)
+        prefs.edit().putBoolean(AppPreferences.KEY_PUSH_NOTIFICATIONS_ENABLED, true).commit()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(mode.isEnabled)
+        assertTrue(offset.isVisible)
+        assertFalse(count.isVisible)
+        mode.value = AppPreferences.ZONE_MODE_COUNT
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(count.isVisible)
+        assertFalse(offset.isVisible)
+        for (invalid in listOf("", "0", "-1", "29", "1.5", "9999999999999")) {
+            assertFalse(count.callChangeListener(invalid))
+        }
+        assertTrue(count.callChangeListener("28"))
+        mode.value = AppPreferences.ZONE_MODE_FULL
+        assertTrue(offset.callChangeListener("10080"))
+        assertFalse(offset.callChangeListener("10081"))
+        offset.text = "200"
+        assertFalse(unit.callChangeListener("3600"))
+        offset.text = "2"
+        assertTrue(unit.callChangeListener("3600"))
+        unit.value = "3600"
+        assertEquals(7_200_000L, AppPreferences.zoneAlertOffsetMs(application))
     }
 
     @Test

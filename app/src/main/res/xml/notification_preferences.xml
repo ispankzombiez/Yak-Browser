@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <!-- Shown first: explains why every control below is currently inert. -->
+    <SwitchPreferenceCompat
+        app:key="push_notifications_enabled"
+        app:defaultValue="false"
+        app:title="@string/push_alerts_title" />
+
     <Preference
-        app:key="notifications_disabled_notice"
         app:selectable="false"
-        app:summary="@string/notifications_disabled_notice"
-        app:title="@string/notifications_disabled_title" />
+        app:summary="@string/stock_alerts_notice" />
 
     <com.yak.browser.NotificationPermissionPreference
         app:key="notification_permission"
@@ -18,6 +20,34 @@
         app:summaryOff="@string/arrival_alerts_off"
         app:summaryOn="@string/arrival_alerts_on"
         app:title="@string/arrival_alerts_title" />
+
+    <ListPreference
+        app:key="zone_alert_mode"
+        app:defaultValue="full"
+        app:entries="@array/zone_alert_modes"
+        app:entryValues="@array/zone_alert_mode_values"
+        app:useSimpleSummaryProvider="true"
+        app:title="@string/zone_alert_mode_title" />
+
+    <EditTextPreference
+        app:key="zone_alert_offset"
+        app:defaultValue="0"
+        app:useSimpleSummaryProvider="true"
+        app:title="@string/zone_alert_offset_title" />
+
+    <ListPreference
+        app:key="zone_alert_offset_unit"
+        app:defaultValue="60"
+        app:entries="@array/zone_alert_units"
+        app:entryValues="@array/zone_alert_unit_values"
+        app:useSimpleSummaryProvider="true"
+        app:title="@string/zone_alert_unit_title" />
+
+    <EditTextPreference
+        app:key="zone_alert_count"
+        app:defaultValue="1"
+        app:useSimpleSummaryProvider="true"
+        app:title="@string/zone_alert_count_title" />
 
     <SwitchPreferenceCompat
         app:defaultValue="false"

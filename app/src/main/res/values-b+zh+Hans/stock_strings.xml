@@ -1,0 +1,24 @@
+<resources>
+    <string-array name="whats_new_1_0_14">
+        <item>区域通知已恢复：选择满员通知（可设置提前时间），或每新增X只Yakkamon通知一次</item>
+        <item>提醒使用各区域的新计时和容量，不计入已满的类别，关闭应用或重启设备后仍会保留</item>
+    </string-array>
+    <string name="push_alerts_title">启用通知</string>
+    <string name="stock_alerts_notice">打开游戏和地图以获取容量和时间。预测基于上次已知的数量、解锁情况和VIP状态；这些发生变化后请重新打开地图。数量通知会在每新增X只时重复，直到区域已满；捕猎或更改通知设置后重新计数。剩余空位少于X时不会通知。农场提醒不保证有访客。未启用精确定时的话，Android可能延迟通知。</string>
+    <string name="zone_alert_mode_title">通知时机</string>
+    <string name="zone_alert_full">仅在已满时</string>
+    <string name="zone_alert_count">每新增X只</string>
+    <string name="zone_alert_offset_title">提前通知（0 = 已满时）</string>
+    <string name="zone_alert_unit_title">提前时间单位</string>
+    <string name="zone_alert_count_title">每次通知新增的Yakkamon（1至28）</string>
+    <string name="zone_alert_seconds">秒</string>
+    <string name="zone_alert_minutes">分钟</string>
+    <string name="zone_alert_hours">小时</string>
+    <string name="zone_alert_invalid">请输入%1$d至%2$d之间的整数。</string>
+    <string name="zone_alert_unit_invalid">提前时间不能超过7天。请先减小数值，再更改单位。</string>
+    <plurals name="zone_count_notification">
+        <item quantity="other">%2$s新增了%1$d只Yakkamon。</item>
+    </plurals>
+    <string name="zone_full_notification">%1$s已完全满员。</string>
+    <string name="zone_soon_notification">%1$s即将满员。</string>
+</resources>

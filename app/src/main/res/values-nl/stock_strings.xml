@@ -1,0 +1,25 @@
+<resources>
+    <string-array name="whats_new_1_0_14">
+        <item>Gebiedsmeldingen zijn terug: kies Alleen vol met een optionele voorsprong, of een melding per X nieuwe Yakkamon</item>
+        <item>Herinneringen gebruiken de nieuwe tijden en capaciteit per gebied, tellen volle categorieën niet mee en blijven bewaard na sluiten of herstarten</item>
+    </string-array>
+    <string name="push_alerts_title">Meldingen inschakelen</string>
+    <string name="stock_alerts_notice">Open het spel en de kaart om capaciteit en tijden op te halen. Voorspellingen gebruiken de laatst bekende voorraad, ontgrendelingen en VIP-status; open de kaart opnieuw als deze veranderen. Aantalmeldingen herhalen zich bij nieuwe aankomsten tot het gebied vol is en beginnen opnieuw na jagen of gewijzigde instellingen. Geen melding als er minder dan X plaatsen over zijn. Boerderijmeldingen garanderen geen bezoek. Android kan meldingen zonder exacte timing vertragen.</string>
+    <string name="zone_alert_mode_title">Meld mij</string>
+    <string name="zone_alert_full">Alleen vol</string>
+    <string name="zone_alert_count">Alleen X Yakkamon</string>
+    <string name="zone_alert_offset_title">Melden voordat het vol is (0 = zodra vol)</string>
+    <string name="zone_alert_unit_title">Tijdseenheid</string>
+    <string name="zone_alert_count_title">Nieuwe Yakkamon per melding (1 tot 28)</string>
+    <string name="zone_alert_seconds">Seconden</string>
+    <string name="zone_alert_minutes">Minuten</string>
+    <string name="zone_alert_hours">Uren</string>
+    <string name="zone_alert_invalid">Voer een geheel getal van %1$d tot %2$d in.</string>
+    <string name="zone_alert_unit_invalid">De voorsprong mag niet meer dan 7 dagen zijn. Verlaag de waarde voordat je de eenheid wijzigt.</string>
+    <plurals name="zone_count_notification">
+        <item quantity="one">Er is %1$d Yakkamon verschenen in %2$s.</item>
+        <item quantity="other">Er zijn %1$d Yakkamon verschenen in %2$s.</item>
+    </plurals>
+    <string name="zone_full_notification">%1$s zit helemaal vol met Yakkamon.</string>
+    <string name="zone_soon_notification">%1$s zit binnenkort vol met Yakkamon.</string>
+</resources>

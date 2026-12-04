@@ -80,14 +80,20 @@ function watcher() {
   };
 }
 
-test('reports independent zone and tentative farm timers using the server clock', () => {
+test('reports stock clocks and excludes scripted residents and obsolete naturalCallAt timers', () => {
   const w = watcher();
   w.state({
-    grounds:{safari:{naturalCallAt:9000},mistmere:{naturalCallAt:12000}},
+    devTimeScale:1,
+    grounds:{safari:{naturalCallAt:9000,seed:123,stockAnchor:50,
+      stockClocks:{common:100,uncommon:200,exotic:300},
+      residents:[{serial:1,tier:'common'},{serial:2,tier:'exotic',needed:true}]}},
     arrivals:{schedule:{dueAt:4000}}
   });
   assert.deepEqual(w.messages, [{
-    zones:{safari:{at:9000,remaining:8000},mistmere:{at:12000,remaining:11000}},
+    stock:{serverTime:1000,devTimeScale:1,zones:{safari:{
+      seed:123,anchor:50,clocks:{common:100,uncommon:200,exotic:300},
+      held:{common:1,uncommon:0,exotic:0},residents:[1]
+    }}},
     farm:{at:4000,remaining:3000}
   }]);
 });
@@ -122,6 +128,35 @@ test('rejects invalid server clocks and warns rather than scheduling invalid far
   assert.equal(w.messages.length,0);
   assert.equal(w.warnings.length,1);
   w.state({arrivals:{schedule:{dueAt:'4000'}}});
-  assert.deepEqual(w.messages,[{zones:{},farm:null}]);
+  assert.deepEqual(w.messages,[{stock:{serverTime:1000,zones:{}},farm:null}]);
   assert.equal(w.warnings.length,2);
+});
+
+test('reads exact capacity from the committed map model and normalizes Clover Meadow', () => {
+  const messages = [];
+  let changed;
+  const root = {stateNode:{}};
+  root.stateNode.current=root;
+  const stale = {memoizedProps:{zone:'clover'},memoizedState:{memoizedState:{held:0,capacity:9,full:false}}};
+  stale.return={stateNode:{current:root}};
+  const current = {
+    memoizedProps:{zone:'clover'},
+    memoizedState:{memoizedState:{held:2,capacity:24,full:false,fullAt:123456}},
+    return:root
+  };
+  const bar = {__reactFiber$test:{return:stale}};
+  bar.__reactFiber$test.alternate={return:current};
+  const button = {querySelector:()=>bar,getAttribute:()=>'Clover Meadow'};
+  vm.runInNewContext(script,{
+    window:{WebSocket:class {},YakZoneBridge:{postMessage:s=>messages.push(JSON.parse(s))}},
+    document:{querySelectorAll:()=>[button],addEventListener(){}},
+    MutationObserver:class {constructor(cb){changed=cb;}observe(){}}
+  });
+  assert.deepEqual(messages,[{pins:{safari:{name:'Clover Meadow',capacity:24,held:2,full:false,fullAt:123456}}}]);
+  changed();
+  assert.equal(messages.length,1);
+  current.memoizedState.memoizedState={held:24,capacity:24,full:true};
+  changed();
+  assert.equal(messages.at(-1).pins.safari.full,true);
+  assert.equal(messages.at(-1).pins.safari.fullAt,null);
 });

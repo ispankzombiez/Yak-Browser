@@ -14,7 +14,7 @@ An unofficial Android app for [Yakkamon](https://yakkamon.com/) built with Kotli
 - **Customizable portrait HUD**: Optional Clock top-left and Enlarge bottom bar settings
 - **Independent Android bars**: Keep the status bar, navigation bar, both, or neither visible; both toggles default off, with swipe-to-reveal in fullscreen
 - **Optional Keep screen on**: Prevent the screen from sleeping during play when enabled
-- **Notification controls**: Arrival alerts, regular battle-challenge refresh reminders, Enable/Granted permission status, optional exact alarm timing, and a test notification
+- **Notification controls**: Opt-in master switch, per-zone "Only full" alerts with a seconds/minutes/hours advance offset, or repeating "Only X number" arrival alerts; independent farm/battle reminders, permission status, optional exact alarm timing, and a test notification
 - **Smart link handling**: Yakkamon pages open in-app; any other link opens in your default browser
 - **Settings access**: Use the corner gear, or the app icon's long-press Settings shortcut on Android 7.1+ with a supported launcher
 - **Completely open-source and community maintained**
@@ -23,7 +23,11 @@ All Main switches default **off** on a fresh installation; previously saved choi
 
 Before hiding the gear, confirm your device offers the Settings shortcut or an App info settings entry. The App info option depends on the device.
 
-Open the game to learn arrival timers and open Battles to learn its next challenge refresh. Battle reminders are one-shot: open Battles again to schedule the next refresh. Farm-visitor reminders are tentative, and Android may delay alerts unless exact timing is enabled and permitted.
+Enable notifications in Settings, then open the game and Map to learn stock clocks, exact zone capacities and area names. "Only full" defaults to no advance offset; an offset already within its window alerts immediately. "Only X number" repeats after each X actual new arrivals (1-28), stopping if fewer than X spaces remain. Counting starts when enabled/learned and restarts after hunting removes residents or zone alert settings change. Full or locked tiers do not count as new arrivals.
+
+Common spawns are every 30 minutes at normal game speed. Uncommon and exotic spawns are staggered within seeded 8-hour bands (two uncommon and one exotic per band), not a single uniform interval. Predictions use the last learned tier capacities and stock; reopen Map after unlocks, VIP or day/night availability changes. Predictions expire after seven days without a stock sync. Alarms and remaining count batches persist while the app is closed and are restored after reboot; Android force-stop blocks delivery until the app is opened again.
+
+Open Battles to learn its next challenge refresh. Battle reminders are one-shot: open Battles again to schedule the next refresh. Farm-visitor reminders are tentative, and Android may delay alerts unless exact timing is enabled and permitted. Delayed count alerts do not replay a backlog of missed batches.
 
 ## 📱 Android Compatibility
 
@@ -37,7 +41,7 @@ Open the game to learn arrival timers and open Battles to learn its next challen
 
 ## 🔗 Download
 
-**Current source/build:** version **1.0.12**, Android **version code 14**.
+**Current source/build:** version **1.0.14**, Android **version code 16**.
 
 🔗 Download the latest APK directly from GitHub Releases: **[Go to Latest Release Page](https://github.com/ispankzombiez/Yak-Browser/releases/latest)**
 

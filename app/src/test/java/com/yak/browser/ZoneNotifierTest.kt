@@ -18,6 +18,7 @@ import com.google.android.material.tabs.TabLayout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertSame
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,12 +33,16 @@ import org.robolectric.shadows.ShadowAlarmManager
 import org.robolectric.shadows.ShadowLog
 import org.robolectric.shadows.ShadowNotificationManager
 import org.robolectric.util.ReflectionHelpers
+import org.robolectric.shadows.ShadowSystemClock
+import org.robolectric.shadows.ShadowSystem
+import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
+@Config(sdk = [33], instrumentedPackages = ["com.yak.browser"])
 class ZoneNotifierTest {
     @Before
     fun prepare() {
+        android.os.SystemClock.setCurrentTimeMillis(1_796_421_968_506L)
         val context = RuntimeEnvironment.getApplication()
         PreferenceManager.getDefaultSharedPreferences(context).edit().clear()
             .putBoolean(AppPreferences.KEY_ZONE_NOTIFICATIONS, true)
@@ -46,22 +51,150 @@ class ZoneNotifierTest {
             // turning the master switch on first.
             .putBoolean(AppPreferences.KEY_PUSH_NOTIFICATIONS_ENABLED, true).commit()
         context.getSharedPreferences("zone_alarms", Context.MODE_PRIVATE).edit().clear().commit()
+        context.getSharedPreferences("stock_predictions", Context.MODE_PRIVATE).edit().clear().commit()
         ShadowAlarmManager.setCanScheduleExactAlarms(true)
         shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         shadowOf(context.getSystemService(NotificationManager::class.java)).setNotificationsEnabled(true)
     }
 
-    private fun reportTimers(context: Context, at: Long = System.currentTimeMillis() + 600_000L) {
+    private fun reportTimers(context: Context, at: Long = ShadowSystem.currentTimeMillis() + 600_000L) {
         ZoneNotifier.onArrivalsReported(context, """
-            {"zones":{
-                "safari":{"at":$at,"remaining":600000},
-                "bramble":{"at":$at,"remaining":600000},
-                "mistmere":{"at":$at,"remaining":600000},
-                "hollowshade":{"at":$at,"remaining":600000},
-                "emberpeak":{"at":$at,"remaining":600000}},
-             "farm":{"at":$at,"remaining":600000},
+            {"farm":{"at":$at,"remaining":600000},
              "battle":{"at":$at,"remaining":600000}}
         """.trimIndent(), true)
+    }
+
+    private fun reportStock(context: Context, id: String = "safari", held: Int = 0,
+                            now: Long = ShadowSystem.currentTimeMillis()) {
+        val residents = (0 until held).joinToString(",")
+        ZoneNotifier.onArrivalsReported(context, """
+            {"stock":{"serverTime":$now,"devTimeScale":1800,"zones":{
+                "$id":{"seed":123,"anchor":${now - 16000},
+                    "clocks":{"common":${now - 500},"uncommon":${now - 500},"exotic":${now - 500}},
+                    "held":{"common":$held,"uncommon":0,"exotic":0},"residents":[$residents]}}},
+             "pins":{"$id":{"name":"Clover Meadow","capacity":9}}}
+        """.trimIndent(), true)
+    }
+
+    private fun fireStock(context: Context, id: String = "safari") {
+        val at = context.getSharedPreferences("zone_alarms", Context.MODE_PRIVATE)
+            .getLong("_stock_$id.trigger", 0)
+        ShadowSystemClock.advanceBy(Duration.ofMillis((at - ShadowSystem.currentTimeMillis()).coerceAtLeast(0) + 1))
+        ZoneNotifier.notify(context, "_stock_$id")
+    }
+
+    @Test
+    fun fullOffsetUsesExactCapacityAndDoesNotRepeatOnResyncOrForAnAlreadyFullZone() {
+        val context = RuntimeEnvironment.getApplication()
+        PreferenceManager.getDefaultSharedPreferences(context).edit()
+            .putString(AppPreferences.KEY_ZONE_ALERT_OFFSET, "2")
+            .putString(AppPreferences.KEY_ZONE_ALERT_OFFSET_UNIT, "1").commit()
+        val now = ShadowSystem.currentTimeMillis()
+        reportStock(context, now = now)
+        val alarms = shadowOf(context.getSystemService(AlarmManager::class.java))
+        assertEquals(now + 6500, alarms.scheduledAlarms.single().triggerAtTime)
+        val saved = context.getSharedPreferences("zone_alarms", Context.MODE_PRIVATE).all.toMap()
+        ZoneNotifier.resync(context)
+        assertEquals(saved, context.getSharedPreferences("zone_alarms", Context.MODE_PRIVATE).all)
+        fireStock(context)
+        val notifications = shadowOf(context.getSystemService(NotificationManager::class.java))
+        assertEquals("Clover Meadow will be full of Yakkamon soon.",
+            notifications.getNotification("_stock_safari".hashCode()).extras.getCharSequence(Notification.EXTRA_TEXT))
+        ZoneNotifier.resync(context)
+        assertTrue(alarms.scheduledAlarms.isEmpty())
+        reportStock(context, held = 9)
+        assertTrue(alarms.scheduledAlarms.isEmpty())
+    }
+
+    @Test
+    fun countModeRepeatsUntilCapacityAndSurvivesFreshReportsAndRestoredAlarms() {
+        val context = RuntimeEnvironment.getApplication()
+        PreferenceManager.getDefaultSharedPreferences(context).edit()
+            .putString(AppPreferences.KEY_ZONE_ALERT_MODE, AppPreferences.ZONE_MODE_COUNT)
+            .putString(AppPreferences.KEY_ZONE_ALERT_COUNT, "2").commit()
+        val now = ShadowSystem.currentTimeMillis()
+        reportStock(context, now = now)
+        val alarms = context.getSystemService(AlarmManager::class.java)
+        assertEquals(now + 1500, shadowOf(alarms).scheduledAlarms.single().triggerAtTime)
+        shadowOf(alarms).scheduledAlarms.toList().forEach { alarms.cancel(requireNotNull(it.operation)) }
+        ZoneNotifier.resync(context)
+        assertEquals(now + 1500, shadowOf(alarms).scheduledAlarms.single().triggerAtTime)
+        ShadowSystemClock.advanceBy(Duration.ofMillis(501))
+        ZoneNotifier.onArrivalsReported(context, """
+            {"stock":{"serverTime":${now + 501},"devTimeScale":1800,"zones":{
+                "safari":{"seed":123,"anchor":${now - 16000},
+                    "clocks":{"common":${now + 500},"uncommon":${now - 500},"exotic":${now - 500}},
+                    "held":{"common":1,"uncommon":0,"exotic":0},"residents":[0]}}}}
+        """.trimIndent(), true)
+        assertEquals(now + 1500, shadowOf(alarms).scheduledAlarms.single().triggerAtTime)
+        fireStock(context)
+        val notification = shadowOf(context.getSystemService(NotificationManager::class.java))
+            .getNotification("_stock_safari".hashCode())
+        assertEquals("2 Yakkamon have appeared in Clover Meadow.",
+            notification.extras.getCharSequence(Notification.EXTRA_TEXT))
+        assertEquals(now + 3500, shadowOf(alarms).scheduledAlarms.single().triggerAtTime)
+        // A duplicate/obsolete broadcast must not report future arrivals.
+        ZoneNotifier.notify(context, "_stock_safari")
+        assertEquals(now + 3500, shadowOf(alarms).scheduledAlarms.single().triggerAtTime)
+        repeat(3) { fireStock(context) }
+        assertTrue(shadowOf(alarms).scheduledAlarms.isEmpty())
+        val manager = shadowOf(context.getSystemService(NotificationManager::class.java))
+        val lastNotification = manager.getNotification("_stock_safari".hashCode())
+        ZoneNotifier.notify(context, "_stock_safari")
+        assertSame(lastNotification, manager.getNotification("_stock_safari".hashCode()))
+        ZoneAlarmReceiver().onReceive(context, Intent(Intent.ACTION_BOOT_COMPLETED))
+        assertTrue(shadowOf(alarms).scheduledAlarms.isEmpty())
+    }
+
+    @Test
+    fun countModeResetsAfterHuntingAndSettingChangesAndStopsWhenDisabled() {
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        prefs.edit().putString(AppPreferences.KEY_ZONE_ALERT_MODE, AppPreferences.ZONE_MODE_COUNT)
+            .putString(AppPreferences.KEY_ZONE_ALERT_COUNT, "3").commit()
+        reportStock(context, held = 4)
+        fireStock(context)
+        val alarms = shadowOf(context.getSystemService(AlarmManager::class.java))
+        assertTrue(alarms.scheduledAlarms.isEmpty())
+        reportStock(context, held = 2)
+        assertEquals(1, alarms.scheduledAlarms.size)
+        prefs.edit().putString(AppPreferences.KEY_ZONE_ALERT_COUNT, "28").commit()
+        StockNotifier.settingsChanged(context)
+        assertTrue(alarms.scheduledAlarms.isEmpty())
+        prefs.edit().putString(AppPreferences.KEY_ZONE_ALERT_COUNT, "1").commit()
+        StockNotifier.settingsChanged(context)
+        assertEquals(1, alarms.scheduledAlarms.size)
+        prefs.edit().putBoolean(AppPreferences.KEY_PUSH_NOTIFICATIONS_ENABLED, false).commit()
+        ZoneNotifier.resync(context)
+        assertTrue(alarms.scheduledAlarms.isEmpty())
+    }
+
+    @Test
+    fun noCapacityMeansNoGuessAndUnknownOrRemovedZonesCancelPredictions() {
+        val context = RuntimeEnvironment.getApplication()
+        val now = ShadowSystem.currentTimeMillis()
+        ZoneNotifier.onArrivalsReported(context, """
+            {"stock":{"serverTime":$now,"devTimeScale":1,"zones":{"safari":{
+              "seed":1,"anchor":$now,"clocks":{"common":$now,"uncommon":$now,"exotic":$now},
+              "held":{"common":0,"uncommon":0,"exotic":0},"residents":[]}}}}
+        """.trimIndent(), true)
+        val alarms = shadowOf(context.getSystemService(AlarmManager::class.java))
+        assertTrue(alarms.scheduledAlarms.isEmpty())
+        reportStock(context)
+        assertEquals(1, alarms.scheduledAlarms.size)
+        ZoneNotifier.onArrivalsReported(context,
+            """{"pins":{"safari":{"name":"Clover Meadow","capacity":25}}}""", true)
+        assertTrue(alarms.scheduledAlarms.isEmpty())
+        reportStock(context)
+        assertEquals(1, alarms.scheduledAlarms.size)
+        ZoneNotifier.onArrivalsReported(context,
+            """{"pins":{"safari":{"name":"Clover Meadow","capacity":9,"held":0,"fullAt":${now + 1000000}}}}""", true)
+        assertTrue(alarms.scheduledAlarms.isEmpty())
+        reportStock(context)
+        assertEquals(1, alarms.scheduledAlarms.size)
+        ZoneNotifier.onArrivalsReported(context,
+            """{"stock":{"serverTime":${now + 1},"devTimeScale":1,"zones":{}}}""", true)
+        assertTrue(alarms.scheduledAlarms.isEmpty())
     }
 
     @Test
@@ -74,18 +207,18 @@ class ZoneNotifierTest {
             preferences.edit().putBoolean(AppPreferences.KEY_EXACT_ALARMS, exact).commit()
             reportTimers(context)
             val saved = context.getSharedPreferences("zone_alarms", Context.MODE_PRIVATE).all.toMap()
-            assertEquals(3, shadow.scheduledAlarms.size)
+            assertEquals(2, shadow.scheduledAlarms.size)
             shadow.scheduledAlarms.toList().forEach { alarms.cancel(requireNotNull(it.operation)) }
             assertTrue(shadow.scheduledAlarms.isEmpty())
             ZoneNotifier.resync(context)
-            assertEquals(3, shadow.scheduledAlarms.size)
+            assertEquals(2, shadow.scheduledAlarms.size)
             for (alarm in shadow.scheduledAlarms) {
                 val operation = requireNotNull(alarm.operation)
                 val id = ZoneNotifier.zoneIdOf(shadowOf(operation).savedIntent)!!
                 assertEquals(saved["$id.trigger"], alarm.triggerAtTime)
             }
             ZoneNotifier.resync(context)
-            assertEquals(3, shadow.scheduledAlarms.size)
+            assertEquals(2, shadow.scheduledAlarms.size)
             assertEquals(saved, context.getSharedPreferences("zone_alarms", Context.MODE_PRIVATE).all)
         }
     }
@@ -99,7 +232,7 @@ class ZoneNotifierTest {
         PreferenceManager.getDefaultSharedPreferences(context).edit()
             .putBoolean(AppPreferences.KEY_ZONE_NOTIFICATIONS, false).commit()
         val saved = context.getSharedPreferences("zone_alarms", Context.MODE_PRIVATE)
-        saved.edit().putLong("_battle_refresh.trigger", System.currentTimeMillis() - 1).commit()
+        saved.edit().putLong("_battle_refresh.trigger", ShadowSystem.currentTimeMillis() - 1).commit()
         ZoneNotifier.resync(context)
         assertTrue(shadowOf(alarms).scheduledAlarms.isEmpty())
         assertFalse(saved.contains("_safari_arrival.at"))
@@ -112,7 +245,7 @@ class ZoneNotifierTest {
         val alarms = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val notifications = shadowOf(context.getSystemService(NotificationManager::class.java))
         reportTimers(context)
-        assertEquals(3, shadowOf(alarms).scheduledAlarms.size)
+        assertEquals(2, shadowOf(alarms).scheduledAlarms.size)
 
         PreferenceManager.getDefaultSharedPreferences(context).edit()
             .putBoolean(AppPreferences.KEY_PUSH_NOTIFICATIONS_ENABLED, false).commit()
@@ -130,15 +263,15 @@ class ZoneNotifierTest {
     }
 
     @Test
-    fun allSafariAreasShareOneAlarmAndNotificationWhileFarmAndBattlesStayIndependent() {
+    fun farmAndBattlesStayIndependentAndObsoleteSafariReportsAreIgnored() {
         val context = RuntimeEnvironment.getApplication()
         val alarms = shadowOf(context.getSystemService(AlarmManager::class.java))
         val notifications = shadowOf(context.getSystemService(NotificationManager::class.java))
-        val at = System.currentTimeMillis() + 600_000L
+        val at = ShadowSystem.currentTimeMillis() + 600_000L
         reportTimers(context, at)
         val saved = context.getSharedPreferences("zone_alarms", Context.MODE_PRIVATE).all.toMap()
         reportTimers(context, at)
-        assertEquals(3, alarms.scheduledAlarms.size)
+        assertEquals(2, alarms.scheduledAlarms.size)
         assertEquals(saved, context.getSharedPreferences("zone_alarms", Context.MODE_PRIVATE).all)
 
         listOf("safari", "bramble", "mistmere", "hollowshade", "emberpeak").forEach {
@@ -148,29 +281,26 @@ class ZoneNotifierTest {
         alarms.scheduledAlarms.forEach {
             ZoneAlarmReceiver().onReceive(context, shadowOf(requireNotNull(it.operation)).savedIntent)
         }
-        assertEquals(3, notifications.allNotifications.size)
-        val safari = requireNotNull(notifications.getNotification("_safari_arrival".hashCode()))
-        assertEquals("New Yakkamon Have Appeared", safari.extras.getCharSequence(Notification.EXTRA_TITLE))
-        assertEquals("Check Safari for new Yakkamon.", safari.extras.getCharSequence(Notification.EXTRA_TEXT))
+        assertEquals(2, notifications.allNotifications.size)
         assertEquals(context.getString(R.string.farm_reminder_title),
             notifications.getNotification("_farm_reminder".hashCode()).extras.getCharSequence(Notification.EXTRA_TITLE))
         assertEquals(context.getString(R.string.battle_notification_title),
             notifications.getNotification("_battle_refresh".hashCode()).extras.getCharSequence(Notification.EXTRA_TITLE))
 
-        val nextAt = System.currentTimeMillis() + 1_200_000L
+        val nextAt = ShadowSystem.currentTimeMillis() + 1_200_000L
         ZoneNotifier.onArrivalsReported(context,
             """{"zones":{"bramble":{"at":$nextAt,"remaining":1200000}}}""", true)
-        assertEquals(3, alarms.scheduledAlarms.size)
-        assertEquals(nextAt, context.getSharedPreferences("zone_alarms", Context.MODE_PRIVATE)
+        assertEquals(2, alarms.scheduledAlarms.size)
+        assertEquals(0L, context.getSharedPreferences("zone_alarms", Context.MODE_PRIVATE)
             .getLong("_safari_arrival.at", 0L))
     }
 
     @Test
-    fun resyncConsolidatesLegacyAreaAlarmsAtTheEarliestSavedFutureTime() {
+    fun resyncCancelsObsoleteAreaAlarmsRatherThanUsingOldNaturalCallTimes() {
         val context = RuntimeEnvironment.getApplication()
         val alarms = context.getSystemService(AlarmManager::class.java)
         val prefs = context.getSharedPreferences("zone_alarms", Context.MODE_PRIVATE)
-        val now = System.currentTimeMillis()
+        val now = ShadowSystem.currentTimeMillis()
         val triggers = mapOf("safari" to now + 600_000L, "bramble" to now + 300_000L,
             "mistmere" to now - 1L)
         val legacyOperations = triggers.map { (id, trigger) ->
@@ -187,29 +317,22 @@ class ZoneNotifierTest {
 
         ZoneNotifier.resync(context)
         ZoneNotifier.resync(context)
-        val alarm = shadowOf(alarms).scheduledAlarms.single()
-        assertEquals(now + 300_000L, alarm.triggerAtTime)
-        assertEquals("_safari_arrival", ZoneNotifier.zoneIdOf(
-            shadowOf(requireNotNull(alarm.operation)).savedIntent))
-        assertEquals(now + 300_500L, prefs.getLong("_safari_arrival.at", 0L))
+        assertTrue(shadowOf(alarms).scheduledAlarms.isEmpty())
         assertTrue(legacyOperations.all { shadowOf(it).isCanceled })
-        assertEquals(setOf("_safari_arrival.at"), prefs.all.keys.filter { it.endsWith(".at") }.toSet())
+        assertTrue(prefs.all.isEmpty())
     }
 
     @Test
-    fun safariUsesTheEarliestValidTimerIfAreasDiffer() {
+    fun obsoleteNaturalCallTimersCannotScheduleStockAlerts() {
         val context = RuntimeEnvironment.getApplication()
-        val now = System.currentTimeMillis()
+        val now = ShadowSystem.currentTimeMillis()
         ZoneNotifier.onArrivalsReported(context, """
             {"zones":{"safari":{"at":${now + 600_000},"remaining":600000},
                 "bramble":{"at":${now + 300_000},"remaining":300000},
                 "mistmere":{"at":${now - 1},"remaining":-1},
                 "hollowshade":{"at":${now + 100},"remaining":604800001}}}
         """.trimIndent(), true)
-        val alarm = shadowOf(context.getSystemService(AlarmManager::class.java)).scheduledAlarms.single()
-        assertTrue(alarm.triggerAtTime in (now + 300_000L)..(System.currentTimeMillis() + 300_000L))
-        assertEquals(now + 300_000L, context.getSharedPreferences("zone_alarms", Context.MODE_PRIVATE)
-            .getLong("_safari_arrival.at", 0L))
+        assertTrue(shadowOf(context.getSystemService(AlarmManager::class.java)).scheduledAlarms.isEmpty())
     }
 
     @Test
@@ -244,9 +367,8 @@ class ZoneNotifierTest {
             }
             assertTrue(ZoneNotifier.sendTest(context))
             val notifications = shadowOf(context.getSystemService(NotificationManager::class.java))
-            assertEquals(4, notifications.allNotifications.size)
-            val expected = mapOf("_safari_arrival" to "Han aparecido nuevos Yakkamon",
-                "_farm_reminder" to "Revisa tu granja", "_battle_refresh" to "¡Nuevos desafíos de combate!",
+            assertEquals(3, notifications.allNotifications.size)
+            val expected = mapOf("_farm_reminder" to "Revisa tu granja", "_battle_refresh" to "¡Nuevos desafíos de combate!",
                 "test" to "Prueba de YakBrowser")
             for ((id, title) in expected) {
                 assertEquals(title, notifications.getNotification(id.hashCode())
