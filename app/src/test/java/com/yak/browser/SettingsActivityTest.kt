@@ -82,6 +82,8 @@ class SettingsActivityTest {
         val offset = fragment.findPreference<EditTextPreference>(AppPreferences.KEY_ZONE_ALERT_OFFSET)!!
         val unit = fragment.findPreference<ListPreference>(AppPreferences.KEY_ZONE_ALERT_OFFSET_UNIT)!!
         assertFalse(master.isChecked)
+        assertNull(fragment.findPreference<Preference>("zone_notifications"))
+        assertNull(fragment.findPreference<Preference>("battle_notifications"))
         assertFalse(mode.isEnabled)
         prefs.edit().putBoolean(AppPreferences.KEY_PUSH_NOTIFICATIONS_ENABLED, true).commit()
         shadowOf(Looper.getMainLooper()).idle()
@@ -105,6 +107,69 @@ class SettingsActivityTest {
         assertTrue(unit.callChangeListener("3600"))
         unit.value = "3600"
         assertEquals(7_200_000L, AppPreferences.zoneAlertOffsetMs(application))
+    }
+
+    @Test
+    fun mergedAlertSwitchPreservesLegacyDisabledChoicesAndCanEnableWithoutHiddenGate() {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(application)
+        for (oldMaster in listOf(false, true)) for (oldArrival in listOf(false, true)) {
+            controller?.pause()?.stop()?.destroy()
+            controller = null
+            prefs.edit().clear()
+                .putBoolean(AppPreferences.KEY_PUSH_NOTIFICATIONS_ENABLED, oldMaster)
+                .putBoolean("zone_notifications", oldArrival)
+                .putBoolean(AppPreferences.KEY_ZONE_STATUS_NOTIFICATION, true).commit()
+            val fragment = openSettings(notifications = true)
+            val master = fragment.findPreference<SwitchPreferenceCompat>(AppPreferences.KEY_PUSH_NOTIFICATIONS_ENABLED)!!
+            assertEquals(oldMaster && oldArrival, master.isChecked)
+            assertEquals(master.isChecked, AppPreferences.isPushNotificationsEnabled(application))
+            assertFalse(prefs.contains("zone_notifications"))
+            assertNull(fragment.findPreference<Preference>("zone_notifications"))
+            assertTrue(fragment.findPreference<SwitchPreferenceCompat>(AppPreferences.KEY_ZONE_STATUS_NOTIFICATION)!!.isChecked)
+            master.isChecked = true
+            shadowOf(Looper.getMainLooper()).idle()
+            assertTrue(AppPreferences.isPushNotificationsEnabled(application))
+            assertTrue(fragment.findPreference<ListPreference>(AppPreferences.KEY_ZONE_ALERT_MODE)!!.isEnabled)
+            AppPreferences.migrateZoneNotifications(application)
+            assertTrue(AppPreferences.isPushNotificationsEnabled(application))
+            master.isChecked = false
+            shadowOf(Looper.getMainLooper()).idle()
+            assertFalse(AppPreferences.isPushNotificationsEnabled(application))
+            assertTrue(AppPreferences.isZoneStatusNotificationEnabled(application))
+        }
+    }
+
+    @Test
+    fun ongoingStatusToggleIsIndependentPersistsAndRemovesItsNotificationImmediately() {
+        val fragment = openSettings(notifications = true)
+        val status = fragment.findPreference<SwitchPreferenceCompat>(AppPreferences.KEY_ZONE_STATUS_NOTIFICATION)!!
+        val notifications = application.getSystemService(NotificationManager::class.java)
+        assertFalse(status.isChecked)
+        assertTrue(status.isEnabled)
+        AppPreferences.setNotificationPermissionAsked(application)
+        status.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(status.isChecked)
+        assertTrue(status.summary.toString().contains("blocking"))
+        assertEquals(Settings.ACTION_APP_NOTIFICATION_SETTINGS,
+            shadowOf(controller!!.get()).nextStartedActivity.action)
+        assertTrue(shadowOf(notifications).allNotifications.isEmpty())
+        controller!!.pause()
+        shadowOf(application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        controller!!.resume()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(1, shadowOf(notifications).allNotifications.size)
+        assertFalse(AppPreferences.isPushNotificationsEnabled(application))
+        controller!!.recreate()
+        shadowOf(Looper.getMainLooper()).idle()
+        val restored = controller!!.get().supportFragmentManager.findFragmentById(R.id.settingsContainer)
+            as SettingsActivity.SettingsFragment
+        val restoredStatus = restored.findPreference<SwitchPreferenceCompat>(AppPreferences.KEY_ZONE_STATUS_NOTIFICATION)!!
+        assertTrue(restoredStatus.isChecked)
+        restoredStatus.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(AppPreferences.isZoneStatusNotificationEnabled(application))
+        assertTrue(shadowOf(notifications).allNotifications.isEmpty())
     }
 
     @Test

@@ -1,0 +1,29 @@
+<resources>
+    <string name="zone_layout_title">レイアウトを編集</string>
+    <string name="zone_layout_drag_hint">プレビューでエリアをドラッグします。グリッドや順序を変更すると位置がリセットされます。</string>
+    <string name="zone_layout_notification_hint">展開した通知を編集します。プレビュー内でエリアをドラッグしてください。外側のサイズやロック画面の表示はAndroidが制御します。</string>
+    <string name="zone_layout_style">進捗の表示形式</string>
+    <string name="zone_layout_placement">インジケーターに対する名前の位置</string>
+    <string name="zone_layout_size" formatted="false">要素のサイズ（50-150%）</string>
+    <string name="zone_layout_columns">列数</string>
+    <string name="zone_layout_rows">行数</string>
+    <string name="zone_layout_auto">自動</string>
+    <string name="zone_layout_highlight">満員のエリアを強調</string>
+    <string name="zone_layout_zones">表示するエリアと順序</string>
+    <string name="zone_layout_up">上へ</string>
+    <string name="zone_layout_down">下へ</string>
+    <string name="zone_layout_compact">コンパクト設定</string>
+    <string name="zone_layout_standard">標準設定</string>
+    <string name="zone_layout_large">大きい設定</string>
+    <string name="zone_layout_reset">初期設定に戻す</string>
+    <string name="zone_layout_grid_small">グリッドの空きが不足しています。行・列を増やすか、自動行数を選ぶか、エリアを非表示にしてください。</string>
+    <string name="zone_layout_overflow">さらに%1$dエリアあります。レイアウトを編集して空きを増やしてください。</string>
+    <string name="zone_layout_none">エリアが選択されていません。レイアウトを編集して表示してください。</string>
+    <string name="zone_layout_unavailable">編集するウィジェットが選択されていません。</string>
+    <string-array name="zone_layout_styles">
+        <item>バー</item><item>円</item><item>テキストのみ</item>
+    </string-array>
+    <string-array name="zone_layout_placements">
+        <item>上</item><item>下</item><item>右</item><item>左</item>
+    </string-array>
+</resources>

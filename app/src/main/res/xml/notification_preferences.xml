@@ -15,11 +15,16 @@
         app:title="@string/notification_permission_title" />
 
     <SwitchPreferenceCompat
-        app:defaultValue="true"
-        app:key="zone_notifications"
-        app:summaryOff="@string/arrival_alerts_off"
-        app:summaryOn="@string/arrival_alerts_on"
-        app:title="@string/arrival_alerts_title" />
+        app:key="zone_status_notification"
+        app:defaultValue="false"
+        app:title="@string/zone_status_title"
+        app:summaryOn="@string/zone_status_on"
+        app:summaryOff="@string/zone_status_off" />
+
+    <Preference
+        app:key="zone_status_layout"
+        app:title="@string/zone_layout_title"
+        app:summary="@string/zone_layout_notification_hint" />
 
     <ListPreference
         app:key="zone_alert_mode"
@@ -48,13 +53,6 @@
         app:defaultValue="1"
         app:useSimpleSummaryProvider="true"
         app:title="@string/zone_alert_count_title" />
-
-    <SwitchPreferenceCompat
-        app:defaultValue="false"
-        app:key="battle_notifications"
-        app:summaryOff="@string/battle_alerts_off"
-        app:summaryOn="@string/battle_alerts_on"
-        app:title="@string/battle_alerts_title" />
 
     <SwitchPreferenceCompat
         app:defaultValue="false"

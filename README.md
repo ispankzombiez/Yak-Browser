@@ -14,7 +14,8 @@ An unofficial Android app for [Yakkamon](https://yakkamon.com/) built with Kotli
 - **Customizable portrait HUD**: Optional Clock top-left and Enlarge bottom bar settings
 - **Independent Android bars**: Keep the status bar, navigation bar, both, or neither visible; both toggles default off, with swipe-to-reveal in fullscreen
 - **Optional Keep screen on**: Prevent the screen from sleeping during play when enabled
-- **Notification controls**: Opt-in master switch, per-zone "Only full" alerts with a seconds/minutes/hours advance offset, or repeating "Only X number" arrival alerts; independent farm/battle reminders, permission status, optional exact alarm timing, and a test notification
+- **Notification controls**: Opt-in master switch, per-zone "Only full" alerts with a seconds/minutes/hours advance offset, or repeating "Only X number" arrival alerts; permission status, optional exact alarm timing, and a test notification. Farm and battle reminders are no longer sent.
+- **Home-screen and supported lock-screen widget**: Scrollable per-zone count/max progress bars using the same saved spawn predictions as notifications, even with notifications off
 - **Smart link handling**: Yakkamon pages open in-app; any other link opens in your default browser
 - **Settings access**: Use the corner gear, or the app icon's long-press Settings shortcut on Android 7.1+ with a supported launcher
 - **Completely open-source and community maintained**
@@ -27,7 +28,39 @@ Enable notifications in Settings, then open the game and Map to learn stock cloc
 
 Common spawns are every 30 minutes at normal game speed. Uncommon and exotic spawns are staggered within seeded 8-hour bands (two uncommon and one exotic per band), not a single uniform interval. Predictions use the last learned tier capacities and stock; reopen Map after unlocks, VIP or day/night availability changes. Predictions expire after seven days without a stock sync. Alarms and remaining count batches persist while the app is closed and are restored after reboot; Android force-stop blocks delivery until the app is opened again.
 
-Open Battles to learn its next challenge refresh. Battle reminders are one-shot: open Battles again to schedule the next refresh. Farm-visitor reminders are tentative, and Android may delay alerts unless exact timing is enabled and permitted. Delayed count alerts do not replay a backlog of missed batches.
+Android may delay alerts unless exact timing is enabled and permitted. Delayed count alerts do not replay a backlog of missed batches. Upgrades cancel previously scheduled farm/battle reminders.
+
+**Enable spawn/full alerts** is the only switch for arrival/full notifications; the former **Yakkamon arrival alerts** switch has been merged into it. Upgrades keep alerts off if either old switch was off. **Ongoing zone status** remains independently controlled.
+
+While the game is open, the stock bridge also observes the current client store: captures/removals update widget and ongoing-notification counts without reloading, even when the server acknowledges an action without sending a full state. Server-clock updates anchor those reports; unchanged client stock is not repeatedly reported. Observation never sends game actions.
+
+### Home-screen and lock-screen widget
+
+Open the game and Map once, then long-press your home screen, choose **Widgets**, and add **Yakkamon zones** under YakBrowser. Resize it as needed; scroll the zone list to see more areas. Tap its title or footer to open the game.
+
+On devices whose native lock-screen widget picker supports third-party Android widgets, choose **Yakkamon zones** there to use the same zone bars and updates. Availability and placement depend on the device manufacturer and Android version; the app cannot enable a missing lock-screen widget host. Zone counts and names are visible without unlocking once you add it, but opening the game still requires unlocking.
+
+Each bar displays the estimated current number of Yakkamon from 0 to that zone's learned capacity. Counts increase in whole Yakkamon at predicted spawn times, not continuously between spawns. The widget reads the same saved stock clocks and capacities as notifications; it makes no separate game requests and needs neither notification nor exact-alarm permission. Game syncs refresh it immediately. While the app is closed, inexact alarms target the next predicted spawn and Android also requests periodic refreshes (at least 30 minutes apart); battery restrictions can delay either. After a delay, it recomputes the current estimate instead of replaying updates.
+
+Reopen the game and Map after hunting on another device, changing accounts, unlocks, VIP or day/night availability changes. Unknown or expired data (seven days without a stock sync) displays a refresh prompt rather than a misleading empty/full bar.
+
+### Ongoing zone-status notification
+
+In **Settings → Notifications**, enable **Ongoing zone status** for a silent count/max dashboard with per-zone progress bars in the expanded notification. It defaults off and is independent of **Enable spawn/full alerts**. Turning it off immediately removes the notification; normal arrival/full alerts are unaffected.
+
+It shares the widget's saved predictions and next-spawn refresh alarm, including when no widget is installed. It needs notification permission, but not exact-alarm permission or a continuously running game/service. Android battery restrictions can delay updates. Reboot restores it when enabled. Missing or expired data prompts you to open Map.
+
+Lock-screen appearance, expansion, and privacy depend on Android/Samsung settings; allow lock-screen notification content to see zone names and counts. Tapping opens the game after unlocking. Android may let you dismiss the notification; a later stock refresh can bring it back while the toggle remains on. Disable the toggle to stop it completely.
+
+### Customize zone displays
+
+Tap **Customize layout** at the bottom of an individual widget (or use the launcher's widget edit action). For the ongoing notification, use **Settings → Notifications → Customize layout**. Each widget saves its own layout, separately from the notification. Existing displays retain their scrollable/standard layout until you save a customization.
+
+Choose bars, circular progress, or text only; put labels above, below, left, or right of the indicator; adjust element size from 50% to 150%; and select 1–4 columns and automatic or 1–8 rows. Drag whole zone groups within the preview for free placement; overlaps are allowed, so use presets/reset to restore a grid. Counts remain whole Yakkamon estimates, including with circles.
+
+Select visible zones, reorder them with Up/Down, highlight full zones, or apply compact/standard/large presets. Changing the grid, visibility or order clears dragged positions. Presets retain visibility/order; Reset defaults restores everything. Insufficient grid space prevents saving. If new zones later exceed a fixed grid, the display shows an overflow notice; increase the grid or use automatic rows.
+
+Customized views fit a single canvas rather than scrolling. Very dense grids shrink/ellipsize labels to fit; enlarge the widget or reduce rows/columns for readability. The notification editor has a bounded-height preview for its expanded content; Android still controls its outer size, expansion and lock-screen placement. Estimated/stale-data prompts stay visible, and accessible descriptions retain zone names and count/max values.
 
 ## 📱 Android Compatibility
 
@@ -41,7 +74,7 @@ Open Battles to learn its next challenge refresh. Battle reminders are one-shot:
 
 ## 🔗 Download
 
-**Current source/build:** version **1.0.14**, Android **version code 16**.
+**Current source/build:** version **1.0.15**, Android **version code 17**.
 
 🔗 Download the latest APK directly from GitHub Releases: **[Go to Latest Release Page](https://github.com/ispankzombiez/Yak-Browser/releases/latest)**
 

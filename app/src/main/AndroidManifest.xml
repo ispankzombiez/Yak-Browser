@@ -37,6 +37,32 @@
         </activity>
 
         <receiver
+            android:name=".ZoneWidgetProvider"
+            android:exported="false"
+            android:label="@string/zone_widget_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/zone_widget_info" />
+        </receiver>
+
+        <activity
+            android:name=".ZoneLayoutActivity"
+            android:exported="true"
+            android:theme="@style/Theme.YakBrowser.Settings">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".ZoneWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <receiver
             android:name=".ZoneAlarmReceiver"
             android:exported="false">
             <intent-filter>

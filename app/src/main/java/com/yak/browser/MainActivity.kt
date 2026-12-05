@@ -40,7 +40,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import androidx.lifecycle.Lifecycle
 import androidx.fragment.app.DialogFragment
 import androidx.webkit.ScriptHandler
 import androidx.webkit.WebViewCompat
@@ -158,14 +157,10 @@ class MainActivity : AppCompatActivity() {
 
     /**
      * Cached copy of the arrival watcher (see assets/zone-alerts.js):
-     * reports hunting-zone timers and tentative farm reminders over [ZONE_BRIDGE].
+     * reports hunting-zone stock clocks and live capture changes over [ZONE_BRIDGE].
      */
     private val zoneAlertsScript: String by lazy {
         assets.open(ZONE_ALERTS_SCRIPT).bufferedReader(Charsets.UTF_8).use { it.readText() }
-    }
-
-    private val battleAlertsScript: String by lazy {
-        assets.open(BATTLE_ALERTS_SCRIPT).bufferedReader(Charsets.UTF_8).use { it.readText() }
     }
 
     private val notificationPermissionLauncher =
@@ -496,11 +491,11 @@ class MainActivity : AppCompatActivity() {
         } else {
             betaGuardScript
         }
-        return "$emailCodeLoginScript\n$guard\n$portraitPopupScript\n$portraitBottomBarScript\n$portraitClockScript\n$zoneAlertsScript\n$battleAlertsScript"
+        return "$emailCodeLoginScript\n$guard\n$portraitPopupScript\n$portraitBottomBarScript\n$portraitClockScript\n$zoneAlertsScript"
     }
 
     /**
-     * Receives arrival and next-battle-refresh times from the page. The listener is
+     * Receives zone stock clocks and map capacities from the page. The listener is
      * restricted to yakkamon.com origins and the main frame; the payload is
      * untrusted page input and is validated in [ZoneNotifier].
      */
@@ -517,10 +512,7 @@ class MainActivity : AppCompatActivity() {
             ) { _, message, _, isMainFrame, _ ->
                 val data = message.data
                 if (isMainFrame && data != null) {
-                    ZoneNotifier.onArrivalsReported(
-                        applicationContext, data,
-                        lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
-                    )
+                    ZoneNotifier.onArrivalsReported(applicationContext, data)
                 }
             }
         } catch (e: RuntimeException) {
@@ -531,8 +523,8 @@ class MainActivity : AppCompatActivity() {
     /** Asks once for the Android 13+ notification permission. */
     private fun maybeAskNotificationPermission() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        if (!AppPreferences.isZoneNotificationsEnabled(this) &&
-            !AppPreferences.isBattleNotificationsEnabled(this)) return
+        if (!AppPreferences.isPushNotificationsEnabled(this) &&
+            !AppPreferences.isZoneStatusNotificationEnabled(this)) return
         if (AppPreferences.wasNotificationPermissionAsked(this)) return
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
             == PackageManager.PERMISSION_GRANTED
@@ -929,7 +921,6 @@ class MainActivity : AppCompatActivity() {
         private const val PORTRAIT_BOTTOM_BAR_SCRIPT = "portrait-bottom-bar-fix.js"
         private const val PORTRAIT_CLOCK_SCRIPT = "portrait-clock-fix.js"
         private const val ZONE_ALERTS_SCRIPT = "zone-alerts.js"
-        private const val BATTLE_ALERTS_SCRIPT = "battle-alerts.js"
         private const val ZONE_BRIDGE = "YakZoneBridge"
         private const val CAMERA_TEST_SCRIPT = "debug-camera-test.js"
         private const val ACTION_RELOAD = "com.yak.browser.action.RELOAD"

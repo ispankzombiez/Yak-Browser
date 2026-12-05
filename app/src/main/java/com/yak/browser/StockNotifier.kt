@@ -14,8 +14,7 @@ internal object StockNotifier {
     private val zoneId = Regex("^[A-Za-z0-9-]{1,40}$")
 
     private fun preferences(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-    private fun enabled(context: Context) = AppPreferences.isPushNotificationsEnabled(context) &&
-        AppPreferences.isZoneNotificationsEnabled(context)
+    private fun enabled(context: Context) = AppPreferences.isPushNotificationsEnabled(context)
 
     fun onReport(context: Context, message: JSONObject) {
         val prefs = preferences(context)
@@ -146,7 +145,39 @@ internal object StockNotifier {
 
     fun refresh(context: Context) {
         for (id in preferences(context).all.keys) schedule(context, id)
+        ZoneWidgetProvider.updateAll(context)
     }
+
+    data class ZoneProgress(
+        val id: String,
+        val name: String,
+        val held: Int?,
+        val capacity: Int?,
+        val nextUpdateAt: Long?
+    )
+
+    /** Project from the same persisted clocks without needing enabled alerts or a WebView. */
+    fun progress(context: Context, now: Long = System.currentTimeMillis()): List<ZoneProgress> =
+        preferences(context).all.keys.map { id ->
+            val saved = read(context, id)
+            val name = saved.optString("name", id)
+            val capacity = StockSchedule.capacityFromTotal(saved.optInt("capacity"))
+            val age = now - saved.optLong("receivedAt")
+            if (!saved.has("data") || capacity == null || age !in 0..WEEK) {
+                ZoneProgress(id, name, null, null, null)
+            } else {
+                val current = zone(id, saved)
+                val serverNow = current.serverTime + age
+                val events = StockSchedule.arrivals(current, capacity)
+                val held = StockSchedule.TIERS.sumOf {
+                    (current.held[it] ?: 0).coerceIn(0, capacity.getValue(it))
+                } + events.count { it <= serverNow }
+                val expiry = saved.getLong("receivedAt") + WEEK + 1
+                val next = events.firstOrNull { it > serverNow }?.let { now + it - serverNow }
+                ZoneProgress(id, name, held.coerceAtMost(capacity.values.sum()),
+                    capacity.values.sum(), minOf(next ?: expiry, expiry))
+            }
+        }.sortedBy { it.name }
 
     private fun schedule(context: Context, id: String) {
         val alarmId = PREFIX + id

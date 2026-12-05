@@ -1,10 +1,25 @@
 <resources>
+    <string-array name="whats_new_1_0_15">
+        <item>エリアの推定数と進捗を表示するウィジェットと、任意の無音の常時通知を追加</item>
+        <item>バー・円・テキスト、サイズ、グリッド、エリアのドラッグ配置、プリセットで各表示を個別に編集できます</item>
+        <item>捕獲後の数を再読み込みなしで更新し、出現・満員通知の設定を簡素化しました。農場・バトルのリマインダーを削除しました</item>
+    </string-array>
     <string-array name="whats_new_1_0_14">
         <item>エリア通知が復活：満員時の通知（前倒し設定可）、または新しいYakkamonがX体出現するごとの通知を選べます</item>
         <item>新しいエリア別タイマーと定員に対応し、満員の種類は数えず、アプリ終了や端末再起動後も通知を維持します</item>
     </string-array>
-    <string name="push_alerts_title">通知を有効にする</string>
-    <string name="stock_alerts_notice">ゲームとマップを開いて定員と時刻を取得してください。予測は最後に確認した数、解放状況、VIP状態に基づきます。変化したらマップを開き直してください。数による通知は満員になるまで新たな出現ごとに繰り返し、狩猟や通知設定の変更で数え直します。空きがX未満なら通知しません。農場の出現は保証されません。正確な時刻設定がない場合、Androidが通知を遅らせることがあります。</string>
+    <string name="push_alerts_title">出現・満員通知を有効にする</string>
+    <string name="zone_status_title">エリア状況の常時通知</string>
+    <string name="zone_status_on">出現・満員通知とは別に、数と進捗を無音で表示します。Androidが許可する場合はロック画面にも表示されます。更新が遅れる場合があります。</string>
+    <string name="zone_status_off">オフ。エリア状況を表示する無音の常時通知を有効にします。</string>
+    <string name="zone_status_blocked">有効ですが、Androidが通知をブロックしています。Androidのアプリ通知設定で通知と「エリア状況の常時通知」チャンネルを許可してください。</string>
+    <string name="zone_status_hint">最終同期からの推定です。Androidが更新を遅らせる場合があります。</string>
+    <string name="stock_alerts_notice">ゲームとマップを開いて定員と時刻を取得してください。予測は最後に確認した数、解放状況、VIP状態に基づきます。変化したらマップを開き直してください。数による通知は満員になるまで新たな出現ごとに繰り返し、狩猟や通知設定の変更で数え直します。空きがX未満なら通知しません。正確な時刻設定がない場合、Androidが通知を遅らせることがあります。</string>
+    <string name="zone_widget_title">Yakkamonエリア</string>
+    <string name="zone_widget_description">確認済みエリアのYakkamon推定数と進捗</string>
+    <string name="zone_widget_hint">最終同期からの推定です。ここをタップしてゲームを開きます。</string>
+    <string name="zone_widget_empty">ゲームとマップを開いてエリアの数を取得してください。</string>
+    <string name="zone_widget_unknown">マップを開いて更新</string>
     <string name="zone_alert_mode_title">通知のタイミング</string>
     <string name="zone_alert_full">満員時のみ</string>
     <string name="zone_alert_count">X体ごと</string>

@@ -44,8 +44,9 @@ object AppPreferences {
      */
     const val KEY_SETTINGS_ACCESS = "settings_access"
 
-    /** Opt-in master switch for arrival, farm and battle reminders. */
+    /** Opt-in master switch for zone arrival/full notifications. */
     const val KEY_PUSH_NOTIFICATIONS_ENABLED = "push_notifications_enabled"
+    const val KEY_ZONE_STATUS_NOTIFICATION = "zone_status_notification"
     const val KEY_ZONE_ALERT_MODE = "zone_alert_mode"
     const val KEY_ZONE_ALERT_COUNT = "zone_alert_count"
     const val KEY_ZONE_ALERT_OFFSET = "zone_alert_offset"
@@ -76,17 +77,7 @@ object AppPreferences {
     const val KEY_TOP_BOTTOM_BATTLES = "top_bottom_battles"
 
     /**
-     * When true (default), a notification fires when new Yakkamon arrive in
-     * a hunting zone, plus tentative farm-visitor reminders (scheduled
-     * from the game's own times). Needs notification permission on Android 13+.
-     */
-    const val KEY_ZONE_NOTIFICATIONS = "zone_notifications"
-
-    /** One alert for the next challenge refresh learned from the Battles timer. */
-    const val KEY_BATTLE_NOTIFICATIONS = "battle_notifications"
-
-    /**
-     * When true, arrival and battle alarms are exact (needs the "Alarms & reminders"
+     * When true, zone alarms are exact (needs the "Alarms & reminders"
      * permission on Android 12+; falls back to inexact without it). When
      * false (default), they are inexact: Android may delay them to save
      * battery, but no special permission is needed.
@@ -161,10 +152,25 @@ object AppPreferences {
             .getBoolean(KEY_SETTINGS_GEAR_VISIBLE, true)
     }
 
-    /** True while any push alert may be scheduled or posted. */
-    fun isPushNotificationsEnabled(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
+    /** True while zone spawn/full alerts may be scheduled or posted. */
+    fun isPushNotificationsEnabled(context: Context): Boolean {
+        migrateZoneNotifications(context)
+        return PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(KEY_PUSH_NOTIFICATIONS_ENABLED, false)
+    }
+
+    /** Fold the retired arrival switch into the master without enabling previously disabled alerts. */
+    fun migrateZoneNotifications(context: Context) {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        if (!prefs.contains("zone_notifications")) return
+        val enabled = prefs.getBoolean(KEY_PUSH_NOTIFICATIONS_ENABLED, false) &&
+            prefs.getBoolean("zone_notifications", true)
+        prefs.edit().putBoolean(KEY_PUSH_NOTIFICATIONS_ENABLED, enabled).remove("zone_notifications").apply()
+    }
+
+    fun isZoneStatusNotificationEnabled(context: Context): Boolean =
+        PreferenceManager.getDefaultSharedPreferences(context)
+            .getBoolean(KEY_ZONE_STATUS_NOTIFICATION, false)
 
     fun isKeepScreenOn(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context)
@@ -190,10 +196,6 @@ object AppPreferences {
         PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(KEY_TOP_BOTTOM_BATTLES, false)
 
-    fun isZoneNotificationsEnabled(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(KEY_ZONE_NOTIFICATIONS, true)
-
     fun zoneAlertMode(context: Context): String =
         PreferenceManager.getDefaultSharedPreferences(context)
             .getString(KEY_ZONE_ALERT_MODE, ZONE_MODE_FULL) ?: ZONE_MODE_FULL
@@ -209,10 +211,6 @@ object AppPreferences {
     fun zoneAlertOffsetMs(context: Context): Long =
         PreferenceManager.getDefaultSharedPreferences(context)
             .getString(KEY_ZONE_ALERT_OFFSET, "0")!!.toLong() * zoneAlertOffsetUnit(context) * 1000
-
-    fun isBattleNotificationsEnabled(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(KEY_BATTLE_NOTIFICATIONS, false)
 
     fun isExactAlarms(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context)

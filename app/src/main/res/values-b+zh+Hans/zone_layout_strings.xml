@@ -1,0 +1,29 @@
+<resources>
+    <string name="zone_layout_title">自定义布局</string>
+    <string name="zone_layout_drag_hint">在预览中拖动区域组。更改网格或区域顺序会重置位置。</string>
+    <string name="zone_layout_notification_hint">自定义展开的通知。在预览中拖动区域；Android控制外部尺寸和锁屏外观。</string>
+    <string name="zone_layout_style">进度样式</string>
+    <string name="zone_layout_placement">名称相对于指示器的位置</string>
+    <string name="zone_layout_size" formatted="false">元素大小（50-150%）</string>
+    <string name="zone_layout_columns">列数</string>
+    <string name="zone_layout_rows">行数</string>
+    <string name="zone_layout_auto">自动</string>
+    <string name="zone_layout_highlight">突出显示满员区域</string>
+    <string name="zone_layout_zones">可见区域及顺序</string>
+    <string name="zone_layout_up">上移</string>
+    <string name="zone_layout_down">下移</string>
+    <string name="zone_layout_compact">紧凑预设</string>
+    <string name="zone_layout_standard">标准预设</string>
+    <string name="zone_layout_large">大型预设</string>
+    <string name="zone_layout_reset">恢复默认值</string>
+    <string name="zone_layout_grid_small">网格空间不足。请增加行列数、选择自动行数或隐藏一些区域。</string>
+    <string name="zone_layout_overflow">还有%1$d个区域：请自定义布局以增加空间。</string>
+    <string name="zone_layout_none">未选择区域。请自定义布局以显示区域。</string>
+    <string name="zone_layout_unavailable">未选择要自定义的组件。</string>
+    <string-array name="zone_layout_styles">
+        <item>进度条</item><item>圆环</item><item>仅文字</item>
+    </string-array>
+    <string-array name="zone_layout_placements">
+        <item>上方</item><item>下方</item><item>右侧</item><item>左侧</item>
+    </string-array>
+</resources>

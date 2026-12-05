@@ -1,10 +1,25 @@
 <resources>
+    <string-array name="whats_new_1_0_15">
+        <item>新增区域组件和可选的静音常驻通知，显示预计数量、容量和进度</item>
+        <item>可分别自定义进度条、圆环或文字、大小、网格、拖动区域组和预设布局</item>
+        <item>捕获后无需重新加载即可更新数量；简化出现和满员通知开关，并移除农场和战斗提醒</item>
+    </string-array>
     <string-array name="whats_new_1_0_14">
         <item>区域通知已恢复：选择满员通知（可设置提前时间），或每新增X只Yakkamon通知一次</item>
         <item>提醒使用各区域的新计时和容量，不计入已满的类别，关闭应用或重启设备后仍会保留</item>
     </string-array>
-    <string name="push_alerts_title">启用通知</string>
-    <string name="stock_alerts_notice">打开游戏和地图以获取容量和时间。预测基于上次已知的数量、解锁情况和VIP状态；这些发生变化后请重新打开地图。数量通知会在每新增X只时重复，直到区域已满；捕猎或更改通知设置后重新计数。剩余空位少于X时不会通知。农场提醒不保证有访客。未启用精确定时的话，Android可能延迟通知。</string>
+    <string name="push_alerts_title">启用出现和满员通知</string>
+    <string name="zone_status_title">常驻区域状态</string>
+    <string name="zone_status_on">静音显示数量和进度条，独立于出现和满员通知。Android允许时可在锁屏显示；更新可能延迟。</string>
+    <string name="zone_status_off">已关闭。启用静音的常驻区域状态通知。</string>
+    <string name="zone_status_blocked">已启用，但Android正在阻止通知。请在Android应用通知设置中允许通知和「常驻区域状态」渠道。</string>
+    <string name="zone_status_hint">根据上次同步估算。Android可能延迟更新。</string>
+    <string name="stock_alerts_notice">打开游戏和地图以获取容量和时间。预测基于上次已知的数量、解锁情况和VIP状态；这些发生变化后请重新打开地图。数量通知会在每新增X只时重复，直到区域已满；捕猎或更改通知设置后重新计数。剩余空位少于X时不会通知。未启用精确定时的话，Android可能延迟通知。</string>
+    <string name="zone_widget_title">Yakkamon区域</string>
+    <string name="zone_widget_description">各已知区域的Yakkamon预计数量和进度</string>
+    <string name="zone_widget_hint">根据上次同步估算。点按此处打开游戏。</string>
+    <string name="zone_widget_empty">打开游戏和地图以获取区域数量。</string>
+    <string name="zone_widget_unknown">打开地图以刷新</string>
     <string name="zone_alert_mode_title">通知时机</string>
     <string name="zone_alert_full">仅在已满时</string>
     <string name="zone_alert_count">每新增X只</string>

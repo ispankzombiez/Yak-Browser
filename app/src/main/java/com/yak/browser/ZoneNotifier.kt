@@ -20,7 +20,7 @@ import org.json.JSONObject
 import org.json.JSONException
 
 /**
- * Android alarm delivery for per-zone stock alerts, farm and battle reminders.
+ * Android alarm delivery for per-zone stock alerts.
  */
 object ZoneNotifier {
 
@@ -28,13 +28,7 @@ object ZoneNotifier {
     private const val CHANNEL_ID = "zone_arrivals"
     private const val ACTION_ARRIVAL = "com.yak.browser.action.ZONE_ARRIVAL"
     private const val EXTRA_ZONE = "zone"
-    private const val FARM_REMINDER_ID = "_farm_reminder"
-    private const val BATTLE_REMINDER_ID = "_battle_refresh"
-    private const val BATTLE_CHANNEL_ID = "battle_challenges"
-    private const val MAX_REMAINING_MS = 7L * 24 * 60 * 60 * 1000
-
-    /** Null entries cancel reminders; battle reports are accepted only while the game is open. */
-    fun onArrivalsReported(context: Context, json: String, isGameOpen: Boolean) {
+    fun onArrivalsReported(context: Context, json: String) {
         val message = try {
             JSONObject(json)
         } catch (e: JSONException) {
@@ -42,43 +36,9 @@ object ZoneNotifier {
             return
         }
         StockNotifier.onReport(context, message)
-        if (!AppPreferences.isPushNotificationsEnabled(context)) return
-        if (message.has("battle") && isGameOpen && AppPreferences.isBattleNotificationsEnabled(context)) {
-            if (message.isNull("battle")) {
-                cancelBattleReminder(context)
-            } else {
-                val battle = message.optJSONObject("battle")
-                val at = battle?.optLong("at", 0L) ?: 0L
-                val remaining = battle?.optLong("remaining", 0L) ?: 0L
-                if (battle?.opt("at") is Number && battle.opt("remaining") is Number &&
-                    at > 0L && remaining > 0L && remaining <= MAX_REMAINING_MS
-                ) {
-                    schedule(context, BATTLE_REMINDER_ID, at, System.currentTimeMillis() + remaining)
-                } else {
-                    Log.w("ZoneNotifier", "Ignoring an invalid battle refresh time.")
-                }
-            }
-        }
-        if (!message.has("stock") && !message.has("pins") && !message.has("farm") && !message.has("battle")) {
+        if (!message.has("stock") && !message.has("pins")) {
             Log.w("ZoneNotifier", "Ignoring an arrival message without timers.")
             return
-        }
-        if (!AppPreferences.isZoneNotificationsEnabled(context)) return
-        if (message.has("farm")) {
-            if (message.isNull("farm")) {
-                cancelFarmReminder(context)
-            } else {
-                val farm = message.optJSONObject("farm")
-                val at = farm?.optLong("at", 0L) ?: 0L
-                val remaining = farm?.optLong("remaining", 0L) ?: 0L
-                if (farm?.opt("at") is Number && farm.opt("remaining") is Number &&
-                    at > 0L && remaining > 0L && remaining <= MAX_REMAINING_MS
-                ) {
-                    schedule(context, FARM_REMINDER_ID, at, System.currentTimeMillis() + remaining)
-                } else {
-                    Log.w("ZoneNotifier", "Ignoring an invalid farm reminder time.")
-                }
-            }
         }
     }
 
@@ -139,11 +99,8 @@ object ZoneNotifier {
         val now = System.currentTimeMillis()
         val edit = prefs.edit()
         for (id in prefs.all.keys.filter { it.endsWith(".at") }.map { it.removeSuffix(".at") }) {
-            val typeEnabled = if (id == BATTLE_REMINDER_ID)
-                AppPreferences.isBattleNotificationsEnabled(context)
-            else AppPreferences.isZoneNotificationsEnabled(context)
             // Push alerts off -> this cancels every reminder left behind.
-            if (!push || !typeEnabled) {
+            if (!push) {
                 cancelReminder(context, id)
                 continue
             }
@@ -159,16 +116,21 @@ object ZoneNotifier {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val ids = prefs.all.keys.filter { it.endsWith(".at") }.map { it.removeSuffix(".at") }
         val legacyIds = ids.filter {
-            !it.startsWith(StockNotifier.PREFIX) && it != FARM_REMINDER_ID && it != BATTLE_REMINDER_ID
+            !it.startsWith(StockNotifier.PREFIX)
         }
         legacyIds.forEach { cancelReminder(context, it) }
+        val notifications = NotificationManagerCompat.from(context)
+        for (id in listOf("_farm_reminder", "_battle_refresh")) notifications.cancel(id.hashCode())
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            context.getSystemService(NotificationManager::class.java).deleteNotificationChannel("battle_challenges")
+        }
     }
 
-    /** Cancels arrival alarms without touching the independent battle reminder. */
+    /** Cancels all notification alarms. Widget refresh alarms are independent. */
     fun cancelAll(context: Context) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val zoneIds = prefs.all.keys.filter { it.endsWith(".at") }
-            .map { it.removeSuffix(".at") }.filter { it != BATTLE_REMINDER_ID }
+            .map { it.removeSuffix(".at") }
         if (zoneIds.isEmpty()) return
         for (id in zoneIds) {
             cancelAlarm(context, id)
@@ -176,14 +138,6 @@ object ZoneNotifier {
         val edit = prefs.edit()
         for (id in zoneIds) edit.remove("$id.at").remove("$id.trigger").remove("$id.exact")
         edit.apply()
-    }
-
-    private fun cancelFarmReminder(context: Context) {
-        cancelReminder(context, FARM_REMINDER_ID)
-    }
-
-    fun cancelBattleReminder(context: Context) {
-        cancelReminder(context, BATTLE_REMINDER_ID)
     }
 
     internal fun cancelReminder(context: Context, id: String) {
@@ -233,28 +187,9 @@ object ZoneNotifier {
 
     internal fun notify(context: Context, zoneId: String) {
         if (!AppPreferences.isPushNotificationsEnabled(context)) return
-        if (zoneId == BATTLE_REMINDER_ID) {
-            if (AppPreferences.isBattleNotificationsEnabled(context)) {
-                post(
-                    context, zoneId,
-                    R.string.battle_notification_text,
-                    R.string.battle_notification_title,
-                    BATTLE_CHANNEL_ID
-                )
-            }
-            return
-        }
-        if (!AppPreferences.isZoneNotificationsEnabled(context)) return
         if (zoneId.startsWith(StockNotifier.PREFIX)) {
             StockNotifier.notify(context, zoneId)
             return
-        }
-        if (zoneId == FARM_REMINDER_ID) {
-            post(
-                context, zoneId,
-                R.string.farm_reminder_text,
-                R.string.farm_reminder_title
-            )
         }
     }
 
@@ -270,28 +205,21 @@ object ZoneNotifier {
     }
 
     private fun post(
-        context: Context, key: String, @StringRes text: Int, @StringRes title: Int,
-        channelId: String = CHANNEL_ID
-    ): Boolean = post(context, key, ContextCompat.getContextForLanguage(context).getString(text), title, channelId)
+        context: Context, key: String, @StringRes text: Int, @StringRes title: Int
+    ): Boolean = post(context, key, ContextCompat.getContextForLanguage(context).getString(text), title)
 
     internal fun post(
-        context: Context, key: String, text: String, @StringRes title: Int,
-        channelId: String = CHANNEL_ID
+        context: Context, key: String, text: String, @StringRes title: Int
     ): Boolean {
         if (!hasNotificationPermission(context)) return false
         val localized = ContextCompat.getContextForLanguage(context)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
-                channelId, localized.getString(
-                    if (channelId == BATTLE_CHANNEL_ID) R.string.battle_channel_name else R.string.arrival_channel_name
-                ),
+                CHANNEL_ID, localized.getString(R.string.arrival_channel_name),
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = localized.getString(
-                    if (channelId == BATTLE_CHANNEL_ID) R.string.battle_channel_description
-                    else R.string.arrival_channel_description
-                )
+                description = localized.getString(R.string.arrival_channel_description)
             }
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
@@ -300,7 +228,7 @@ object ZoneNotifier {
             context, 0, Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val notification = NotificationCompat.Builder(context, channelId)
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(localized.getString(title))
             .setContentText(text)

@@ -1,0 +1,29 @@
+<resources>
+    <string name="zone_layout_title">Customize layout</string>
+    <string name="zone_layout_drag_hint">Drag zone groups in the preview. Changing the grid or zone order resets their positions.</string>
+    <string name="zone_layout_notification_hint">Customize the expanded notification. Drag zone groups within the preview; Android controls its outer size and lock-screen appearance.</string>
+    <string name="zone_layout_style">Progress style</string>
+    <string name="zone_layout_placement">Label position relative to indicator</string>
+    <string name="zone_layout_size" formatted="false">Element size (50-150%)</string>
+    <string name="zone_layout_columns">Columns</string>
+    <string name="zone_layout_rows">Rows</string>
+    <string name="zone_layout_auto">Automatic</string>
+    <string name="zone_layout_highlight">Highlight full zones</string>
+    <string name="zone_layout_zones">Visible zones and order</string>
+    <string name="zone_layout_up">Up</string>
+    <string name="zone_layout_down">Down</string>
+    <string name="zone_layout_compact">Compact preset</string>
+    <string name="zone_layout_standard">Standard preset</string>
+    <string name="zone_layout_large">Large preset</string>
+    <string name="zone_layout_reset">Reset defaults</string>
+    <string name="zone_layout_grid_small">Not enough grid spaces. Increase rows/columns, choose automatic rows, or hide some zones.</string>
+    <string name="zone_layout_overflow">%1$d more zones: customize the layout to add space.</string>
+    <string name="zone_layout_none">No zones selected. Customize the layout to show zones.</string>
+    <string name="zone_layout_unavailable">No widget was selected for customization.</string>
+    <string-array name="zone_layout_styles">
+        <item>Bar</item><item>Circle</item><item>Text only</item>
+    </string-array>
+    <string-array name="zone_layout_placements">
+        <item>Above</item><item>Below</item><item>Right</item><item>Left</item>
+    </string-array>
+</resources>

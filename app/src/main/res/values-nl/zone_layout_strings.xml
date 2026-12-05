@@ -1,0 +1,29 @@
+<resources>
+    <string name="zone_layout_title">Indeling aanpassen</string>
+    <string name="zone_layout_drag_hint">Sleep gebieden in het voorbeeld. Een ander raster of een andere volgorde herstelt hun posities.</string>
+    <string name="zone_layout_notification_hint">Pas de uitgeklapte melding aan. Sleep gebieden in het voorbeeld; Android bepaalt de buitenmaat en de weergave op het vergrendelscherm.</string>
+    <string name="zone_layout_style">Voortgangsstijl</string>
+    <string name="zone_layout_placement">Naampositie ten opzichte van de indicator</string>
+    <string name="zone_layout_size" formatted="false">Elementgrootte (50-150%)</string>
+    <string name="zone_layout_columns">Kolommen</string>
+    <string name="zone_layout_rows">Rijen</string>
+    <string name="zone_layout_auto">Automatisch</string>
+    <string name="zone_layout_highlight">Volle gebieden markeren</string>
+    <string name="zone_layout_zones">Zichtbare gebieden en volgorde</string>
+    <string name="zone_layout_up">Omhoog</string>
+    <string name="zone_layout_down">Omlaag</string>
+    <string name="zone_layout_compact">Compacte indeling</string>
+    <string name="zone_layout_standard">Standaardindeling</string>
+    <string name="zone_layout_large">Grote indeling</string>
+    <string name="zone_layout_reset">Standaard herstellen</string>
+    <string name="zone_layout_grid_small">Niet genoeg rastervakken. Voeg rijen/kolommen toe, kies automatische rijen of verberg gebieden.</string>
+    <string name="zone_layout_overflow">Nog %1$d gebieden: pas de indeling aan voor meer ruimte.</string>
+    <string name="zone_layout_none">Geen gebieden geselecteerd. Pas de indeling aan om ze te tonen.</string>
+    <string name="zone_layout_unavailable">Geen widget geselecteerd om aan te passen.</string>
+    <string-array name="zone_layout_styles">
+        <item>Balk</item><item>Cirkel</item><item>Alleen tekst</item>
+    </string-array>
+    <string-array name="zone_layout_placements">
+        <item>Boven</item><item>Onder</item><item>Rechts</item><item>Links</item>
+    </string-array>
+</resources>

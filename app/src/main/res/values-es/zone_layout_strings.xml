@@ -1,0 +1,29 @@
+<resources>
+    <string name="zone_layout_title">Personalizar diseño</string>
+    <string name="zone_layout_drag_hint">Arrastra los grupos de zonas en la vista previa. Cambiar la cuadrícula o el orden restablece sus posiciones.</string>
+    <string name="zone_layout_notification_hint">Personaliza la notificación expandida. Arrastra las zonas en la vista previa; Android controla el tamaño exterior y su aspecto en la pantalla de bloqueo.</string>
+    <string name="zone_layout_style">Estilo del progreso</string>
+    <string name="zone_layout_placement">Posición del nombre respecto al indicador</string>
+    <string name="zone_layout_size" formatted="false">Tamaño de los elementos (50-150%)</string>
+    <string name="zone_layout_columns">Columnas</string>
+    <string name="zone_layout_rows">Filas</string>
+    <string name="zone_layout_auto">Automático</string>
+    <string name="zone_layout_highlight">Resaltar zonas llenas</string>
+    <string name="zone_layout_zones">Zonas visibles y orden</string>
+    <string name="zone_layout_up">Subir</string>
+    <string name="zone_layout_down">Bajar</string>
+    <string name="zone_layout_compact">Diseño compacto</string>
+    <string name="zone_layout_standard">Diseño estándar</string>
+    <string name="zone_layout_large">Diseño grande</string>
+    <string name="zone_layout_reset">Restablecer valores</string>
+    <string name="zone_layout_grid_small">Faltan espacios. Aumenta las filas o columnas, usa filas automáticas u oculta algunas zonas.</string>
+    <string name="zone_layout_overflow">%1$d zonas más: personaliza el diseño para añadir espacio.</string>
+    <string name="zone_layout_none">No hay zonas seleccionadas. Personaliza el diseño para mostrarlas.</string>
+    <string name="zone_layout_unavailable">No se ha seleccionado ningún widget.</string>
+    <string-array name="zone_layout_styles">
+        <item>Barra</item><item>Círculo</item><item>Solo texto</item>
+    </string-array>
+    <string-array name="zone_layout_placements">
+        <item>Arriba</item><item>Abajo</item><item>Derecha</item><item>Izquierda</item>
+    </string-array>
+</resources>

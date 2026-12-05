@@ -85,6 +85,8 @@ class MainActivityTest {
 
     @Test
     fun initialDisclaimerPrecedesPermissionsAndAcknowledgementPersistsAcrossLaunches() {
+        PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication()).edit()
+            .putBoolean(AppPreferences.KEY_PUSH_NOTIFICATIONS_ENABLED, true).commit()
         val activity = openApp()
         val disclaimer = activity.supportFragmentManager.findFragmentByTag("startup_disclaimer") as MainActivity.StartupDisclaimerDialog
         assertFalse(AppPreferences.isDisclaimerAcknowledged(activity))
@@ -99,7 +101,20 @@ class MainActivityTest {
     }
 
     @Test
+    fun disabledAlertsAndStatusDoNotRequestNotificationPermissionAtStartup() {
+        val activity = openApp()
+        val disclaimer = activity.supportFragmentManager.findFragmentByTag("startup_disclaimer")
+            as MainActivity.StartupDisclaimerDialog
+        (disclaimer.dialog as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(AppPreferences.isPushNotificationsEnabled(activity))
+        assertFalse(AppPreferences.isZoneStatusNotificationEnabled(activity))
+        assertFalse(AppPreferences.wasNotificationPermissionAsked(activity))
+    }
+    @Test
     fun unacknowledgedDisclaimerSurvivesRecreationWithoutDuplicating() {
+        PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication()).edit()
+            .putBoolean(AppPreferences.KEY_PUSH_NOTIFICATIONS_ENABLED, true).commit()
         openApp()
         controller!!.recreate()
         shadowOf(Looper.getMainLooper()).idle()
@@ -117,6 +132,8 @@ class MainActivityTest {
 
     @Test
     fun updateNotesFollowDisclaimerAndPermissionsWaitForTheirDismissal() {
+        PreferenceManager.getDefaultSharedPreferences(RuntimeEnvironment.getApplication()).edit()
+            .putBoolean(AppPreferences.KEY_PUSH_NOTIFICATIONS_ENABLED, true).commit()
         AppPreferences.setLastSeenVersion(RuntimeEnvironment.getApplication(), "1.0.10")
         val activity = openApp()
         val disclaimer = activity.supportFragmentManager.findFragmentByTag("startup_disclaimer") as MainActivity.StartupDisclaimerDialog

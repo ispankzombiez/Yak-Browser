@@ -1,10 +1,26 @@
 <resources>
+    <string-array name="whats_new_1_0_15">
+        <item>Add zone widgets and an optional silent ongoing notification showing estimated count/max progress</item>
+        <item>Customize each display with bars, circles or text, sizing, grids, draggable zone groups and presets</item>
+        <item>Counts now update after captures without reloading; simplify spawn/full alert controls and remove farm/battle reminders</item>
+    </string-array>
     <string-array name="whats_new_1_0_14">
         <item>Zone notifications are back: choose Only full with an optional advance offset, or an alert for every X new Yakkamon</item>
         <item>Per-area reminders use the new stock timers and capacities, stop counting full tiers, and survive app closure and reboot</item>
     </string-array>
-    <string name="push_alerts_title">Enable notifications</string>
-    <string name="stock_alerts_notice">Open the game and Map to learn zone capacities and timers. Predictions use the last known stock, unlocks and VIP status; reopen Map after these change. Count alerts repeat for actual arrivals until full, restarting after hunting or alert-setting changes. No alert is sent if fewer than X spaces remain. Farm reminders are tentative. Android may delay delivery without exact timing.</string>
+    <string name="push_alerts_title">Enable spawn/full alerts</string>
+    <string name="zone_status_title">Ongoing zone status</string>
+    <string name="zone_status_on">Silent zone counts and progress bars, separate from spawn/full alerts. Visible on the lock screen if Android allows it; updates may be delayed.</string>
+    <string name="zone_status_off">Off. Enable to keep a silent zone-status notification available.</string>
+    <string name="zone_status_blocked">Enabled, but Android is blocking notifications. Allow notifications and the Ongoing zone status channel in Android app notification settings.</string>
+    <string name="zone_status_hint">Estimated from last sync. Android may delay updates.</string>
+    <string name="stock_alerts_notice">Open the game and Map to learn zone capacities and timers. Predictions use the last known stock, unlocks and VIP status; reopen Map after these change. Count alerts repeat for actual arrivals until full, restarting after hunting or alert-setting changes. No alert is sent if fewer than X spaces remain. Android may delay delivery without exact timing.</string>
+    <string name="zone_widget_title">Yakkamon zones</string>
+    <string name="zone_widget_description">Estimated Yakkamon counts and filling progress for each known zone</string>
+    <string name="zone_widget_hint">Estimated from last sync. Tap here to open the game.</string>
+    <string name="zone_widget_empty">Open the game and Map to learn zone counts.</string>
+    <string name="zone_widget_unknown">Open Map to refresh</string>
+    <string name="zone_widget_count" translatable="false">%1$d / %2$d</string>
     <string name="zone_alert_mode_title">Notify me</string>
     <string name="zone_alert_full">Only full</string>
     <string name="zone_alert_count">Only X number</string>

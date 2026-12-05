@@ -1,10 +1,25 @@
 <resources>
+    <string-array name="whats_new_1_0_15">
+        <item>Nuevos widgets de zonas y una notificación permanente silenciosa opcional con cantidades y progreso estimados</item>
+        <item>Personaliza cada diseño con barras, círculos o texto, tamaños, cuadrículas, zonas arrastrables y ajustes predefinidos</item>
+        <item>Las cantidades se actualizan tras capturar sin recargar; controles de avisos simplificados y recordatorios de granja y combate eliminados</item>
+    </string-array>
     <string-array name="whats_new_1_0_14">
         <item>Vuelven los avisos de zonas: al llenarse con antelación opcional, o por cada X nuevos Yakkamon</item>
         <item>Los recordatorios usan los nuevos tiempos y capacidades de cada zona, no cuentan niveles llenos y se conservan al cerrar la app o reiniciar</item>
     </string-array>
-    <string name="push_alerts_title">Activar notificaciones</string>
-    <string name="stock_alerts_notice">Abre el juego y el mapa para obtener capacidades y tiempos. Las predicciones usan las existencias, desbloqueos y estado VIP conocidos; vuelve a abrir el mapa si cambian. Los avisos de cantidad se repiten con nuevas llegadas hasta llenar la zona y se reinician al cazar o cambiar los ajustes. No hay aviso si quedan menos de X espacios. Los recordatorios de granja no garantizan llegadas. Android puede retrasar los avisos sin temporización exacta.</string>
+    <string name="push_alerts_title">Activar avisos de aparición y zona llena</string>
+    <string name="zone_status_title">Estado permanente de zonas</string>
+    <string name="zone_status_on">Cantidades y barras de progreso silenciosas, independientes de los avisos. Visibles en la pantalla de bloqueo si Android lo permite; las actualizaciones pueden retrasarse.</string>
+    <string name="zone_status_off">Desactivado. Activa una notificación silenciosa con el estado de las zonas.</string>
+    <string name="zone_status_blocked">Activado, pero Android bloquea las notificaciones. Permite las notificaciones y el canal Estado permanente de zonas en los ajustes de notificaciones de Android.</string>
+    <string name="zone_status_hint">Estimado desde la última sincronización. Android puede retrasar las actualizaciones.</string>
+    <string name="stock_alerts_notice">Abre el juego y el mapa para obtener capacidades y tiempos. Las predicciones usan las existencias, desbloqueos y estado VIP conocidos; vuelve a abrir el mapa si cambian. Los avisos de cantidad se repiten con nuevas llegadas hasta llenar la zona y se reinician al cazar o cambiar los ajustes. No hay aviso si quedan menos de X espacios. Android puede retrasar los avisos sin temporización exacta.</string>
+    <string name="zone_widget_title">Zonas de Yakkamon</string>
+    <string name="zone_widget_description">Cantidad estimada de Yakkamon y progreso de cada zona conocida</string>
+    <string name="zone_widget_hint">Estimado desde la última sincronización. Toca aquí para abrir el juego.</string>
+    <string name="zone_widget_empty">Abre el juego y el mapa para obtener las cantidades.</string>
+    <string name="zone_widget_unknown">Abre el mapa para actualizar</string>
     <string name="zone_alert_mode_title">Notificarme</string>
     <string name="zone_alert_full">Solo al llenarse</string>
     <string name="zone_alert_count">Solo X Yakkamon</string>

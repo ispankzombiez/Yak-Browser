@@ -45,6 +45,7 @@ class SettingsActivity : AppCompatActivity() {
         // can be the first one ever opened (long-press "Settings" shortcut),
         // so the game screen cannot be relied on to have run first.
         AppPreferences.migrateSettingsAccess(this)
+        AppPreferences.migrateZoneNotifications(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_settings)
 
@@ -124,6 +125,7 @@ class SettingsActivity : AppCompatActivity() {
                 if (!granted) showBlockedMessage()
                 else if (testAfterPermission) sendTestNotification()
                 testAfterPermission = false
+                ZoneWidgetProvider.updateAll(requireContext().applicationContext)
                 updateNotificationSettings()
             }
 
@@ -199,7 +201,6 @@ class SettingsActivity : AppCompatActivity() {
             }
             if (key in listOf(
                     AppPreferences.KEY_PUSH_NOTIFICATIONS_ENABLED,
-                    AppPreferences.KEY_ZONE_NOTIFICATIONS,
                     AppPreferences.KEY_ZONE_ALERT_MODE,
                     AppPreferences.KEY_ZONE_ALERT_COUNT,
                     AppPreferences.KEY_ZONE_ALERT_OFFSET,
@@ -209,35 +210,34 @@ class SettingsActivity : AppCompatActivity() {
                 updateNotificationSettings()
             }
             if (key == AppPreferences.KEY_PUSH_NOTIFICATIONS_ENABLED ||
-                key == AppPreferences.KEY_ZONE_NOTIFICATIONS ||
-                key == AppPreferences.KEY_BATTLE_NOTIFICATIONS || key == KEY_EXACT_ALARMS) {
+                key == KEY_EXACT_ALARMS) {
                 updateNotificationSettings()
                 ZoneNotifier.resync(requireContext().applicationContext)
+            }
+            if (key == AppPreferences.KEY_ZONE_STATUS_NOTIFICATION) {
+                ZoneWidgetProvider.updateAll(requireContext().applicationContext)
+                updateNotificationSettings()
             }
         }
 
         private fun updateNotificationSettings() {
             findPreference<NotificationPermissionPreference>(KEY_NOTIFICATION_PERMISSION)?.refresh()
+            findPreference<SwitchPreferenceCompat>(AppPreferences.KEY_ZONE_STATUS_NOTIFICATION)?.summary =
+                if (AppPreferences.isZoneStatusNotificationEnabled(requireContext()) &&
+                    !ZoneStatusNotification.canPost(requireContext())) {
+                    getString(R.string.zone_status_blocked)
+                } else null
             val push = AppPreferences.isPushNotificationsEnabled(requireContext())
-            val anyAlert = AppPreferences.isZoneNotificationsEnabled(requireContext()) ||
-                AppPreferences.isBattleNotificationsEnabled(requireContext())
-            for (key in listOf(
-                AppPreferences.KEY_ZONE_NOTIFICATIONS,
-                AppPreferences.KEY_BATTLE_NOTIFICATIONS,
-                KEY_TEST_NOTIFICATION
-            )) {
-                findPreference<Preference>(key)?.isEnabled = push
-            }
-            findPreference<Preference>(KEY_EXACT_ALARMS)?.isEnabled = push && anyAlert
-            val zones = push && AppPreferences.isZoneNotificationsEnabled(requireContext())
+            findPreference<Preference>(KEY_TEST_NOTIFICATION)?.isEnabled = push
+            findPreference<Preference>(KEY_EXACT_ALARMS)?.isEnabled = push
             val full = AppPreferences.zoneAlertMode(requireContext()) == AppPreferences.ZONE_MODE_FULL
-            findPreference<Preference>(AppPreferences.KEY_ZONE_ALERT_MODE)?.isEnabled = zones
+            findPreference<Preference>(AppPreferences.KEY_ZONE_ALERT_MODE)?.isEnabled = push
             findPreference<Preference>(AppPreferences.KEY_ZONE_ALERT_OFFSET)?.isVisible = full
             findPreference<Preference>(AppPreferences.KEY_ZONE_ALERT_OFFSET_UNIT)?.isVisible = full
             findPreference<Preference>(AppPreferences.KEY_ZONE_ALERT_COUNT)?.isVisible = !full
             for (key in listOf(AppPreferences.KEY_ZONE_ALERT_OFFSET,
                 AppPreferences.KEY_ZONE_ALERT_OFFSET_UNIT, AppPreferences.KEY_ZONE_ALERT_COUNT)) {
-                findPreference<Preference>(key)?.isEnabled = zones
+                findPreference<Preference>(key)?.isEnabled = push
             }
         }
 
@@ -321,11 +321,20 @@ class SettingsActivity : AppCompatActivity() {
                     true
                 }
 
+            findPreference<Preference>("zone_status_layout")?.onPreferenceClickListener =
+                Preference.OnPreferenceClickListener {
+                    startActivity(Intent(requireContext(), ZoneLayoutActivity::class.java)
+                        .putExtra(ZoneLayoutActivity.EXTRA_NOTIFICATION, true))
+                    true
+                }
+
             for (key in listOf(AppPreferences.KEY_PUSH_NOTIFICATIONS_ENABLED,
-                AppPreferences.KEY_ZONE_NOTIFICATIONS, AppPreferences.KEY_BATTLE_NOTIFICATIONS)) {
+                AppPreferences.KEY_ZONE_STATUS_NOTIFICATION)) {
                 findPreference<Preference>(key)?.onPreferenceChangeListener =
                     Preference.OnPreferenceChangeListener { _, newValue ->
-                        if (newValue == true && !ZoneNotifier.areNotificationsAllowed(requireContext())) {
+                        if (newValue == true && (!ZoneNotifier.areNotificationsAllowed(requireContext()) ||
+                            (key == AppPreferences.KEY_ZONE_STATUS_NOTIFICATION &&
+                                !ZoneStatusNotification.canPost(requireContext())))) {
                             enableNotifications()
                         }
                         true

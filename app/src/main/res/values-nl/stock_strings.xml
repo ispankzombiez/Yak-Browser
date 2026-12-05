@@ -1,10 +1,25 @@
 <resources>
+    <string-array name="whats_new_1_0_15">
+        <item>Nieuwe gebiedswidgets en een optionele stille doorlopende melding met geschatte aantallen en voortgang</item>
+        <item>Pas elke weergave aan met balken, cirkels of tekst, grootte, rasters, sleepbare gebieden en voorinstellingen</item>
+        <item>Aantallen worden na vangen bijgewerkt zonder herladen; vereenvoudigde aankomst- en volmeldingen en geen boerderij- of gevechtsherinneringen meer</item>
+    </string-array>
     <string-array name="whats_new_1_0_14">
         <item>Gebiedsmeldingen zijn terug: kies Alleen vol met een optionele voorsprong, of een melding per X nieuwe Yakkamon</item>
         <item>Herinneringen gebruiken de nieuwe tijden en capaciteit per gebied, tellen volle categorieën niet mee en blijven bewaard na sluiten of herstarten</item>
     </string-array>
-    <string name="push_alerts_title">Meldingen inschakelen</string>
-    <string name="stock_alerts_notice">Open het spel en de kaart om capaciteit en tijden op te halen. Voorspellingen gebruiken de laatst bekende voorraad, ontgrendelingen en VIP-status; open de kaart opnieuw als deze veranderen. Aantalmeldingen herhalen zich bij nieuwe aankomsten tot het gebied vol is en beginnen opnieuw na jagen of gewijzigde instellingen. Geen melding als er minder dan X plaatsen over zijn. Boerderijmeldingen garanderen geen bezoek. Android kan meldingen zonder exacte timing vertragen.</string>
+    <string name="push_alerts_title">Aankomst- en volmeldingen inschakelen</string>
+    <string name="zone_status_title">Doorlopende gebiedsstatus</string>
+    <string name="zone_status_on">Stille aantallen en voortgangsbalken, los van aankomst- en volmeldingen. Zichtbaar op het vergrendelscherm als Android dit toestaat; updates kunnen vertraagd zijn.</string>
+    <string name="zone_status_off">Uit. Schakel een stille melding met de gebiedsstatus in.</string>
+    <string name="zone_status_blocked">Ingeschakeld, maar Android blokkeert meldingen. Sta meldingen en het kanaal Doorlopende gebiedsstatus toe in de Android-meldingsinstellingen.</string>
+    <string name="zone_status_hint">Geschat vanaf de laatste synchronisatie. Android kan updates vertragen.</string>
+    <string name="stock_alerts_notice">Open het spel en de kaart om capaciteit en tijden op te halen. Voorspellingen gebruiken de laatst bekende voorraad, ontgrendelingen en VIP-status; open de kaart opnieuw als deze veranderen. Aantalmeldingen herhalen zich bij nieuwe aankomsten tot het gebied vol is en beginnen opnieuw na jagen of gewijzigde instellingen. Geen melding als er minder dan X plaatsen over zijn. Android kan meldingen zonder exacte timing vertragen.</string>
+    <string name="zone_widget_title">Yakkamon-gebieden</string>
+    <string name="zone_widget_description">Geschatte aantallen Yakkamon en voortgang per bekend gebied</string>
+    <string name="zone_widget_hint">Geschat vanaf de laatste synchronisatie. Tik hier om het spel te openen.</string>
+    <string name="zone_widget_empty">Open het spel en de kaart om aantallen op te halen.</string>
+    <string name="zone_widget_unknown">Open de kaart om bij te werken</string>
     <string name="zone_alert_mode_title">Meld mij</string>
     <string name="zone_alert_full">Alleen vol</string>
     <string name="zone_alert_count">Alleen X Yakkamon</string>
