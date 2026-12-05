@@ -1162,6 +1162,36 @@
       '    flex: 1 1 0 !important; min-width: 0 !important;',
       '    padding-left: 0 !important; padding-right: 0 !important;',
       '  }',
+      // Squad and Trade share the two-pane markup but want the opposite
+      // split. Squad's list is long and is the thing to browse, so it keeps
+      // the 58% above. Trade's list is short (Resources is a single ~140px
+      // card) while its offers table is starved: the 58% cap left 197px of
+      // dead space above a table showing only 2 of ~25 rows. `max-w-6xl`
+      // identifies the Trade wrapper (Squad/Quests/Battles are `max-w-4xl`),
+      // so here the list only sizes to its content under a 34% ceiling and
+      // the detail pane takes the rest. The site also caps the detail card
+      // at `max-h-88` (352px), which would waste the reclaimed space, so
+      // that cap is lifted only inside this Trade pane.
+      '  [data-yak-portrait-columns][class~="max-w-6xl"] > :first-child {',
+      '    max-height: 34% !important; flex: 0 1 auto !important;',
+      '  }',
+      '  [data-yak-portrait-columns][class~="max-w-6xl"] > [class*="sm:flex"] > [class*="max-h-88"] {',
+      '    max-height: none !important;',
+      '  }',
+      // The offers table is a 5-column grid squeezed into a 260px card with
+      // an 8px gap: the fixed `5.5rem` (88px) SELECT column eats a third of
+      // the table while its content is ~22px, leaving AMOUNT 21px for text
+      // needing 37px and TOTAL 27px for values needing 43px. The cells are
+      // `overflow-x: visible`, so the text spills into its neighbours and
+      // runs together. Give SELECT 2.5rem (its checkbox fits in 40px),
+      // halve the gap, and let the four real columns share the remainder by
+      // content weight — header and data rows share this class, so both
+      // re-grid together and their column edges stay aligned (verified:
+      // zero visible overlaps, all five edges delta 0px).
+      '  [data-yak-portrait-columns][class~="max-w-6xl"] [class*="grid-cols-"][class*="5.5rem"] {',
+      '    grid-template-columns: minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,2.5rem) !important;',
+      '    column-gap: 4px !important;',
+      '  }',
       '  [data-yak-battle-columns] { flex-direction: column !important; overflow-y: auto !important; }',
       '  [data-yak-battle-columns] > div { width: 100% !important; flex: 0 0 auto !important; }',
       '  [data-yak-pvp-columns] {',
