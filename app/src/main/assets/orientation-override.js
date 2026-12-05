@@ -1192,6 +1192,22 @@
       '    grid-template-columns: minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,2.5rem) !important;',
       '    column-gap: 4px !important;',
       '  }',
+      // The Yakkamon card grid hard-codes `grid-cols-4`, which inside the
+      // 244px portrait content column renders 52px-wide cards: the price
+      // row ("From 30,485.00" measures ~100px) overflows the 37px content
+      // box and collides with the neighbouring card's labels. Decide the
+      // column count from the space actually available instead: auto-fill
+      // with a 110px floor (longest price row plus card padding) gives
+      // 2 columns of 113px at a 360px viewport, 3 at ~460px, and so on —
+      // verified on device: zero text overlaps, cards 53px -> 113px, and
+      // the site's own `overflow-y-auto` parent scrolls the extra rows.
+      // This is the only grid in the app carrying the
+      // `min-[800px]:grid-cols-5` variant (checked on every tab), so the
+      // selector needs no further scoping; landscape keeps the native
+      // 5-column layout because this rule lives in the portrait block.
+      '  [class*="grid-cols-4"][class*="min-[800px]:grid-cols-5"] {',
+      '    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)) !important;',
+      '  }',
       '  [data-yak-battle-columns] { flex-direction: column !important; overflow-y: auto !important; }',
       '  [data-yak-battle-columns] > div { width: 100% !important; flex: 0 0 auto !important; }',
       '  [data-yak-pvp-columns] {',
