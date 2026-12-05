@@ -1053,6 +1053,9 @@
   // column is literally `hidden ... sm:flex` — gone — and what remains is a
   // narrow list floating over the map. Full-screen shells are rechecked as
   // React swaps their contents, so tab changes retain the portrait layout.
+  // A full-screen shell's header row hides its secondary action entries
+  // (the Codex button, "N of M discovered") the same way, because the whole
+  // cluster is gated behind `sm:`; those are revealed alongside the columns.
   // Other modals use the following measured fallback:
   //
   //   a) re-flow the window the way the game would if it had been built for
@@ -1105,16 +1108,59 @@
       '  [data-yak-portrait-shell] div.grid.shrink-0[class*="grid-cols-"] > div.justify-self-end {',
       '    grid-column: 2 !important; grid-row: 1 !important;',
       '  }',
+      // The header's right-hand action cluster gates its secondary entries
+      // behind the game's own 640px `sm` breakpoint, so at our portrait
+      // width they are `display: none` — the Codex button ("31 of 39
+      // discovered", title "Open the Codex") is simply gone. Landscape
+      // phones (~832px) show it, so reveal it here. The cluster is the
+      // grid's `auto` column and grows leftward into the `minmax(0,1fr)`
+      // spacer, which the invisible back button does not fill; the tab
+      // strip is a separate row and is untouched. `~=` (whole class word)
+      // rather than `*=` so a `max-sm:block` variant is never matched.
+      '  [data-yak-portrait-shell] div.grid.shrink-0[class*="grid-cols-"] > div.justify-self-end > [class~="sm:block"] {',
+      '    display: block !important;',
+      '  }',
+      '  [data-yak-portrait-shell] div.grid.shrink-0[class*="grid-cols-"] > div.justify-self-end > [class~="sm:flex"] {',
+      '    display: flex !important;',
+      '  }',
       '  [data-yak-portrait-columns] {',
       '    flex-direction: column !important; gap: 8px !important; min-height: 0 !important;',
       '  }',
+      // The list pane used to be capped at 36% of the stacked height, which
+      // left the card list only ~155px tall — three or four rows of Yakkamon
+      // — while the detail card took the other 64%. The list is what the
+      // screen is for, so it gets the majority: at 58% the list scrolls
+      // ~299px and the detail card drops 352px -> 244px, which still leaves
+      // its body ~144px of scrolling content.
       '  [data-yak-portrait-columns] > :first-child {',
-      '    width: 100% !important; max-height: 36% !important;',
-      '    min-height: 0 !important; flex: 0 1 36% !important;',
+      '    width: 100% !important; max-height: 58% !important;',
+      '    min-height: 0 !important; flex: 0 1 58% !important;',
       '  }',
       '  [data-yak-portrait-columns] > [class*="sm:flex"] {',
       '    display: flex !important; min-height: 0 !important;',
       '    flex: 1 1 0 !important; overflow-y: auto !important;',
+      '  }',
+      // The detail card's action footer pins every action button at
+      // `min-w-24` (96px) inside a `shrink-0` row, so three buttons plus
+      // their gaps need 304px inside a 284px panel and `Release` and
+      // `Replace` hang off both edges. The action row is the only child of
+      // the footer's `inset-0` overlay — the market footer has two children
+      // — so `:only-child` confines this to the card detail footer and
+      // leaves Trade's Sell/Buy row at its own sizes. The row then fills the
+      // panel and the buttons split it evenly. Horizontal padding is dropped
+      // only here because these labels are centred, and because with
+      // `flex-basis: 0` a border-box item clamps to its own padding: the
+      // unwrapped first button would otherwise start 24px narrower than the
+      // two beside it and the widths would come out unequal (73/97/97).
+      '  [data-yak-portrait-columns] > [class*="sm:flex"] div[class~="h-13"] > div[class~="absolute"][class~="inset-0"] > div[class~="flex"]:only-child {',
+      '    width: 100% !important; padding-left: 6px !important; padding-right: 6px !important;',
+      '  }',
+      '  [data-yak-portrait-columns] > [class*="sm:flex"] div[class~="h-13"] > div[class~="absolute"][class~="inset-0"] > div[class~="flex"]:only-child > * {',
+      '    flex: 1 1 0 !important; min-width: 0 !important;',
+      '  }',
+      '  [data-yak-portrait-columns] > [class*="sm:flex"] div[class~="h-13"] > div[class~="absolute"][class~="inset-0"] > div[class~="flex"]:only-child button {',
+      '    flex: 1 1 0 !important; min-width: 0 !important;',
+      '    padding-left: 0 !important; padding-right: 0 !important;',
       '  }',
       '  [data-yak-battle-columns] { flex-direction: column !important; overflow-y: auto !important; }',
       '  [data-yak-battle-columns] > div { width: 100% !important; flex: 0 0 auto !important; }',
