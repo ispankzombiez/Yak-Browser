@@ -1208,6 +1208,52 @@
       '  [class*="grid-cols-4"][class*="min-[800px]:grid-cols-5"] {',
       '    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)) !important;',
       '  }',
+      // The Yakkamon "For sale" listing table hard-codes a single-line
+      // 9-column grid (fixed tracks 92+56+8px plus eight 8px gaps eat the
+      // whole 220px content box), so SELLER, BUILD, ATK, DEF, SPD and HP
+      // collapse to 0px and their text runs over its neighbours — 275
+      // visible text collisions at a 360px viewport. One line can never
+      // fit: the content needs ~525px. Restructure every row into three
+      // lines with five fixed tracks — seller+price+chevron, then
+      // level+build, then the four stats. The header carries the same
+      // class as the data rows, so both re-grid together and stay
+      // aligned. Track sizes come from measured maxima over 111 live rows
+      // plus the header labels: seller span 145px (avatar + longest name
+      // 127), level 102px (the site's own landscape budget is 92), build
+      // span 177px ("Glass Cannon" needs 101), stats 40/44/48/36px (data
+      // 26/20/20/29, labels 23/26/28/22), price span 95px (max 84).
+      // Every track is fixed on purpose: content-sized `auto` tracks
+      // compute different widths for header and data rows and drift the
+      // labels off their columns. The `:has()` reclaims widen the card
+      // from 260px to 294px, and the infinite-scroll skeleton rows carry
+      // this same class, so they get their 25px height back. Verified on
+      // device: zero overlaps across all 111 rows (top and bottom of the
+      // list), header/data templates identical, no horizontal overflow,
+      // last row reachable; the Offers and Sold tables carry no
+      // `5.75rem`+`0.55fr` signature and are untouched.
+      '  [class*="5.75rem"][class*="0.55fr"] {',
+      '    grid-template-columns: 102px 40px 44px 48px 36px !important;',
+      '    grid-template-rows: auto auto auto !important;',
+      '    gap: 3px !important;',
+      '    height: auto !important;',
+      '    padding-left: 6px !important;',
+      '    padding-right: 6px !important;',
+      '  }',
+      '  [class*="5.75rem"][class*="0.55fr"] > :nth-child(1) { grid-area: 1 / 1 / 2 / 3 !important; }',
+      '  [class*="5.75rem"][class*="0.55fr"] > :nth-child(8) { grid-area: 1 / 3 / 2 / 5 !important; }',
+      '  [class*="5.75rem"][class*="0.55fr"] > :nth-child(9) { grid-area: 1 / 5 / 2 / 6 !important; justify-self: end !important; }',
+      '  [class*="5.75rem"][class*="0.55fr"] > :nth-child(2) { grid-area: 2 / 1 / 3 / 2 !important; }',
+      '  [class*="5.75rem"][class*="0.55fr"] > :nth-child(3) { grid-area: 2 / 2 / 3 / 6 !important; }',
+      '  [class*="5.75rem"][class*="0.55fr"] > :nth-child(4) { grid-area: 3 / 2 / 4 / 3 !important; }',
+      '  [class*="5.75rem"][class*="0.55fr"] > :nth-child(5) { grid-area: 3 / 3 / 4 / 4 !important; }',
+      '  [class*="5.75rem"][class*="0.55fr"] > :nth-child(6) { grid-area: 3 / 4 / 4 / 5 !important; }',
+      '  [class*="5.75rem"][class*="0.55fr"] > :nth-child(7) { grid-area: 3 / 5 / 4 / 6 !important; }',
+      '  [class~="pl-3"]:has([class*="5.75rem"][class*="0.55fr"]) { padding-left: 0 !important; }',
+      '  [class~="mr-3"]:has([class*="5.75rem"][class*="0.55fr"]) { margin-right: 0 !important; }',
+      '  [class~="ml-1.5"]:has([class*="5.75rem"][class*="0.55fr"]) { margin-left: 0 !important; }',
+      '  [class*="pr-[max(1.5rem"]:has([class*="5.75rem"][class*="0.55fr"]) { padding-right: 8px !important; }',
+      '  [class~="max-h-88"]:has([class*="5.75rem"][class*="0.55fr"]) { max-height: none !important; }',
+      '  .animate-skeleton-in > [class*="5.75rem"][class*="0.55fr"] { min-height: 25px !important; }',
       '  [data-yak-battle-columns] { flex-direction: column !important; overflow-y: auto !important; }',
       '  [data-yak-battle-columns] > div { width: 100% !important; flex: 0 0 auto !important; }',
       '  [data-yak-pvp-columns] {',
