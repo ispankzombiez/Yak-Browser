@@ -772,6 +772,7 @@
   var yakWindowSizes;
   var yakSizedWindows = [];
   var yakFittingWindows = false;
+  var yakWindowFitQueued = false;
   // Current world -> screen scale (1 in landscape), owned by yakFitWorldOverlays.
   var yakWorldZoom = 1;
   var yakWindowStyle = document.createElement('style');
@@ -898,6 +899,22 @@
     }
   }
 
+  // A list can load hundreds of icons in one frame. Their individual load
+  // events do not need hundreds of complete layout passes; one pre-paint fit
+  // sees all of them. DOM mutations still fit synchronously before paint.
+  function yakQueueWindowFit() {
+    if (yakWindowFitQueued) return;
+    if (typeof window.requestAnimationFrame !== 'function') {
+      yakFitWindows();
+      return;
+    }
+    yakWindowFitQueued = true;
+    window.requestAnimationFrame(function () {
+      yakWindowFitQueued = false;
+      yakFitWindows();
+    });
+  }
+
   function yakWatchWindows(fit) {
     yakWindowFits.push(fit);
     if (!yakWindowObserver) {
@@ -910,8 +927,8 @@
         yakWindowSizes = new ResizeObserver(yakFitWindows);
       }
       window.addEventListener('resize', yakFitWindows);
-      document.addEventListener('load', yakFitWindows, true);
-      document.addEventListener('error', yakFitWindows, true);
+      document.addEventListener('load', yakQueueWindowFit, true);
+      document.addEventListener('error', yakQueueWindowFit, true);
       if (document.fonts && document.fonts.addEventListener) {
         document.fonts.addEventListener('loadingdone', yakFitWindows);
         document.fonts.addEventListener('loadingerror', yakFitWindows);
@@ -948,20 +965,31 @@
     }
   }
 
-  function yakPrepareWindow(modal) {
+  function yakPrepareWindow(modal, nativeShell) {
     if (modal.hasAttribute('data-yak-caught')) return true;
-    modal.setAttribute('data-yak-modal-fit', '');
+    if (!modal.hasAttribute('data-yak-modal-fit')) modal.setAttribute('data-yak-modal-fit', '');
     if (yakWindowSizes && yakSizedWindows.indexOf(modal) < 0) {
       yakSizedWindows.push(modal);
       yakWindowSizes.observe(modal);
     }
     yakSettleWindow(modal);
+    // Once a window has been fitted, later images/tab changes may trigger a
+    // refit but must never hide the already-visible menu again.
+    if (modal.hasAttribute('data-yak-fit')) {
+      modal.removeAttribute('data-yak-modal-pending');
+      return true;
+    }
     // Force layout to request the fonts used by newly mounted text.
     modal.getBoundingClientRect();
-    var images = modal.querySelectorAll('img');
     var loading = [];
-    for (var i = 0; i < images.length; i++) {
-      if (!images[i].complete && images[i].loading !== 'lazy') loading.push(images[i]);
+    // Full-screen shells are laid out by CSS rather than icon dimensions.
+    // Do not hide a whole menu while hundreds of icons load; fonts still
+    // settle before the first paint to avoid text geometry changing later.
+    if (!nativeShell) {
+      var images = modal.querySelectorAll('img');
+      for (var i = 0; i < images.length; i++) {
+        if (!images[i].complete && images[i].loading !== 'lazy') loading.push(images[i]);
+      }
     }
     var fontsLoading = document.fonts && document.fonts.status === 'loading';
     if ((!loading.length && !fontsLoading) || modal.__yakResourceTimeout) {
@@ -969,7 +997,7 @@
       modal.removeAttribute('data-yak-modal-pending');
       return true;
     }
-    modal.setAttribute('data-yak-modal-pending', '');
+    if (!modal.hasAttribute('data-yak-modal-pending')) modal.setAttribute('data-yak-modal-pending', '');
     if (modal.__yakResourceWait) return false;
     modal.__yakResourceWait = true;
     var cleanups = [];
@@ -1050,7 +1078,7 @@
   /* 5. Portrait-native windows: stack columns, reveal the hidden pane ------- */
   // These windows are two-column layouts designed for landscape widths. Below
   // the game's `sm` breakpoint (640 CSS px) the right-hand detail/action
-  // column is literally `hidden ... sm:flex` — gone — and what remains is a
+  // column is `hidden ... sm:flex` or `hidden ... wide:flex` — gone — and what remains is a
   // narrow list floating over the map. Full-screen shells are rechecked as
   // React swaps their contents, so tab changes retain the portrait layout.
   // A full-screen shell's header row hides its secondary action entries
@@ -1083,6 +1111,21 @@
     var FIT_ATTR = 'data-yak-fit';
     var DESIGN_W = 640; // the game's sm breakpoint: both columns, natural size
     var FIT_MARGIN = 4; // px of slack before a window counts as overflowing
+    var TRADE_OVERVIEW = '[data-yak-portrait-shell] div.flex.min-h-0.flex-1.overflow-y-auto' +
+      ':has(> div.flex.min-w-0.flex-1.flex-col + div.w-28.shrink-0)';
+    var TRADE_ROW = '[data-yak-portrait-shell] [class~="lg:w-176"] div.flex.min-h-11[class~="border-b"]' +
+      ':has(> button.flex.min-w-0.flex-1 + span.flex.shrink-0)';
+    var CUP_COLUMNS = '[data-yak-portrait-shell] [class~="max-w-5xl"] div.flex.min-h-0.w-full.flex-1' +
+      ':has(> div.w-52.shrink-0 + div.flex.min-w-0.flex-1)';
+    var CUP_TABS = '[data-yak-portrait-shell] [class~="max-w-5xl"] div.flex.w-full.justify-between' +
+      ':has(+ div.flex.min-h-0.w-full.flex-1 > div.w-52.shrink-0 + div.flex.min-w-0.flex-1)';
+    var SQUAD_TASK_ART = '[data-yak-portrait-columns] > :nth-child(2) div.relative.min-w-0.flex-1' +
+      ' > div.absolute.inset-0.flex.items-end:has(> span.absolute[class~="bottom-2"] > span.inline-flex.rounded-full)';
+    var TAMING_MODAL = 'div.animate-modal-in:has(div.bg-paper > div.relative.flex.h-60' +
+      ' > div.flex.min-h-0.flex-1.gap-3 > div[class~="w-[38%]"])';
+    var TAMING_BODY = TAMING_MODAL + ' div.bg-paper > div.relative.flex.h-60';
+    var TAMING_PANES = TAMING_BODY + ' > div.flex.min-h-0.flex-1.gap-3';
+    var TAMING_FOOTER = TAMING_MODAL + ' div.bg-paper > div.relative.shrink-0.h-10';
 
     var style = document.createElement('style');
     style.textContent = [
@@ -1136,9 +1179,18 @@
       '    width: 100% !important; max-height: 58% !important;',
       '    min-height: 0 !important; flex: 0 1 58% !important;',
       '  }',
-      '  [data-yak-portrait-columns] > [class*="sm:flex"] {',
+      '  [data-yak-portrait-columns] > :nth-child(2) {',
       '    display: flex !important; min-height: 0 !important;',
       '    flex: 1 1 0 !important; overflow-y: auto !important;',
+      '  }',
+      // Task badges in the squad card use a fixed 16px height even when
+      // a label such as "Growing ember crops" wraps in the narrow art pane.
+      // Let the badge grow and reserve space below the sprite for it.
+      '  ' + SQUAD_TASK_ART + ' { padding-bottom: 52px !important; }',
+      '  ' + SQUAD_TASK_ART + ' > span.absolute[class~="bottom-2"] > span.inline-flex.rounded-full {',
+      '    height: auto !important; min-height: 16px !important; max-width: 100% !important;',
+      '    padding: 3px 6px !important; line-height: 1.15 !important;',
+      '    text-align: center !important; justify-content: center !important; overflow-wrap: anywhere !important;',
       '  }',
       // The detail card's action footer pins every action button at
       // `min-w-24` (96px) inside a `shrink-0` row, so three buttons plus
@@ -1152,13 +1204,13 @@
       // `flex-basis: 0` a border-box item clamps to its own padding: the
       // unwrapped first button would otherwise start 24px narrower than the
       // two beside it and the widths would come out unequal (73/97/97).
-      '  [data-yak-portrait-columns] > [class*="sm:flex"] div[class~="h-13"] > div[class~="absolute"][class~="inset-0"] > div[class~="flex"]:only-child {',
+      '  [data-yak-portrait-columns] > :nth-child(2) div[class~="h-13"] > div[class~="absolute"][class~="inset-0"] > div[class~="flex"]:only-child {',
       '    width: 100% !important; padding-left: 6px !important; padding-right: 6px !important;',
       '  }',
-      '  [data-yak-portrait-columns] > [class*="sm:flex"] div[class~="h-13"] > div[class~="absolute"][class~="inset-0"] > div[class~="flex"]:only-child > * {',
+      '  [data-yak-portrait-columns] > :nth-child(2) div[class~="h-13"] > div[class~="absolute"][class~="inset-0"] > div[class~="flex"]:only-child > * {',
       '    flex: 1 1 0 !important; min-width: 0 !important;',
       '  }',
-      '  [data-yak-portrait-columns] > [class*="sm:flex"] div[class~="h-13"] > div[class~="absolute"][class~="inset-0"] > div[class~="flex"]:only-child button {',
+      '  [data-yak-portrait-columns] > :nth-child(2) div[class~="h-13"] > div[class~="absolute"][class~="inset-0"] > div[class~="flex"]:only-child button {',
       '    flex: 1 1 0 !important; min-width: 0 !important;',
       '    padding-left: 0 !important; padding-right: 0 !important;',
       '  }',
@@ -1175,7 +1227,7 @@
       '  [data-yak-portrait-columns][class~="max-w-6xl"] > :first-child {',
       '    max-height: 34% !important; flex: 0 1 auto !important;',
       '  }',
-      '  [data-yak-portrait-columns][class~="max-w-6xl"] > [class*="sm:flex"] > [class*="max-h-88"] {',
+      '  [data-yak-portrait-columns][class~="max-w-6xl"] > :nth-child(2) > [class*="max-h-88"] {',
       '    max-height: none !important;',
       '  }',
       // The offers table is a 5-column grid squeezed into a 260px card with
@@ -1254,6 +1306,37 @@
       '  [class*="pr-[max(1.5rem"]:has([class*="5.75rem"][class*="0.55fr"]) { padding-right: 8px !important; }',
       '  [class~="max-h-88"]:has([class*="5.75rem"][class*="0.55fr"]) { max-height: none !important; }',
       '  .animate-skeleton-in > [class*="5.75rem"][class*="0.55fr"] { min-height: 25px !important; }',
+      // The Yakkamon trade overview places growth/stats and seller details
+      // side by side inside the card's already narrow content area. The
+      // 112px seller column leaves ~60px for the stats, so labels and badges
+      // overlap. Stack these specific panes, wrap the growth badges, and
+      // give the card more height when available. Its existing scroller
+      // handles shorter screens and longer content; the footer stays fixed.
+      '  ' + TRADE_OVERVIEW + ' { flex-direction: column !important; gap: 8px !important; }',
+      '  ' + TRADE_OVERVIEW + ' > :first-child { flex: 0 0 auto !important; }',
+      '  ' + TRADE_OVERVIEW + ' > div.w-28 { width: 100% !important; flex: 0 0 auto !important; }',
+      '  ' + TRADE_OVERVIEW + ' > :first-child > :first-child { flex-wrap: wrap !important; }',
+      '  ' + TRADE_OVERVIEW + ' > :first-child > :first-child > .ml-auto {',
+      '    margin-left: 0 !important; flex-wrap: wrap !important;',
+      '  }',
+      '  [data-yak-portrait-shell] [class~="max-h-88"]:has(',
+      '    div.flex.min-h-0.flex-1.overflow-y-auto > div.flex.min-w-0.flex-1.flex-col + div.w-28.shrink-0',
+      '  ) { max-height: 28rem !important; }',
+      // The level badge shares the small portrait art column's top row with
+      // the type pill and covers its label. Put it just below the pill in
+      // every tab, not just Overview.
+      '  [data-yak-portrait-shell] div.bg-paper div.relative.flex.shrink-0.overflow-hidden[class~="w-1/4"]',
+      '    > div.grid.absolute[class~="top-1"][class~="right-1"] { top: 26px !important; }',
+      // My trades rows reserve a fixed-width action beside a description
+      // whose price spans cannot shrink. Give the description a full row,
+      // let it wrap between price spans, and put the action below it. The
+      // surrounding list remains the game's own vertical scroller.
+      '  ' + TRADE_ROW + ' { flex-wrap: wrap !important; gap: 4px 10px !important; padding: 8px 12px !important; }',
+      '  ' + TRADE_ROW + ' > button.flex.min-w-0.flex-1 { flex: 1 1 100% !important; }',
+      '  ' + TRADE_ROW + ' > span.flex.shrink-0 { margin-left: auto !important; }',
+      '  ' + TRADE_ROW + ' > button > span.flex.min-w-0.flex-1.flex-col > span.flex.items-center[class~="text-body-xs"] {',
+      '    max-width: 100% !important; flex-wrap: wrap !important; overflow-wrap: anywhere !important;',
+      '  }',
       '  [data-yak-battle-columns] { flex-direction: column !important; overflow-y: auto !important; }',
       '  [data-yak-battle-columns] > div { width: 100% !important; flex: 0 0 auto !important; }',
       '  [data-yak-pvp-columns] {',
@@ -1273,13 +1356,28 @@
       '  [data-yak-pvp-columns] > :only-child { max-height: 100% !important; flex: 1 1 0 !important; }',
       '  [data-yak-pvp] > div.flex.items-stretch { flex-direction: column !important; }',
       '  [data-yak-pvp] > div.grid.grid-cols-3 { grid-template-columns: minmax(0, 1fr) !important; }',
+      // Cup pages have a w-52 team column rather than the w-62 PvP list
+      // above. Stack it over the rewards, retaining each pane's own scroll
+      // area on shorter screens. The two tab strips also need separate rows.
+      '  ' + CUP_COLUMNS + ' { flex-direction: column !important; gap: 8px !important; }',
+      '  ' + CUP_COLUMNS + ' > div.w-52 { width: 100% !important; max-height: 42% !important; flex: 0 1 auto !important; }',
+      '  ' + CUP_COLUMNS + ' > div.flex.min-w-0.flex-1 { width: 100% !important; flex: 1 1 0 !important; min-height: 0 !important; }',
+      '  ' + CUP_TABS + ' { flex-direction: column !important; gap: 0 !important; padding-right: 0 !important; }',
       '  [data-yak-card-tabs] { height: 76px !important; }',
       '  [data-yak-card-tabs] > div.absolute.inset-0 > div.flex.w-full {',
       '    flex-direction: column !important; align-items: flex-start !important; gap: 0 !important;',
       '  }',
       '  [data-yak-card-tabs] > div.absolute.inset-0 > div.flex.w-full > div {',
       '    max-width: 100% !important; flex-shrink: 1 !important;',
-      '    justify-content: flex-start !important; overflow-x: auto !important;',
+      '    justify-content: flex-start !important;',
+      '  }',
+      // Only the tab strip should scroll. Applying overflow to the title
+      // clips the outline of its SVG text at the edges of its layout box.
+      '  [data-yak-card-tabs] > div.absolute.inset-0 > div.flex.w-full > div:first-child {',
+      '    overflow: visible !important;',
+      '  }',
+      '  [data-yak-card-tabs] > div.absolute.inset-0 > div.flex.w-full > div:last-child {',
+      '    overflow-x: auto !important;',
       '  }',
       '  [data-yak-card-footer], [data-yak-market-footer] { height: 84px !important; }',
       '  [data-yak-card-footer] > div.absolute.inset-0,',
@@ -1292,6 +1390,34 @@
       '    justify-content: center !important; margin: 0 !important;',
       '  }',
       '  [data-yak-market-footer] input.w-16 { min-width: 64px !important; }',
+      // The wild-Yakkamon feeding dialog was designed for two wide columns:
+      // in portrait its cost, description, button and tame-chance label
+      // overlap or clip. Stack the art above the feeding choices, and wrap
+      // rows when they cannot fit. Keep the footer fixed while the body
+      // scrolls on short screens; no game action or value is changed.
+      '  ' + TAMING_MODAL + ' { max-height: calc(100vh - 48px) !important; }',
+      '  ' + TAMING_MODAL + ' > div.relative.isolate, ' + TAMING_MODAL + ' div.bg-paper {',
+      '    max-height: calc(100vh - 48px) !important;',
+      '  }',
+      '  ' + TAMING_BODY + ' {',
+      '    height: auto !important; min-height: 0 !important; flex: 0 1 auto !important; overflow-y: auto !important;',
+      '  }',
+      '  ' + TAMING_PANES + ' { flex-direction: column !important; flex: 0 0 auto !important; gap: 8px !important; }',
+      '  ' + TAMING_PANES + ' > div[class~="w-[38%]"] { width: 100% !important; height: 150px !important; flex: 0 0 150px !important; }',
+      '  ' + TAMING_PANES + ' > div.flex.min-w-0.flex-1.flex-col { width: 100% !important; flex: 0 0 auto !important; }',
+      '  ' + TAMING_PANES + ' ul > li { min-height: 56px !important; flex: 0 0 auto !important; }',
+      '  ' + TAMING_PANES + ' ul > li > div.flex { min-height: 50px !important; flex-wrap: wrap !important; gap: 4px 8px !important; padding: 6px 0 !important; }',
+      '  ' + TAMING_PANES + ' ul > li > div.flex > span.flex.min-w-0.flex-1.flex-col { min-width: 100px !important; }',
+      '  ' + TAMING_PANES + ' ul > li > div.flex > button { margin-left: auto !important; }',
+      '  ' + TAMING_FOOTER + ' { height: 76px !important; }',
+      '  ' + TAMING_FOOTER + ' > div.absolute.inset-0.flex {',
+      '    display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important;',
+      '    grid-template-rows: auto auto !important; gap: 4px !important; padding: 6px 8px !important;',
+      '  }',
+      '  ' + TAMING_FOOTER + ' > div.absolute.inset-0.flex > span.ml-auto { grid-column: 1 / -1 !important; grid-row: 1 !important; margin: 0 !important; }',
+      '  ' + TAMING_FOOTER + ' > div.absolute.inset-0.flex > span.ml-auto > span.flex { flex-wrap: wrap !important; gap: 2px 8px !important; }',
+      '  ' + TAMING_FOOTER + ' > div.absolute.inset-0.flex > button { grid-column: 1 !important; grid-row: 2 !important; justify-self: start !important; }',
+      '  ' + TAMING_FOOTER + ' > div.absolute.inset-0.flex > div { grid-column: 2 !important; grid-row: 2 !important; }',
       '}',
       '@media (orientation: portrait) and (max-width: 359px) {',
       '  [data-yak-battle-columns] div.bg-paper.rounded-full.min-h-12 {',
@@ -1306,7 +1432,10 @@
       for (var i = 0; i < wrappers.length; i++) {
         var wrapper = wrappers[i];
         var children = wrapper.children;
-        if (children.length === 2 && children[1].classList.contains('sm:flex')) {
+        // The game uses both breakpoints for otherwise identical two-pane
+        // shells (Feeder uses wide:flex). Match whole class names only.
+        if (children.length === 2 && (children[1].classList.contains('sm:flex') ||
+            children[1].classList.contains('wide:flex'))) {
           wrapper.setAttribute('data-yak-portrait-columns', '');
         } else {
           wrapper.removeAttribute('data-yak-portrait-columns');
@@ -1419,13 +1548,13 @@
           for (var k = 0; k < modals.length; k++) {
             var modal = modals[k];
             if (getComputedStyle(modal).display === 'none') continue;
-            if (!yakPrepareWindow(modal)) continue;
             // The game's full-screen shell keeps its title in a separate
             // overlay. Scaling the shell leaves that title and the side HUD
             // behind, so reflow its current two-column content instead.
             var shell = vw < DESIGN_W &&
               modal.classList.contains('h-full') && modal.classList.contains('w-full') &&
               modal.querySelector('div.grid.shrink-0[class*="grid-cols-"]');
+            if (!yakPrepareWindow(modal, !!shell)) continue;
             if (shell) {
               modal.setAttribute('data-yak-portrait-shell', '');
               fitPortraitShell(modal);
@@ -1488,7 +1617,8 @@
             /* c) stacked layout still overflows: revert, old fallback ------- */
             if (applied) revertPortraitLayout(modal);
             var cols = modal.querySelectorAll(
-              '[class*="max-w-4xl"] > [class*="sm:flex"]'
+              '[class*="max-w-4xl"] > [class~="sm:flex"], ' +
+              '[class*="max-w-4xl"] > [class~="wide:flex"]'
             );
             for (var c = 0; c < cols.length; c++) {
               if (getComputedStyle(cols[c]).display === 'none') {

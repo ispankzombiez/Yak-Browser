@@ -326,6 +326,133 @@ test('PvP list fitting handles loading, detail arrival, and reused non-PvP wrapp
   assert.ok(!wrapper.hasAttribute('data-yak-pvp-columns'));
 });
 
+test('portrait shells recognize both detail-pane breakpoints and clear stale fits', () => {
+  const start = source.indexOf('    function fitPortraitShell(');
+  const fitting = source.slice(start,source.indexOf('    // Stacks the wrapper',start));
+  const context = vm.createContext({});
+  vm.runInContext(fitting,context);
+  const wrapper = layer('flex max-w-4xl');
+  wrapper.closest = () => null;
+  wrapper.children = [layer('flex w-45'),layer('hidden flex-1 wide:flex')];
+  const modal = {querySelectorAll:selector => selector.includes('max-w-4xl') ? [wrapper] : []};
+  context.fitPortraitShell(modal);
+  assert.ok(wrapper.hasAttribute('data-yak-portrait-columns'));
+  wrapper.children[1].setClasses('hidden flex-1 sm:flex');
+  context.fitPortraitShell(modal);
+  assert.ok(wrapper.hasAttribute('data-yak-portrait-columns'));
+  wrapper.children[1].setClasses('hidden flex-1 not-wide:flex');
+  context.fitPortraitShell(modal);
+  assert.ok(!wrapper.hasAttribute('data-yak-portrait-columns'));
+  wrapper.children[1].setClasses('hidden wide:flex');
+  wrapper.children.push(layer('extra'));
+  context.fitPortraitShell(modal);
+  assert.ok(!wrapper.hasAttribute('data-yak-portrait-columns'));
+  wrapper.setClasses('flex max-w-6xl');
+  wrapper.children.pop();
+  context.fitPortraitShell(modal);
+  assert.ok(wrapper.hasAttribute('data-yak-portrait-columns'));
+  assert.ok(source.includes('[data-yak-portrait-columns] > :nth-child(2) {'));
+});
+
+test('portrait card title stays unclipped while the tab strip remains scrollable', () => {
+  const start = source.indexOf('  (function () {',source.indexOf('  /* 5. Portrait-native'));
+  const end = source.indexOf('    yakWatchWindows(fitModals);',start);
+  let style;
+  vm.runInNewContext(source.slice(start,end) + '  })();',{
+    document:{createElement:() => ({}),head:{appendChild:node => { style = node.textContent; }}}
+  });
+  const header = '[data-yak-card-tabs] > div.absolute.inset-0 > div.flex.w-full > div';
+  assert.ok(style.includes(header + ':first-child {\n    overflow: visible !important;'));
+  assert.ok(style.includes(header + ':last-child {\n    overflow-x: auto !important;'));
+});
+
+test('portrait squad task badges expand for wrapped labels and leave room below the sprite', () => {
+  const start = source.indexOf('  (function () {',source.indexOf('  /* 5. Portrait-native'));
+  const end = source.indexOf('    yakWatchWindows(fitModals);',start);
+  let style;
+  vm.runInNewContext(source.slice(start,end) + '  })();',{
+    document:{createElement:() => ({}),head:{appendChild:node => { style = node.textContent; }}}
+  });
+  const art = '[data-yak-portrait-columns] > :nth-child(2) div.relative.min-w-0.flex-1' +
+    ' > div.absolute.inset-0.flex.items-end:has(> span.absolute[class~="bottom-2"] > span.inline-flex.rounded-full)';
+  assert.ok(style.includes('@media (orientation: portrait) and (max-width: 639.98px)'));
+  assert.ok(style.includes(art + ' { padding-bottom: 52px !important; }'));
+  assert.ok(style.includes(art + ' > span.absolute[class~="bottom-2"] > span.inline-flex.rounded-full {'));
+  assert.ok(style.includes('height: auto !important; min-height: 16px !important; max-width: 100% !important;'));
+});
+
+test('trade overview portrait rules stack the two panes without changing the footer', () => {
+  const start = source.indexOf('  (function () {',source.indexOf('  /* 5. Portrait-native'));
+  const end = source.indexOf('    yakWatchWindows(fitModals);',start);
+  let style;
+  vm.runInNewContext(source.slice(start,end) + '  })();',{
+    document:{createElement:() => ({}),head:{appendChild:node => { style = node.textContent; }}}
+  });
+  const overview = '[data-yak-portrait-shell] div.flex.min-h-0.flex-1.overflow-y-auto' +
+    ':has(> div.flex.min-w-0.flex-1.flex-col + div.w-28.shrink-0)';
+  assert.ok(style.includes('@media (orientation: portrait) and (max-width: 639.98px)'));
+  assert.ok(style.includes(overview + ' { flex-direction: column !important;'));
+  assert.ok(style.includes(overview + ' > div.w-28 { width: 100% !important;'));
+  assert.ok(style.includes(overview + ' > :first-child > :first-child { flex-wrap: wrap !important;'));
+  assert.ok(style.includes(') { max-height: 28rem !important; }'));
+  assert.ok(style.includes('> div.grid.absolute[class~="top-1"][class~="right-1"] { top: 26px !important; }'));
+  assert.ok(!style.includes(overview + ' > div.relative.shrink-0.h-13'));
+});
+
+test('my trades portrait rules wrap offer details and place actions on their own row', () => {
+  const start = source.indexOf('  (function () {',source.indexOf('  /* 5. Portrait-native'));
+  const end = source.indexOf('    yakWatchWindows(fitModals);',start);
+  let style;
+  vm.runInNewContext(source.slice(start,end) + '  })();',{
+    document:{createElement:() => ({}),head:{appendChild:node => { style = node.textContent; }}}
+  });
+  const row = '[data-yak-portrait-shell] [class~="lg:w-176"] div.flex.min-h-11[class~="border-b"]' +
+    ':has(> button.flex.min-w-0.flex-1 + span.flex.shrink-0)';
+  assert.ok(style.includes('@media (orientation: portrait) and (max-width: 639.98px)'));
+  assert.ok(style.includes(row + ' { flex-wrap: wrap !important;'));
+  assert.ok(style.includes(row + ' > button.flex.min-w-0.flex-1 { flex: 1 1 100% !important; }'));
+  assert.ok(style.includes(row + ' > span.flex.shrink-0 { margin-left: auto !important; }'));
+  assert.ok(style.includes('max-width: 100% !important; flex-wrap: wrap !important; overflow-wrap: anywhere !important;'));
+});
+
+test('portrait cup layout stacks the team and rewards and gives tab groups separate rows', () => {
+  const start = source.indexOf('  (function () {',source.indexOf('  /* 5. Portrait-native'));
+  const end = source.indexOf('    yakWatchWindows(fitModals);',start);
+  let style;
+  vm.runInNewContext(source.slice(start,end) + '  })();',{
+    document:{createElement:() => ({}),head:{appendChild:node => { style = node.textContent; }}}
+  });
+  const columns = '[data-yak-portrait-shell] [class~="max-w-5xl"] div.flex.min-h-0.w-full.flex-1' +
+    ':has(> div.w-52.shrink-0 + div.flex.min-w-0.flex-1)';
+  const tabs = '[data-yak-portrait-shell] [class~="max-w-5xl"] div.flex.w-full.justify-between' +
+    ':has(+ div.flex.min-h-0.w-full.flex-1 > div.w-52.shrink-0 + div.flex.min-w-0.flex-1)';
+  assert.ok(style.includes('@media (orientation: portrait) and (max-width: 639.98px)'));
+  assert.ok(style.includes(columns + ' { flex-direction: column !important;'));
+  assert.ok(style.includes(columns + ' > div.w-52 { width: 100% !important; max-height: 42% !important;'));
+  assert.ok(style.includes(columns + ' > div.flex.min-w-0.flex-1 { width: 100% !important; flex: 1 1 0 !important; min-height: 0 !important; }'));
+  assert.ok(style.includes(tabs + ' { flex-direction: column !important;'));
+});
+
+test('portrait feeding dialog stacks and wraps content while keeping its footer accessible', () => {
+  const start = source.indexOf('  (function () {',source.indexOf('  /* 5. Portrait-native'));
+  const end = source.indexOf('    yakWatchWindows(fitModals);',start);
+  let style;
+  vm.runInNewContext(source.slice(start,end) + '  })();',{
+    document:{createElement:() => ({}),head:{appendChild:node => { style = node.textContent; }}}
+  });
+  const modal = 'div.animate-modal-in:has(div.bg-paper > div.relative.flex.h-60' +
+    ' > div.flex.min-h-0.flex-1.gap-3 > div[class~="w-[38%]"])';
+  const body = modal + ' div.bg-paper > div.relative.flex.h-60';
+  const panes = body + ' > div.flex.min-h-0.flex-1.gap-3';
+  const footer = modal + ' div.bg-paper > div.relative.shrink-0.h-10';
+  assert.ok(style.includes('@media (orientation: portrait) and (max-width: 639.98px)'));
+  assert.ok(style.includes(body + ' {\n    height: auto !important; min-height: 0 !important; flex: 0 1 auto !important; overflow-y: auto !important;'));
+  assert.ok(style.includes(panes + ' { flex-direction: column !important;'));
+  assert.ok(style.includes(panes + ' ul > li > div.flex { min-height: 50px !important; flex-wrap: wrap !important;'));
+  assert.ok(style.includes(footer + ' { height: 76px !important; }'));
+  assert.ok(style.includes(footer + ' > div.absolute.inset-0.flex > button { grid-column: 1 !important; grid-row: 2 !important;'));
+});
+
 test('fits both passes synchronously when the root mounts after document-start registration', () => {
   const w = watcher(), calls = [];
   w.context.yakWatchWindows(() => calls.push('portrait'));
@@ -454,6 +581,83 @@ test('keeps the first render hidden until images and newly requested fonts are r
   assert.equal(visibleFits, 1);
   assert.equal(modal.hasAttribute('data-yak-modal-pending'), false);
   assert.equal(w.timers.size, 0);
+});
+
+test('full-screen shells fit immediately without waiting for images but still wait for new fonts', async () => {
+  const w = watcher(), shell = element();
+  shell.images.push(...Array.from({length:500},() => element()));
+  assert.equal(w.context.yakPrepareWindow(shell,true),true);
+  assert.equal(shell.hasAttribute('data-yak-modal-pending'),false);
+  assert.equal(w.timers.size,0);
+
+  const otherShell = element();
+  otherShell.images.push(element());
+  let fontsReady, fits = 0;
+  w.document.fonts.status = 'loading';
+  w.document.fonts.ready = new Promise(resolve => { fontsReady = resolve; });
+  w.context.yakWatchWindows(() => {
+    if (w.context.yakPrepareWindow(otherShell,true)) fits++;
+  });
+  assert.equal(otherShell.hasAttribute('data-yak-modal-pending'),true);
+  w.document.fonts.status = 'loaded';
+  fontsReady();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(fits,1);
+  assert.equal(otherShell.hasAttribute('data-yak-modal-pending'),false);
+  assert.equal(otherShell.images[0].complete,false);
+});
+
+test('a fitted menu stays visible when new images or fonts load', () => {
+  const w = watcher(), modal = element();
+  modal.setAttribute('data-yak-fit','native');
+  modal.images.push(element());
+  w.document.fonts.status = 'loading';
+  assert.equal(w.context.yakPrepareWindow(modal),true);
+  assert.equal(modal.hasAttribute('data-yak-modal-pending'),false);
+  assert.equal(w.timers.size,0);
+});
+
+test('full-screen shell fitting is applied in the first synchronous pass', () => {
+  const start = source.indexOf('    function fitModals()');
+  const end = source.indexOf('    yakWatchWindows(fitModals);',start);
+  const shell = layer('flex h-full w-full');
+  const header = {};
+  shell.querySelector = selector => selector.includes('grid.shrink-0') ? header : null;
+  const backdrop = layer('fixed');
+  backdrop.children = [shell];
+  backdrop.getBoundingClientRect = () => ({width:384,height:832});
+  const root = {children:[backdrop]}, calls = [];
+  const context = vm.createContext({
+    document:{documentElement:{clientWidth:384,clientHeight:832},getElementById:() => root},
+    window:{innerWidth:384,innerHeight:832},
+    getComputedStyle:node => ({position:node === backdrop ? 'fixed' : 'static',display:'flex'}),
+    yakIsWorldLayer:() => false,
+    yakPrepareWindow:(modal,nativeShell) => { calls.push(['prepare',modal === shell,nativeShell]); return true; },
+    fitPortraitShell:modal => calls.push(['layout',modal === shell]),
+    DESIGN_W:640,FIT_ATTR:'data-yak-fit',console
+  });
+  vm.runInContext(source.slice(start,end),context);
+  context.fitModals();
+  assert.deepEqual(calls,[['prepare',true,true],['layout',true]]);
+  assert.ok(shell.hasAttribute('data-yak-portrait-shell'));
+  assert.equal(shell.getAttribute('data-yak-fit'),'native');
+});
+
+test('image load bursts share a pre-paint fit while DOM mutations still fit immediately', () => {
+  const w = watcher(), callbacks = [];
+  w.context.window.requestAnimationFrame = callback => callbacks.push(callback);
+  let fits = 0;
+  w.context.yakWatchWindows(() => { fits++; });
+  fits = 0;
+  for (let i = 0; i < 500; i++) w.context.yakQueueWindowFit();
+  assert.equal(callbacks.length,1);
+  assert.equal(fits,0);
+  w.mutate();
+  assert.equal(fits,1);
+  callbacks.shift()();
+  assert.equal(fits,2);
+  w.context.yakQueueWindowFit();
+  assert.equal(callbacks.length,1);
 });
 
 test('a stalled resource does not permanently hide the window and reports the timeout', () => {
