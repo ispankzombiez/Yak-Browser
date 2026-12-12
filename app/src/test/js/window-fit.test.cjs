@@ -306,7 +306,7 @@ function watcher() {
 test('PvP list fitting handles loading, detail arrival, and reused non-PvP wrappers', () => {
   const start = source.indexOf('    function fitPortraitShell(');
   const fitting = source.slice(start,source.indexOf('    // Stacks the wrapper',start));
-  const context = vm.createContext({});
+  const context = vm.createContext({fitSquadExpand() {}});
   vm.runInContext(fitting,context);
   const wrapper = layer('flex max-w-4xl');
   wrapper.closest = () => ({});
@@ -329,7 +329,7 @@ test('PvP list fitting handles loading, detail arrival, and reused non-PvP wrapp
 test('portrait shells recognize both detail-pane breakpoints and clear stale fits', () => {
   const start = source.indexOf('    function fitPortraitShell(');
   const fitting = source.slice(start,source.indexOf('    // Stacks the wrapper',start));
-  const context = vm.createContext({});
+  const context = vm.createContext({fitSquadExpand() {}});
   vm.runInContext(fitting,context);
   const wrapper = layer('flex max-w-4xl');
   wrapper.closest = () => null;
@@ -352,6 +352,74 @@ test('portrait shells recognize both detail-pane breakpoints and clear stale fit
   context.fitPortraitShell(modal);
   assert.ok(wrapper.hasAttribute('data-yak-portrait-columns'));
   assert.ok(source.includes('[data-yak-portrait-columns] > :nth-child(2) {'));
+});
+
+test('squad card expand control toggles accessibly, survives card replacement, and ignores other menus', () => {
+  const start = source.indexOf('    function fitSquadExpand(');
+  const end = source.indexOf('    function fitPortraitShell(',start);
+  const created = [];
+  const context = vm.createContext({document:{createElement(tag) {
+    assert.equal(tag,'button');
+    const b = element(), listeners = {};
+    b.addEventListener = (name,callback) => { listeners[name] = callback; };
+    b.click = () => { let stopped = false; listeners.click({stopPropagation() { stopped = true; }}); assert.ok(stopped); };
+    created.push(b);
+    return b;
+  }}});
+  vm.runInContext(source.slice(start,end),context);
+  const wrapper = layer('flex max-w-4xl'), list = layer('flex w-[32%]'), detail = layer('hidden wide:flex');
+  wrapper.children = [list,detail];
+  let card;
+  function makeCard() {
+    const c = element(), header = {};
+    c.querySelector = selector => selector.includes('data-yak-squad-expand-button') ? c.button || null : header;
+    c.appendChild = button => { c.button = button; button.remove = () => { c.button = null; }; };
+    return c;
+  }
+  card = makeCard();
+  detail.querySelector = () => card;
+  wrapper.querySelectorAll = () => card && card.button ? [card.button] : [];
+  context.fitSquadExpand(wrapper);
+  const button = card.button;
+  assert.equal(button.type,'button');
+  assert.equal(button.getAttribute('aria-expanded'),'false');
+  assert.equal(button.getAttribute('aria-label'),'Expand Yakkamon details');
+  assert.ok(button.innerHTML.includes('/images/ui/buttons/blue_round_button.svg'));
+  context.fitSquadExpand(wrapper);
+  assert.equal(created.length,1);
+  button.click();
+  assert.ok(wrapper.hasAttribute('data-yak-squad-expanded'));
+  assert.equal(button.getAttribute('aria-expanded'),'true');
+  assert.equal(button.getAttribute('aria-label'),'Collapse Yakkamon details');
+  card = makeCard();
+  context.fitSquadExpand(wrapper);
+  assert.equal(card.button.getAttribute('aria-expanded'),'true');
+  card.button.click();
+  assert.ok(!wrapper.hasAttribute('data-yak-squad-expanded'));
+  assert.equal(card.button.getAttribute('aria-expanded'),'false');
+  card.button.click();
+  list.setClasses('flex w-45');
+  context.fitSquadExpand(wrapper);
+  assert.ok(!wrapper.hasAttribute('data-yak-squad-expanded'));
+  assert.equal(card.button,null);
+  context.fitSquadExpand(wrapper);
+  assert.equal(created.length,2);
+});
+
+test('squad expansion is scoped to narrow portrait and preserves the card scroller', () => {
+  const start = source.indexOf('  (function () {',source.indexOf('  /* 5. Portrait-native'));
+  const end = source.indexOf('    yakWatchWindows(fitModals);',start);
+  let style;
+  vm.runInNewContext(source.slice(start,end) + '  })();',{
+    document:{createElement:() => ({}),head:{appendChild:node => { style = node.textContent; }}}
+  });
+  const media = style.indexOf('@media (orientation: portrait) and (max-width: 639.98px)');
+  assert.ok(style.indexOf('[data-yak-squad-expand-button] { display: none !important; }') < media);
+  assert.ok(style.indexOf('[data-yak-squad-expanded] > :first-child { display: none !important; }') > media);
+  assert.ok(style.includes('[data-yak-squad-expanded] > :nth-child(2) > [class~="lg:w-132"] { max-height: none !important;'));
+  assert.ok(style.includes('[data-yak-squad-expanded] > :nth-child(2) div.grid.grid-cols-6 > [class~="col-span-3"] { grid-column: span 6 / span 6 !important; }'));
+  assert.ok(style.includes('[data-yak-squad-expand-button][aria-expanded="true"] [data-yak-collapse-icon] { display: block; }'));
+  assert.ok(style.includes('min-width: 0 !important; overflow: hidden !important; padding: 4px 10px !important;'));
 });
 
 test('portrait card title stays unclipped while the tab strip remains scrollable', () => {

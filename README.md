@@ -8,6 +8,7 @@ An unofficial Android app for [Yakkamon](https://yakkamon.com/) built with Kotli
 
 - **Optional portrait mode**: Enable Lock orientation after a confirmation about possible layout issues; leave it off to follow your phone's sensor without orientation spoofing
 - **Portrait-friendly layouts**: Improved menus, caught-Yakkamon popups, PvP "See all" lists, and battle framing that fits your team on screen
+- **Expandable Squad details**: Expand the selected Yakkamon card beneath the tabs in portrait, then return to the split view
 - **Top vs bottom battles**: An optional portrait layout places your team below the enemy team; changes apply during preparation or the next battle if combat has started
 - **Tabbed settings**: Main contains display/game options; Notifications contains alert controls; Languages selects the app language
 - **App languages**: English, Spanish, Simplified Chinese, Japanese, Dutch, or System default for YakBrowser menus, dialogs, and notifications; the game language is unchanged
@@ -74,7 +75,7 @@ Customized views fit a single canvas rather than scrolling. Very dense grids shr
 
 ## 🔗 Download
 
-**Current source/build:** version **1.0.15**, Android **version code 17**.
+**Current source/build:** version **1.0.16**, Android **version code 18**.
 
 🔗 Download the latest APK directly from GitHub Releases: **[Go to Latest Release Page](https://github.com/ispankzombiez/Yak-Browser/releases/latest)**
 

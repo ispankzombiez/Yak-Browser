@@ -1,4 +1,8 @@
 <resources>
+    <string-array name="whats_new_1_0_16">
+        <item>Expand the selected Squad card in portrait to see more Yakkamon details</item>
+        <item>Fix portrait menu layouts and overlapping text, and reduce flashing when menus open</item>
+    </string-array>
     <string-array name="whats_new_1_0_15">
         <item>Add zone widgets and an optional silent ongoing notification showing estimated count/max progress</item>
         <item>Customize each display with bars, circles or text, sizing, grids, draggable zone groups and presets</item>

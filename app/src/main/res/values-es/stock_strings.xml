@@ -1,4 +1,8 @@
 <resources>
+    <string-array name="whats_new_1_0_16">
+        <item>Amplía la tarjeta del Yakkamon seleccionado en el equipo para ver más detalles en vertical</item>
+        <item>Mejoras en los menús verticales y el texto superpuesto, con menos parpadeos al abrir menús</item>
+    </string-array>
     <string-array name="whats_new_1_0_15">
         <item>Nuevos widgets de zonas y una notificación permanente silenciosa opcional con cantidades y progreso estimados</item>
         <item>Personaliza cada diseño con barras, círculos o texto, tamaños, cuadrículas, zonas arrastrables y ajustes predefinidos</item>

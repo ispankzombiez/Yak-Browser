@@ -1,4 +1,8 @@
 <resources>
+    <string-array name="whats_new_1_0_16">
+        <item>在竖屏下展开队伍中所选Yakkamon的卡片，查看更多详情</item>
+        <item>修复竖屏菜单布局和文字重叠问题，减少打开菜单时的闪烁</item>
+    </string-array>
     <string-array name="whats_new_1_0_15">
         <item>新增区域组件和可选的静音常驻通知，显示预计数量、容量和进度</item>
         <item>可分别自定义进度条、圆环或文字、大小、网格、拖动区域组和预设布局</item>

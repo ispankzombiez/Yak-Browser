@@ -1129,6 +1129,9 @@
 
     var style = document.createElement('style');
     style.textContent = [
+      // The control is created only for a squad card. Outside narrow portrait
+      // it stays dormant and the game's own landscape layout is untouched.
+      '[data-yak-squad-expand-button] { display: none !important; }',
       '@media (orientation: portrait) and (max-width: 639.98px) {',
       '  [data-yak-portrait-shell] div.grid.shrink-0[class*="grid-cols-"] {',
       '    grid-template-columns: minmax(0, 1fr) auto !important;',
@@ -1183,13 +1186,43 @@
       '    display: flex !important; min-height: 0 !important;',
       '    flex: 1 1 0 !important; overflow-y: auto !important;',
       '  }',
+      // Expand the selected squad card into the same space that previously
+      // held both panes. Keep the tabs above it and the card's own scroller
+      // and footer intact; collapsing restores the original split.
+      '  [data-yak-squad-expanded] > :first-child { display: none !important; }',
+      '  [data-yak-squad-expanded] > :nth-child(2) { width: 100% !important; flex: 1 1 0 !important; min-height: 0 !important; }',
+      '  [data-yak-squad-expanded] > :nth-child(2) > [class~="lg:w-132"] { max-height: none !important; margin-right: 0 !important; }',
+      '  [data-yak-squad-expanded] > :nth-child(2) div.grid.grid-cols-6 > [class~="col-span-3"] { grid-column: span 6 / span 6 !important; }',
+      '  [data-yak-squad-expand-card] > div.bg-paper.flex.flex-col > div.relative.shrink-0.h-12 > div.absolute.inset-0.flex {',
+      '    padding-left: 48px !important; padding-right: 48px !important;',
+      '  }',
+      '  [data-yak-squad-expand-card] > div.bg-paper.flex.flex-col > div.relative.shrink-0.h-12 > div.absolute.inset-0.flex > span.flex {',
+      '    min-width: 0 !important; max-width: 100% !important;',
+      '  }',
+      '  [data-yak-squad-expand-card] > div.bg-paper.flex.flex-col > div.relative.shrink-0.h-12 span[data-diag-mask] {',
+      '    min-width: 0 !important; overflow: hidden !important; padding: 4px 10px !important;',
+      '  }',
+      '  [data-yak-squad-expand-button] {',
+      '    display: block !important; position: absolute !important; z-index: 20 !important;',
+      '    top: 4px !important; right: 4px !important; width: 40px !important; height: 40px !important;',
+      '    padding: 0 !important; border: 0 !important; background: transparent !important; cursor: pointer;',
+      '    touch-action: manipulation; line-height: 0;',
+      '  }',
+      '  [data-yak-squad-expand-button] > img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }',
+      '  [data-yak-squad-expand-button] > svg { position: absolute; inset: 9px; width: 22px; height: 22px; pointer-events: none; }',
+      '  [data-yak-squad-expand-button] [data-yak-collapse-icon],',
+      '  [data-yak-squad-expand-button][aria-expanded="true"] [data-yak-expand-icon] { display: none; }',
+      '  [data-yak-squad-expand-button][aria-expanded="true"] [data-yak-collapse-icon] { display: block; }',
+      '  [data-yak-squad-expand-button]:active { transform: translateY(1px); }',
+      '  [data-yak-squad-expand-button]:focus-visible { outline: 2px solid #111; outline-offset: 2px; border-radius: 50%; }',
       // Task badges in the squad card use a fixed 16px height even when
       // a label such as "Growing ember crops" wraps in the narrow art pane.
       // Let the badge grow and reserve space below the sprite for it.
       '  ' + SQUAD_TASK_ART + ' { padding-bottom: 52px !important; }',
+      '  ' + SQUAD_TASK_ART + ' > span.absolute[class~="bottom-2"] { right: 4px !important; }',
       '  ' + SQUAD_TASK_ART + ' > span.absolute[class~="bottom-2"] > span.inline-flex.rounded-full {',
       '    height: auto !important; min-height: 16px !important; max-width: 100% !important;',
-      '    padding: 3px 6px !important; line-height: 1.15 !important;',
+      '    padding: 3px 4px !important; line-height: 1.15 !important;',
       '    text-align: center !important; justify-content: center !important; overflow-wrap: anywhere !important;',
       '  }',
       // The detail card's action footer pins every action button at
@@ -1427,6 +1460,58 @@
     ].join('\n');
     (document.head || document.documentElement).appendChild(style);
 
+    function fitSquadExpand(wrapper) {
+      var children = wrapper.children;
+      var squad = children.length === 2 && children[0].classList.contains('w-[32%]') &&
+        (children[1].classList.contains('wide:flex') || children[1].classList.contains('sm:flex'));
+      var card = squad && children[1].querySelector('div[class~="lg:w-132"]');
+      var header = card && card.querySelector('div.bg-paper.flex.flex-col > div.relative.shrink-0.h-12');
+      if (!header) {
+        if (wrapper.__yakSquadExpand) {
+          wrapper.removeAttribute('data-yak-squad-expanded');
+          var oldButtons = wrapper.querySelectorAll('[data-yak-squad-expand-button]');
+          for (var i = 0; i < oldButtons.length; i++) oldButtons[i].remove();
+          wrapper.__yakSquadExpand = false;
+        }
+        return;
+      }
+      wrapper.__yakSquadExpand = true;
+      if (!card.hasAttribute('data-yak-squad-expand-card')) card.setAttribute('data-yak-squad-expand-card', '');
+      var button = card.querySelector('[data-yak-squad-expand-button]');
+      if (!button) {
+        button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('data-yak-squad-expand-button', '');
+        // Use the site's own blue round button, with outlined arrows like the
+        // game's other icons. These are static assets, not game actions.
+        function glyph(attr, path) {
+          return '<svg ' + attr + ' viewBox="0 0 24 24" aria-hidden="true">' +
+            '<path d="' + path + '" fill="none" stroke="#000" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<path d="' + path + '" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '</svg>';
+        }
+        button.innerHTML = '<img src="/images/ui/buttons/blue_round_button.svg" alt="">' +
+          glyph('data-yak-expand-icon', 'M4 10V4h6M4 4l6 6M20 14v6h-6m6 0-6-6') +
+          glyph('data-yak-collapse-icon', 'M10 4v6H4m6 0L4 4M14 20v-6h6m-6 0 6 6');
+        button.addEventListener('click', function (event) {
+          event.stopPropagation();
+          if (wrapper.hasAttribute('data-yak-squad-expanded')) wrapper.removeAttribute('data-yak-squad-expanded');
+          else wrapper.setAttribute('data-yak-squad-expanded', '');
+          syncSquadExpandButton(button, wrapper);
+        });
+        card.appendChild(button);
+      }
+      syncSquadExpandButton(button, wrapper);
+    }
+
+    function syncSquadExpandButton(button, wrapper) {
+      var expanded = wrapper.hasAttribute('data-yak-squad-expanded');
+      var label = expanded ? 'Collapse Yakkamon details' : 'Expand Yakkamon details';
+      if (button.getAttribute('aria-expanded') !== String(expanded)) button.setAttribute('aria-expanded', String(expanded));
+      if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
+      if (button.title !== label) button.title = label;
+    }
+
     function fitPortraitShell(modal) {
       var wrappers = modal.querySelectorAll('[class*="max-w-4xl"], [class*="max-w-6xl"]');
       for (var i = 0; i < wrappers.length; i++) {
@@ -1440,6 +1525,7 @@
         } else {
           wrapper.removeAttribute('data-yak-portrait-columns');
         }
+        fitSquadExpand(wrapper);
         if (children.length === 2 && children[0].classList.contains('w-56') &&
             children[1].classList.contains('min-w-0')) {
           wrapper.setAttribute('data-yak-battle-columns', '');

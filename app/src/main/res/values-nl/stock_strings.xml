@@ -1,4 +1,8 @@
 <resources>
+    <string-array name="whats_new_1_0_16">
+        <item>Vergroot de geselecteerde Squad-kaart in portretstand om meer Yakkamon-details te zien</item>
+        <item>Verbeterde menu-indeling en overlappende tekst in portretstand, met minder geflikker bij het openen</item>
+    </string-array>
     <string-array name="whats_new_1_0_15">
         <item>Nieuwe gebiedswidgets en een optionele stille doorlopende melding met geschatte aantallen en voortgang</item>
         <item>Pas elke weergave aan met balken, cirkels of tekst, grootte, rasters, sleepbare gebieden en voorinstellingen</item>

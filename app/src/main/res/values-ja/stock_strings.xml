@@ -1,4 +1,8 @@
 <resources>
+    <string-array name="whats_new_1_0_16">
+        <item>縦画面で選択中のチームのYakkamonカードを拡大し、詳細を見やすくしました</item>
+        <item>縦画面のメニュー配置と文字の重なりを修正し、メニューを開く際のちらつきを軽減しました</item>
+    </string-array>
     <string-array name="whats_new_1_0_15">
         <item>エリアの推定数と進捗を表示するウィジェットと、任意の無音の常時通知を追加</item>
         <item>バー・円・テキスト、サイズ、グリッド、エリアのドラッグ配置、プリセットで各表示を個別に編集できます</item>
