@@ -66,8 +66,6 @@
     <string name="top_bottom_battles_on">味方を下、敵を上に配置し、追加のズームアウトを行いません（縦画面のみ）。準備中に適用され、戦闘開始後は次のバトルから適用されます。</string>
     <string name="reload_game_title">ゲームを再読み込み</string>
     <string name="reload_game_summary">アプリを閉じずにゲームページを再起動します</string>
-    <string name="login_title">ログイン</string>
-    <string name="login_summary">アプリ内で yakkamon.com を開いてログインします</string>
     <string name="about_title">このアプリについて</string>
     <string name="version_title">バージョン</string>
     <string name="version_unknown">不明</string>

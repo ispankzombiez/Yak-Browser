@@ -72,9 +72,4 @@
         app:summary="@string/reload_game_summary"
         app:title="@string/reload_game_title" />
 
-    <Preference
-        app:key="login"
-        app:summary="@string/login_summary"
-        app:title="@string/login_title" />
-
 </PreferenceScreen>

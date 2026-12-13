@@ -376,17 +376,6 @@ class SettingsActivity : AppCompatActivity() {
                     true
                 }
 
-            // "Login": open the site's sign-in page INSIDE the app WebView
-            // (not a Custom Tab) — the session it writes must land in this
-            // app's storage, same origin as /play, so the beta-access gate
-            // sees it on the next launch.
-            findPreference<Preference>(KEY_LOGIN)?.onPreferenceClickListener =
-                Preference.OnPreferenceClickListener {
-                    AppPreferences.requestOpenUrl(requireContext(), LOGIN_URL)
-                    requireActivity().finish()
-                    true
-                }
-
             // Version, straight from the package (no BuildConfig needed).
             findPreference<Preference>(KEY_VERSION)?.summary = runCatching {
                 requireContext().packageManager
@@ -437,8 +426,6 @@ class SettingsActivity : AppCompatActivity() {
             private const val KEY_NOTIFICATION_PERMISSION = "notification_permission"
             private const val ORIENTATION_WARNING = "orientation_warning"
             private const val KEY_RELOAD = "reload_game"
-            private const val KEY_LOGIN = "login"
-            private const val LOGIN_URL = "https://yakkamon.com"
             private const val KEY_VERSION = "about_version"
             private const val KEY_PRIVACY = "about_privacy"
             private const val KEY_SUPPORT = "about_support"

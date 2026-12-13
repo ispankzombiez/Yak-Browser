@@ -270,10 +270,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         // "Reload game" (settings row / long-press shortcut): consume the
-        // flag HERE so this creation always lands on the game site (/play)
-        // — even if the player had opened the sign-in page (yakkamon.com)
-        // via the Login row. Saved state would resurrect that page, so a
-        // pending reload skips the restore.
+        // flag HERE so this creation always lands on the game site (/play).
+        // Saved state would resurrect the previous page, so a pending reload
+        // skips the restore.
         val reloadPending = AppPreferences.consumeReloadRequest(this)
 
         if (savedInstanceState != null && !reloadPending) {
@@ -793,17 +792,6 @@ class MainActivity : AppCompatActivity() {
             recreate()
         }
 
-        // "Login" (settings row): open the site's sign-in page here in the
-        // app. The gate on /play shares this storage (same origin), so once
-        // a session with beta access exists, the next launch boots the game
-        // through the site's own alpha testing check. Checked AFTER the
-        // reload request so a pending login survives a recreate() above.
-        AppPreferences.consumeOpenUrlRequest(this)?.let { url ->
-            if (url.startsWith("https://")) {
-                errorPanel.visibility = View.GONE
-                webView.loadUrl(url)
-            }
-        }
     }
 
     /** Applies the "Settings access" toggle to the floating gear button. */

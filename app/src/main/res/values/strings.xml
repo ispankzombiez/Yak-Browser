@@ -67,8 +67,6 @@
     <string name="top_bottom_battles_on">Your team below, enemies above, without the extra battle zoom-out (portrait only). Changes apply in preparation, or next battle if combat has started.</string>
     <string name="reload_game_title">Reload game</string>
     <string name="reload_game_summary">Restarts the game page without closing the app</string>
-    <string name="login_title">Login</string>
-    <string name="login_summary">Open yakkamon.com to sign in (right here in the app)</string>
     <string name="about_title">About</string>
     <string name="version_title">Version</string>
     <string name="version_unknown">Unknown</string>

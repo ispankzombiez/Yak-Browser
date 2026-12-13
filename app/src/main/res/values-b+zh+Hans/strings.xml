@@ -66,8 +66,6 @@
     <string name="top_bottom_battles_on">我方在下，敌方在上，不额外缩小战斗画面（仅限竖屏）。准备阶段立即生效；若战斗已开始，则在下一场生效。</string>
     <string name="reload_game_title">重新加载游戏</string>
     <string name="reload_game_summary">不关闭应用，重新加载游戏页面</string>
-    <string name="login_title">登录</string>
-    <string name="login_summary">在应用内打开 yakkamon.com 进行登录</string>
     <string name="about_title">关于</string>
     <string name="version_title">版本</string>
     <string name="version_unknown">未知</string>

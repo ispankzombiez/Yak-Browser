@@ -184,6 +184,7 @@ class SettingsActivityTest {
         for (key in keys) assertFalse(fragment.findPreference<SwitchPreferenceCompat>(key)!!.isChecked)
         // "Settings access" is the one Main toggle that starts ON: the gear shows.
         assertTrue(fragment.findPreference<SwitchPreferenceCompat>(AppPreferences.KEY_SETTINGS_GEAR_VISIBLE)!!.isChecked)
+        assertNull(fragment.findPreference<Preference>("login"))
         assertTrue(AppPreferences.isSettingsGearVisible(application))
         assertFalse(AppPreferences.isOrientationLockEnabled(application))
         assertFalse(AppPreferences.isKeepScreenOn(application))

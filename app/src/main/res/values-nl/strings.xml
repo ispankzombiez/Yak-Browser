@@ -66,8 +66,6 @@
     <string name="top_bottom_battles_on">Jouw team onder, vijanden boven, zonder extra uitzoomen (alleen staand). Geldt tijdens de voorbereiding, of vanaf het volgende gevecht als het al begonnen is.</string>
     <string name="reload_game_title">Spel herladen</string>
     <string name="reload_game_summary">Herstart de spelpagina zonder de app te sluiten</string>
-    <string name="login_title">Inloggen</string>
-    <string name="login_summary">Open yakkamon.com om binnen de app in te loggen</string>
     <string name="about_title">Over</string>
     <string name="version_title">Versie</string>
     <string name="version_unknown">Onbekend</string>

@@ -97,13 +97,6 @@ object AppPreferences {
      */
     const val KEY_PENDING_RELOAD = "pending_reload"
 
-    /**
-     * One-shot URL set by the "Login" settings row: the browser screen
-     * loads it in the in-app WebView on resume (same origin as /play, so
-     * the session it writes is seen by the beta-access gate).
-     */
-    const val KEY_PENDING_URL = "pending_url"
-
     /** Number of app starts; drives when the Play rating prompt fires. */
     const val KEY_SESSION_COUNT = "session_count"
 
@@ -250,19 +243,6 @@ object AppPreferences {
         if (!prefs.getBoolean(KEY_PENDING_RELOAD, false)) return false
         prefs.edit().putBoolean(KEY_PENDING_RELOAD, false).apply()
         return true
-    }
-
-    fun requestOpenUrl(context: Context, url: String) {
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit().putString(KEY_PENDING_URL, url).apply()
-    }
-
-    /** The pending URL exactly once; clears it when observed. */
-    fun consumeOpenUrlRequest(context: Context): String? {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        val url = prefs.getString(KEY_PENDING_URL, null) ?: return null
-        prefs.edit().putString(KEY_PENDING_URL, null).apply()
-        return url
     }
 
     /**

@@ -66,8 +66,6 @@
     <string name="top_bottom_battles_on">Tu equipo abajo y los enemigos arriba, sin alejar más la vista (solo en vertical). Se aplica durante la preparación, o en el siguiente combate si ya ha comenzado.</string>
     <string name="reload_game_title">Recargar juego</string>
     <string name="reload_game_summary">Reinicia la página del juego sin cerrar la aplicación</string>
-    <string name="login_title">Iniciar sesión</string>
-    <string name="login_summary">Abre yakkamon.com para iniciar sesión dentro de la aplicación</string>
     <string name="about_title">Acerca de</string>
     <string name="version_title">Versión</string>
     <string name="version_unknown">Desconocida</string>
