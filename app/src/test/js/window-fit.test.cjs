@@ -311,7 +311,7 @@ test('PvP list fitting handles loading, detail arrival, and reused non-PvP wrapp
   const wrapper = layer('flex max-w-4xl');
   wrapper.closest = () => ({});
   wrapper.children = [layer('flex w-62 shrink-0 flex-col')];
-  const modal = {querySelectorAll:selector => selector.includes('max-w-4xl') ? [wrapper] : []};
+  const modal = {querySelector:() => null,querySelectorAll:selector => selector.includes('max-w-4xl') ? [wrapper] : []};
   context.fitPortraitShell(modal);
   assert.ok(wrapper.hasAttribute('data-yak-pvp-columns'));
   wrapper.children.push(layer('flex min-h-0 min-w-0 flex-1'));
@@ -334,7 +334,7 @@ test('portrait shells recognize both detail-pane breakpoints and clear stale fit
   const wrapper = layer('flex max-w-4xl');
   wrapper.closest = () => null;
   wrapper.children = [layer('flex w-45'),layer('hidden flex-1 wide:flex')];
-  const modal = {querySelectorAll:selector => selector.includes('max-w-4xl') ? [wrapper] : []};
+  const modal = {querySelector:() => null,querySelectorAll:selector => selector.includes('max-w-4xl') ? [wrapper] : []};
   context.fitPortraitShell(modal);
   assert.ok(wrapper.hasAttribute('data-yak-portrait-columns'));
   wrapper.children[1].setClasses('hidden flex-1 sm:flex');
@@ -406,6 +406,53 @@ test('squad card expand control toggles accessibly, survives card replacement, a
   assert.equal(created.length,2);
 });
 
+test('squad expansion recognizes the new tag-aware minimum-height header', () => {
+  const start = source.indexOf('    function fitSquadExpand(');
+  const end = source.indexOf('    function fitPortraitShell(',start);
+  let headerSelector;
+  const card = element();
+  card.querySelector = selector => {
+    if (selector.includes('data-yak-squad-expand-button')) return element();
+    headerSelector = selector;
+    return selector.includes('.min-h-12') ? {} : null;
+  };
+  const detail = layer('hidden wide:flex');
+  detail.querySelector = () => card;
+  const wrapper = layer('flex max-w-4xl');
+  wrapper.children = [layer('flex w-[32%]'),detail];
+  const context = vm.createContext({});
+  vm.runInContext(source.slice(start,end),context);
+  context.fitSquadExpand(wrapper);
+  assert.ok(headerSelector.includes(':is(.h-12, .min-h-12)'));
+  assert.ok(card.hasAttribute('data-yak-squad-expand-card'));
+});
+
+test('nested tag dialog fitting uses the shell content edge and ignores other dialogs', () => {
+  const start = source.indexOf('    function fitNestedTagDialogs(');
+  const end = source.indexOf('    // Stacks the wrapper',start);
+  const backdrop = layer('fixed inset-0');
+  const tags = element();
+  tags.parentElement = backdrop;
+  tags.querySelector = () => ({});
+  const other = element();
+  other.parentElement = backdrop;
+  other.querySelector = () => null;
+  let left = 64;
+  const modal = {
+    querySelectorAll:() => [tags,other],
+    querySelector:() => ({getBoundingClientRect:() => ({left})})
+  };
+  const context = vm.createContext({});
+  vm.runInContext(source.slice(start,end),context);
+  context.fitNestedTagDialogs(modal);
+  assert.ok(tags.hasAttribute('data-yak-tag-dialog'));
+  assert.ok(!other.hasAttribute('data-yak-tag-dialog'));
+  assert.equal(backdrop.style.getPropertyValue('--yak-tag-left'),'64px');
+  left = 72;
+  context.fitNestedTagDialogs(modal);
+  assert.equal(backdrop.style.getPropertyValue('--yak-tag-left'),'72px');
+});
+
 test('squad expansion is scoped to narrow portrait and preserves the card scroller', () => {
   const start = source.indexOf('  (function () {',source.indexOf('  /* 5. Portrait-native'));
   const end = source.indexOf('    yakWatchWindows(fitModals);',start);
@@ -432,6 +479,18 @@ test('portrait card title stays unclipped while the tab strip remains scrollable
   const header = '[data-yak-card-tabs] > div.absolute.inset-0 > div.flex.w-full > div';
   assert.ok(style.includes(header + ':first-child {\n    overflow: visible !important;'));
   assert.ok(style.includes(header + ':last-child {\n    overflow-x: auto !important;'));
+});
+
+test('portrait header reveals Codex actions for both old and current game breakpoints', () => {
+  const start = source.indexOf('  (function () {',source.indexOf('  /* 5. Portrait-native'));
+  const end = source.indexOf('    yakWatchWindows(fitModals);',start);
+  let style;
+  vm.runInNewContext(source.slice(start,end) + '  })();',{
+    document:{createElement:() => ({}),head:{appendChild:node => { style = node.textContent; }}}
+  });
+  const actions = '[data-yak-portrait-shell] div.grid.shrink-0[class*="grid-cols-"] > div.justify-self-end > ';
+  assert.ok(style.includes(actions + ':is([class~="sm:block"], [class~="wide:block"]) {\n    display: block !important;'));
+  assert.ok(style.includes(actions + ':is([class~="sm:flex"], [class~="wide:flex"]) {\n    display: flex !important;'));
 });
 
 test('portrait squad task badges expand for wrapped labels and leave room below the sprite', () => {
@@ -499,6 +558,36 @@ test('portrait cup layout stacks the team and rewards and gives tab groups separ
   assert.ok(style.includes(columns + ' > div.w-52 { width: 100% !important; max-height: 42% !important;'));
   assert.ok(style.includes(columns + ' > div.flex.min-w-0.flex-1 { width: 100% !important; flex: 1 1 0 !important; min-height: 0 !important; }'));
   assert.ok(style.includes(tabs + ' { flex-direction: column !important;'));
+});
+
+test('portrait reward strip wraps only its overflowing reward group and Trainer Centre stacks', () => {
+  const start = source.indexOf('  (function () {',source.indexOf('  /* 5. Portrait-native'));
+  const end = source.indexOf('    yakWatchWindows(fitModals);',start);
+  let style;
+  vm.runInNewContext(source.slice(start,end) + '  })();',{
+    document:{createElement:() => ({}),head:{appendChild:node => { style = node.textContent; }}}
+  });
+  const reward = '[data-yak-portrait-shell] [class~="max-w-5xl"]' +
+    ' div.min-w-0.flex-1.items-center:has(> span.flex-1 + span.flex.shrink-0)';
+  const trainer = '[data-yak-portrait-shell] div.flex.min-h-0.flex-1.gap-4' +
+    '[class~="px-4.5"][class~="pt-1"]' +
+    ':has(> [class~="w-52"][class~="shrink-0"] + [class~="min-w-0"][class~="flex-1"])';
+  assert.ok(style.includes('@media (orientation: portrait) and (max-width: 639.98px)'));
+  // The reward group keeps its own line only when it cannot share one; the
+  // label is never forced wide, so a strip that already fits stays one line.
+  assert.ok(style.includes(reward + ' { flex-wrap: wrap !important; row-gap: 2px !important; }'));
+  assert.ok(!style.includes(reward + ' > span.flex-1'));
+  assert.ok(!style.includes(reward + ' > span.flex.shrink-0'));
+  // The trainer row becomes a stacked, internally scrolling column. Its
+  // columns are <section> elements, so the rules select by class only.
+  assert.ok(style.includes(trainer + ' {'));
+  assert.ok(style.includes('flex-direction: column !important; align-items: stretch !important; overflow-y: auto !important;'));
+  assert.ok(style.includes(trainer + ' > [class~="w-52"] { width: 100% !important; flex: 0 0 auto !important; }'));
+  assert.ok(style.includes(trainer + ' > [class~="min-w-0"] { width: 100% !important; flex: 0 0 auto !important; }'));
+  assert.ok(!style.includes(trainer + ' > div[class~="w-52"]'));
+  // Scoping guards: neither rule may reach the Trade rows or the cup columns.
+  assert.ok(!style.includes('[class~="max-w-5xl"] div.min-h-11'));
+  assert.ok(!style.includes('div.flex.min-h-0.flex-1.gap-4 {'));
 });
 
 test('portrait feeding dialog stacks and wraps content while keeping its footer accessible', () => {

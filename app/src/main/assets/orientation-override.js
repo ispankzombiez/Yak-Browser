@@ -1126,6 +1126,20 @@
     var TAMING_BODY = TAMING_MODAL + ' div.bg-paper > div.relative.flex.h-60';
     var TAMING_PANES = TAMING_BODY + ' > div.flex.min-h-0.flex-1.gap-3';
     var TAMING_FOOTER = TAMING_MODAL + ' div.bg-paper > div.relative.shrink-0.h-10';
+    // Trainer Centre's contest/events column is a fixed 208px beside the
+    // Special catches feed, leaving that feed 36px wide in portrait. The row
+    // also carries its own padding (`px-4.5 pt-1`), which no other two-pane
+    // row in the app has, so the selector stays unique.
+    var TRAINER_COLUMNS = '[data-yak-portrait-shell] div.flex.min-h-0.flex-1.gap-4' +
+      '[class~="px-4.5"][class~="pt-1"]' +
+      ':has(> [class~="w-52"][class~="shrink-0"] + [class~="min-w-0"][class~="flex-1"])';
+    // The cup reward strip keeps its label and a fixed-width reward group on
+    // one line: at 210px the group needs 186px and the amount chip runs past
+    // the card's rounded edge. Matched only inside the cup panel (`max-w-5xl`)
+    // and only when the second child is the `shrink-0` reward group, so the
+    // Trade offer rows (button + span) and the PvP list are unaffected.
+    var REWARD_STRIP = '[data-yak-portrait-shell] [class~="max-w-5xl"]' +
+      ' div.min-w-0.flex-1.items-center:has(> span.flex-1 + span.flex.shrink-0)';
 
     var style = document.createElement('style');
     style.textContent = [
@@ -1163,10 +1177,10 @@
       // spacer, which the invisible back button does not fill; the tab
       // strip is a separate row and is untouched. `~=` (whole class word)
       // rather than `*=` so a `max-sm:block` variant is never matched.
-      '  [data-yak-portrait-shell] div.grid.shrink-0[class*="grid-cols-"] > div.justify-self-end > [class~="sm:block"] {',
+      '  [data-yak-portrait-shell] div.grid.shrink-0[class*="grid-cols-"] > div.justify-self-end > :is([class~="sm:block"], [class~="wide:block"]) {',
       '    display: block !important;',
       '  }',
-      '  [data-yak-portrait-shell] div.grid.shrink-0[class*="grid-cols-"] > div.justify-self-end > [class~="sm:flex"] {',
+      '  [data-yak-portrait-shell] div.grid.shrink-0[class*="grid-cols-"] > div.justify-self-end > :is([class~="sm:flex"], [class~="wide:flex"]) {',
       '    display: flex !important;',
       '  }',
       '  [data-yak-portrait-columns] {',
@@ -1215,6 +1229,18 @@
       '  [data-yak-squad-expand-button][aria-expanded="true"] [data-yak-collapse-icon] { display: block; }',
       '  [data-yak-squad-expand-button]:active { transform: translateY(1px); }',
       '  [data-yak-squad-expand-button]:focus-visible { outline: 2px solid #111; outline-offset: 2px; border-radius: 50%; }',
+      // The new Squad header includes a Tag row and grows with its contents.
+      // Reserve the same corner for our control without clipping that row.
+      '  [data-yak-squad-expand-card] > div.bg-paper.flex.flex-col > div.relative.shrink-0.min-h-12 > div.relative.flex {',
+      '    padding-left: 48px !important; padding-right: 48px !important;',
+      '  }',
+      // Tags is a nested fixed dialog, not a root-level modal. Keep its panel
+      // clear of the shell sidebar and let its input and tag grid reflow.
+      '  [data-yak-tag-backdrop] { padding-left: var(--yak-tag-left) !important; }',
+      '  [data-yak-tag-dialog] div.flex.items-center.gap-3:has(input[maxlength="12"]) { flex-wrap: wrap !important; gap: 8px !important; }',
+      '  [data-yak-tag-dialog] div.flex.items-center.gap-3 > div.w-52 { width: 100% !important; min-width: 0 !important; }',
+      '  [data-yak-tag-dialog] ul.grid { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)) !important; }',
+      '  [data-yak-tag-dialog] ul.grid li > button > span.inline-flex { flex-shrink: 1 !important; }',
       // Task badges in the squad card use a fixed 16px height even when
       // a label such as "Growing ember crops" wraps in the narrow art pane.
       // Let the badge grow and reserve space below the sprite for it.
@@ -1396,6 +1422,20 @@
       '  ' + CUP_COLUMNS + ' > div.w-52 { width: 100% !important; max-height: 42% !important; flex: 0 1 auto !important; }',
       '  ' + CUP_COLUMNS + ' > div.flex.min-w-0.flex-1 { width: 100% !important; flex: 1 1 0 !important; min-height: 0 !important; }',
       '  ' + CUP_TABS + ' { flex-direction: column !important; gap: 0 !important; padding-right: 0 !important; }',
+      // The reward strip packs a fixed-width label group plus a `shrink-0`
+      // row of reward icons into a 210px content box: the group alone needs
+      // 186px, so the amount chip runs under the card's rounded edge. Let the
+      // row wrap instead — the group then drops to its own line only when the
+      // two cannot share one, and wider portraits keep the single-line look.
+      '  ' + REWARD_STRIP + ' { flex-wrap: wrap !important; row-gap: 2px !important; }',
+      // Trainer Centre stacks its contest/events column over the Special
+      // catches feed. The row becomes the scroller so neither column is
+      // clipped by the clipboard body's `overflow-hidden`.
+      '  ' + TRAINER_COLUMNS + ' {',
+      '    flex-direction: column !important; align-items: stretch !important; overflow-y: auto !important;',
+      '  }',
+      '  ' + TRAINER_COLUMNS + ' > [class~="w-52"] { width: 100% !important; flex: 0 0 auto !important; }',
+      '  ' + TRAINER_COLUMNS + ' > [class~="min-w-0"] { width: 100% !important; flex: 0 0 auto !important; }',
       '  [data-yak-card-tabs] { height: 76px !important; }',
       '  [data-yak-card-tabs] > div.absolute.inset-0 > div.flex.w-full {',
       '    flex-direction: column !important; align-items: flex-start !important; gap: 0 !important;',
@@ -1465,7 +1505,7 @@
       var squad = children.length === 2 && children[0].classList.contains('w-[32%]') &&
         (children[1].classList.contains('wide:flex') || children[1].classList.contains('sm:flex'));
       var card = squad && children[1].querySelector('div[class~="lg:w-132"]');
-      var header = card && card.querySelector('div.bg-paper.flex.flex-col > div.relative.shrink-0.h-12');
+      var header = card && card.querySelector('div.bg-paper.flex.flex-col > div.relative.shrink-0:is(.h-12, .min-h-12)');
       if (!header) {
         if (wrapper.__yakSquadExpand) {
           wrapper.removeAttribute('data-yak-squad-expanded');
@@ -1540,6 +1580,7 @@
         else wrapper.removeAttribute('data-yak-pvp-columns');
       }
 
+      fitNestedTagDialogs(modal);
       var records = modal.querySelectorAll('[class*="flex-[2]"]');
       for (var j = 0; j < records.length; j++) {
         var row = records[j].parentElement;
@@ -1570,6 +1611,24 @@
             footerRow.children[1].querySelectorAll('button').length >= 2 &&
             footerRow.scrollWidth > footerRow.clientWidth + 1) {
           footers[f].setAttribute('data-yak-card-footer', '');
+        }
+      }
+    }
+
+    function fitNestedTagDialogs(modal) {
+      var dialogs = modal.querySelectorAll('div.animate-modal-in');
+      var shellColumns = modal.querySelector('[data-yak-portrait-columns]');
+      if (!shellColumns) return;
+      var left = Math.max(4, shellColumns.getBoundingClientRect().left);
+      for (var i = 0; i < dialogs.length; i++) {
+        var dialog = dialogs[i], backdrop = dialog.parentElement;
+        if (!dialog.querySelector('input[maxlength="12"]') || !dialog.querySelector('ul.grid') ||
+            !backdrop || !backdrop.classList.contains('fixed') || !backdrop.classList.contains('inset-0')) continue;
+        dialog.setAttribute('data-yak-tag-dialog', '');
+        backdrop.setAttribute('data-yak-tag-backdrop', '');
+        var value = left + 'px';
+        if (backdrop.style.getPropertyValue('--yak-tag-left') !== value) {
+          backdrop.style.setProperty('--yak-tag-left', value);
         }
       }
     }
