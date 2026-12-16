@@ -89,7 +89,7 @@
     <string name="battle_alerts_on">Open Battles to schedule its next challenge refresh. One alert can arrive while the app is closed; open Battles again to schedule the next.</string>
     <string name="exact_alarms_title">Exact alarm timing</string>
     <string name="exact_alarms_off">Approximate timing: Android may delay alerts to save battery</string>
-    <string name="exact_alarms_on">Exact timing for zone alerts (needs the “Alarms &amp; reminders” permission)</string>
+    <string name="exact_alarms_on">Exact alarm delivery (needs “Alarms &amp; reminders” permission; predictions remain estimates)</string>
     <string name="test_notification_title">Send test notification</string>
     <string name="test_notification_summary">Sends a sample notification to check alerts work on this device</string>
     <string name="test_notification_sample_title">YakBrowser test</string>

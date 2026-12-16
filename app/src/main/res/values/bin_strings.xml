@@ -1,0 +1,19 @@
+<resources>
+    <string name="bin_alerts_title">Bin alerts</string>
+    <string name="bin_alerts_empty">Open the game to discover your bins.</string>
+    <string name="bin_alerts_notice">Keep the game open for at least a minute so production can be observed. Estimates may be early or late. Leave an amount empty to alert when full.</string>
+    <string name="bin_wood">Wood bin</string>
+    <string name="bin_berry">Berry bin</string>
+    <string name="bin_stone">Stone bin</string>
+    <string name="bin_crops">Crops bin</string>
+    <string name="bin_water">Water bin</string>
+    <string name="bin_clay">Clay bin</string>
+    <string name="bin_target_title">%1$s alert amount</string>
+    <string name="bin_target_full_hint">Full (%1$d)</string>
+    <string name="bin_target_full_summary">Alert when full (%1$d)</string>
+    <string name="bin_target_custom_summary">Alert at %1$s · capacity %2$d</string>
+    <string name="bin_target_invalid">Enter a whole number from 1 to %1$d, or leave empty for full.</string>
+    <string name="bin_notification_target">Estimated: %1$s reached</string>
+    <string name="bin_channel_name">Bin alerts</string>
+    <string name="bin_channel_description">Estimated and confirmed material bin alerts</string>
+</resources>

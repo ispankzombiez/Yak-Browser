@@ -45,6 +45,8 @@ class SettingsActivityTest {
     fun prepare() {
         application = RuntimeEnvironment.getApplication()
         PreferenceManager.getDefaultSharedPreferences(application).edit().clear().commit()
+        application.getSharedPreferences("bin_predictions", Application.MODE_PRIVATE).edit().clear().commit()
+        application.getSharedPreferences("bin_prediction_meta", Application.MODE_PRIVATE).edit().clear().commit()
         shadowOf(application).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
         shadowOf(application.getSystemService(NotificationManager::class.java)).setNotificationsEnabled(true)
     }
@@ -107,6 +109,38 @@ class SettingsActivityTest {
         assertTrue(unit.callChangeListener("3600"))
         unit.value = "3600"
         assertEquals(7_200_000L, AppPreferences.zoneAlertOffsetMs(application))
+    }
+
+    @Test
+    fun discoveredBinsHaveIndependentOptInAndOptionalBoundedTargets() {
+        val now = System.currentTimeMillis()
+        ZoneNotifier.onArrivalsReported(application, """
+            {"bins":{"player":"${"a".repeat(64)}","observedAt":$now,"items":[
+              {"id":"bin:wood","kind":"wood","amount":10,"capacity":1600},
+              {"id":"bin:berry","kind":"berry","amount":4,"capacity":50}]}}
+        """.trimIndent())
+        val fragment = openSettings(notifications = true)
+        val wood = fragment.findPreference<SwitchPreferenceCompat>(BinNotifier.enabledKey(application, "bin:wood"))!!
+        val berry = fragment.findPreference<SwitchPreferenceCompat>(BinNotifier.enabledKey(application, "bin:berry"))!!
+        val target = fragment.findPreference<EditTextPreference>(BinNotifier.targetKey(application, "bin:wood"))!!
+        assertFalse(wood.isChecked)
+        assertFalse(berry.isChecked)
+        assertFalse(wood.isEnabled)
+        assertFalse(target.isEnabled)
+        PreferenceManager.getDefaultSharedPreferences(application).edit()
+            .putBoolean(AppPreferences.KEY_PUSH_NOTIFICATIONS_ENABLED, true).commit()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(wood.isEnabled)
+        wood.isChecked = true
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(target.isEnabled)
+        assertFalse(berry.isChecked)
+        assertTrue(target.callChangeListener(""))
+        assertTrue(target.callChangeListener("1"))
+        assertTrue(target.callChangeListener("1600"))
+        for (invalid in listOf("0", "-1", "1601", "1.5", "999999999999")) {
+            assertFalse(target.callChangeListener(invalid))
+        }
     }
 
     @Test

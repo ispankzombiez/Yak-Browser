@@ -88,7 +88,7 @@
     <string name="battle_alerts_on">Open Gevechten om een melding voor de volgende vernieuwing te plannen. Eén melding kan aankomen terwijl de app gesloten is; open Gevechten opnieuw voor de volgende.</string>
     <string name="exact_alarms_title">Exacte meldingstijd</string>
     <string name="exact_alarms_off">Tijd bij benadering: Android kan meldingen uitstellen om batterij te besparen</string>
-    <string name="exact_alarms_on">Exacte timing voor gebiedsmeldingen (toestemming voor ‘Alarmen en herinneringen’ vereist)</string>
+    <string name="exact_alarms_on">Exacte aflevering van alarmen (toestemming voor ‘Alarmen en herinneringen’ vereist; voorspellingen blijven schattingen)</string>
     <string name="test_notification_title">Testmelding verzenden</string>
     <string name="test_notification_summary">Verstuurt een voorbeeldmelding om meldingen op dit apparaat te controleren</string>
     <string name="test_notification_sample_title">YakBrowser-test</string>

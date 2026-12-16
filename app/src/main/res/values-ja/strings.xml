@@ -88,7 +88,7 @@
     <string name="battle_alerts_on">バトルを開くと、次回のチャレンジ更新を通知予約します。アプリを閉じても一度通知できます。次の予約には再度バトルを開いてください。</string>
     <string name="exact_alarms_title">正確な通知時刻</string>
     <string name="exact_alarms_off">おおよその時刻：節電のため Android が通知を遅らせる場合があります</string>
-    <string name="exact_alarms_on">エリアを正確な時刻に通知します（「アラームとリマインダー」の権限が必要です）</string>
+    <string name="exact_alarms_on">アラームを正確な時刻に配信します（「アラームとリマインダー」の権限が必要です。予測は推定のままです）</string>
     <string name="test_notification_title">テスト通知を送信</string>
     <string name="test_notification_summary">この端末で通知が動作するか確認するため、サンプルを送信します</string>
     <string name="test_notification_sample_title">YakBrowser のテスト</string>

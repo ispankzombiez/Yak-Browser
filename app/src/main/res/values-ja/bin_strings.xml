@@ -1,0 +1,19 @@
+<resources>
+    <string name="bin_alerts_title">保管箱の通知</string>
+    <string name="bin_alerts_empty">ゲームを開くと保管箱が検出されます。</string>
+    <string name="bin_alerts_notice">生産量を観測できるよう、ゲームを1分以上開いたままにしてください。予測は早まったり遅れたりすることがあります。満杯時の通知は数量を空欄にしてください。</string>
+    <string name="bin_wood">木材の保管箱</string>
+    <string name="bin_berry">ベリーの保管箱</string>
+    <string name="bin_stone">石の保管箱</string>
+    <string name="bin_crops">作物の保管箱</string>
+    <string name="bin_water">水の保管箱</string>
+    <string name="bin_clay">粘土の保管箱</string>
+    <string name="bin_target_title">%1$sの通知数量</string>
+    <string name="bin_target_full_hint">満杯（%1$d）</string>
+    <string name="bin_target_full_summary">満杯時に通知（%1$d）</string>
+    <string name="bin_target_custom_summary">%1$sで通知 · 容量 %2$d</string>
+    <string name="bin_target_invalid">1～%1$dの整数を入力するか、満杯時に通知するには空欄にしてください。</string>
+    <string name="bin_notification_target">予測：%1$sに到達</string>
+    <string name="bin_channel_name">保管箱の通知</string>
+    <string name="bin_channel_description">材料の保管箱に関する予測・確認通知</string>
+</resources>

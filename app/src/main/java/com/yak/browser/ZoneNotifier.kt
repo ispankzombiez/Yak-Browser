@@ -35,8 +35,9 @@ object ZoneNotifier {
             Log.w("ZoneNotifier", "Ignoring a malformed arrival message.")
             return
         }
-        StockNotifier.onReport(context, message)
-        if (!message.has("stock") && !message.has("pins")) {
+        if (message.has("stock") || message.has("pins")) StockNotifier.onReport(context, message)
+        if (message.has("bins")) BinNotifier.onReport(context, message)
+        if (!message.has("stock") && !message.has("pins") && !message.has("bins")) {
             Log.w("ZoneNotifier", "Ignoring an arrival message without timers.")
             return
         }
@@ -110,13 +111,14 @@ object ZoneNotifier {
         }
         edit.apply()
         StockNotifier.refresh(context)
+        BinNotifier.refresh(context)
     }
 
     private fun migrateSafariReminders(context: Context) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val ids = prefs.all.keys.filter { it.endsWith(".at") }.map { it.removeSuffix(".at") }
         val legacyIds = ids.filter {
-            !it.startsWith(StockNotifier.PREFIX)
+            !it.startsWith(StockNotifier.PREFIX) && !it.startsWith(BinNotifier.PREFIX)
         }
         legacyIds.forEach { cancelReminder(context, it) }
         val notifications = NotificationManagerCompat.from(context)
@@ -191,6 +193,7 @@ object ZoneNotifier {
             StockNotifier.notify(context, zoneId)
             return
         }
+        if (zoneId.startsWith(BinNotifier.PREFIX)) BinNotifier.notify(context, zoneId)
     }
 
     /**
@@ -209,17 +212,28 @@ object ZoneNotifier {
     ): Boolean = post(context, key, ContextCompat.getContextForLanguage(context).getString(text), title)
 
     internal fun post(
-        context: Context, key: String, text: String, @StringRes title: Int
+        context: Context, key: String, text: String, @StringRes title: Int,
+        channelId: String = CHANNEL_ID,
+        @StringRes channelName: Int = R.string.arrival_channel_name,
+        @StringRes channelDescription: Int = R.string.arrival_channel_description
+    ): Boolean = post(context, key, text, ContextCompat.getContextForLanguage(context).getString(title),
+        channelId, channelName, channelDescription)
+
+    internal fun post(
+        context: Context, key: String, text: String, title: String,
+        channelId: String = CHANNEL_ID,
+        @StringRes channelName: Int = R.string.arrival_channel_name,
+        @StringRes channelDescription: Int = R.string.arrival_channel_description
     ): Boolean {
         if (!hasNotificationPermission(context)) return false
         val localized = ContextCompat.getContextForLanguage(context)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
-                CHANNEL_ID, localized.getString(R.string.arrival_channel_name),
+                channelId, localized.getString(channelName),
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = localized.getString(R.string.arrival_channel_description)
+                description = localized.getString(channelDescription)
             }
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
@@ -228,9 +242,9 @@ object ZoneNotifier {
             context, 0, Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(localized.getString(title))
+            .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(open)

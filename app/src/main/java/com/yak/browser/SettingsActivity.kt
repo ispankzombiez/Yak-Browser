@@ -23,6 +23,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.os.LocaleListCompat
 import androidx.fragment.app.DialogFragment
 import androidx.preference.Preference
+import androidx.preference.PreferenceCategory
 import androidx.preference.ListPreference
 import androidx.preference.EditTextPreference
 import androidx.preference.PreferenceFragmentCompat
@@ -174,6 +175,7 @@ class SettingsActivity : AppCompatActivity() {
                 AppCompatDelegate.getApplicationLocales().toLanguageTags()
             PreferenceManager.getDefaultSharedPreferences(requireContext())
                 .registerOnSharedPreferenceChangeListener(this)
+            rebuildBinPreferences()
             updateNotificationSettings()
             if (testAfterPermission && ZoneNotifier.areNotificationsAllowed(requireContext())) {
                 testAfterPermission = false
@@ -218,6 +220,60 @@ class SettingsActivity : AppCompatActivity() {
                 ZoneWidgetProvider.updateAll(requireContext().applicationContext)
                 updateNotificationSettings()
             }
+            if (key != null && (key.startsWith(BinNotifier.ENABLED_PREFIX) ||
+                    key.startsWith(BinNotifier.TARGET_PREFIX))) {
+                val id = BinNotifier.idFromKey(key)
+                BinNotifier.settingsChanged(requireContext().applicationContext, id)
+                updateNotificationSettings()
+            }
+        }
+
+        /** One switch and an optional custom threshold for each discovered bin. */
+        private fun rebuildBinPreferences() {
+            val category = findPreference<PreferenceCategory>(KEY_BIN_ALERTS) ?: return
+            val context = requireContext()
+            category.removeAll()
+            val bins = BinNotifier.bins(context)
+            if (bins.isEmpty()) {
+                category.addPreference(Preference(context).apply {
+                    isSelectable = false
+                    summary = getString(R.string.bin_alerts_empty)
+                })
+                return
+            }
+            category.addPreference(Preference(context).apply {
+                isSelectable = false
+                summary = getString(R.string.bin_alerts_notice)
+            })
+            for (bin in bins) {
+                category.addPreference(SwitchPreferenceCompat(context).apply {
+                    key = BinNotifier.enabledKey(context, bin.id)
+                    title = BinNotifier.name(context, bin.kind)
+                    setDefaultValue(false)
+                })
+                category.addPreference(EditTextPreference(context).apply {
+                    key = BinNotifier.targetKey(context, bin.id)
+                    title = getString(R.string.bin_target_title, BinNotifier.name(context, bin.kind))
+                    setDefaultValue("")
+                    setOnBindEditTextListener { field ->
+                        field.inputType = InputType.TYPE_CLASS_NUMBER
+                        field.hint = getString(R.string.bin_target_full_hint, bin.capacity)
+                    }
+                    summaryProvider = Preference.SummaryProvider<EditTextPreference> { preference ->
+                        val value = preference.text?.trim().orEmpty()
+                        if (value.isEmpty()) getString(R.string.bin_target_full_summary, bin.capacity)
+                        else if (value.toIntOrNull()?.let { it in 1..bin.capacity } != true) getString(R.string.bin_target_invalid, bin.capacity)
+                        else getString(R.string.bin_target_custom_summary, value, bin.capacity)
+                    }
+                    onPreferenceChangeListener = Preference.OnPreferenceChangeListener { _, newValue ->
+                        val value = (newValue as? String)?.trim().orEmpty()
+                        if (value.isNotEmpty() && value.toIntOrNull()?.let { it in 1..bin.capacity } != true) {
+                            Toast.makeText(context, getString(R.string.bin_target_invalid, bin.capacity), Toast.LENGTH_LONG).show()
+                            false
+                        } else true
+                    }
+                })
+            }
         }
 
         private fun updateNotificationSettings() {
@@ -228,6 +284,19 @@ class SettingsActivity : AppCompatActivity() {
                     getString(R.string.zone_status_blocked)
                 } else null
             val push = AppPreferences.isPushNotificationsEnabled(requireContext())
+            findPreference<PreferenceCategory>(KEY_BIN_ALERTS)?.let { category ->
+                for (i in 0 until category.preferenceCount) {
+                    val preference = category.getPreference(i)
+                    val key = preference.key ?: continue
+                    when {
+                        key.startsWith(BinNotifier.ENABLED_PREFIX) -> preference.isEnabled = push
+                        key.startsWith(BinNotifier.TARGET_PREFIX) -> {
+                            val id = BinNotifier.idFromKey(key)
+                            preference.isEnabled = push && BinNotifier.isEnabled(requireContext(), id)
+                        }
+                    }
+                }
+            }
             findPreference<Preference>(KEY_TEST_NOTIFICATION)?.isEnabled = push
             findPreference<Preference>(KEY_EXACT_ALARMS)?.isEnabled = push
             val full = AppPreferences.zoneAlertMode(requireContext()) == AppPreferences.ZONE_MODE_FULL
@@ -460,6 +529,7 @@ class SettingsActivity : AppCompatActivity() {
             private const val KEY_EXACT_ALARMS = "exact_alarms"
             private const val KEY_TEST_NOTIFICATION = "test_notification"
             private const val KEY_NOTIFICATION_PERMISSION = "notification_permission"
+            private const val KEY_BIN_ALERTS = "bin_alerts"
             private const val ORIENTATION_WARNING = "orientation_warning"
             private const val KEY_RELOAD = "reload_game"
             private const val KEY_VERSION = "about_version"

@@ -685,6 +685,33 @@ attr `data-yak-bar-lg`, pref `enlarge_bottom_bar`)
   keep it fitted without a two-second polling delay. The fitter discards its
   own DOM mutation records and does not resize its ResizeObserver targets.
 
+## Material bin alerts
+
+Bin alerts are opt-in per installed bin under Notifications. An empty target
+means the bin's current capacity; a custom whole-number target is constrained
+to that bin's capacity. The global push switch and Android notification
+permission still apply. Bins and targets are separated per player using a
+SHA-256 account identifier computed locally; raw account identifiers and bin
+data are not sent to YakBrowser servers.
+
+`bin-alerts.js` reads the game's live client store without dispatching actions.
+It locates the already-loaded game module and validates the shapes of the
+game's bin-list and capacity functions before calling them. If a site update
+changes those adapters, the feature fails closed rather than inventing a
+capacity. The watcher reports only the bin IDs, kinds, total amounts, capacities,
+observation time, and hashed player identifier over the existing local bridge.
+
+The game does not expose a full-at clock. `BinNotifier` estimates from at least
+three observations spanning a minute, using a rolling 30-minute window. A bin
+must be increasing; a collection or upgrade clears its production history.
+Alerts use the bin name as their title and say *Estimated: [target] reached*,
+because resting, hauling, consumption, changing workers,
+and other game activity can change the rate while the app is closed. One alert
+is sent per target until the amount drops or the target changes. Android may
+delay inexact alarms, and estimates are limited to seven days. The site's
+production rules can stop a crop harvest with some capacity still unused, so
+the numeric capacity target is not a guarantee of reaching that amount.
+
 ## About tab links
 
 The About tab (its own settings tab, `about_preferences.xml`) carries four

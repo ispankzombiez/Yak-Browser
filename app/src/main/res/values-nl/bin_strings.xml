@@ -1,0 +1,19 @@
+<resources>
+    <string name="bin_alerts_title">Opslagmeldingen</string>
+    <string name="bin_alerts_empty">Open het spel om je opslagbakken te vinden.</string>
+    <string name="bin_alerts_notice">Houd het spel minstens een minuut open om de productie te meten. Schattingen kunnen te vroeg of te laat zijn. Laat het aantal leeg voor een melding wanneer de bak vol is.</string>
+    <string name="bin_wood">Houtbak</string>
+    <string name="bin_berry">Bessenbak</string>
+    <string name="bin_stone">Steenbak</string>
+    <string name="bin_crops">Gewassenbak</string>
+    <string name="bin_water">Waterbak</string>
+    <string name="bin_clay">Kleibak</string>
+    <string name="bin_target_title">Meldingsaantal: %1$s</string>
+    <string name="bin_target_full_hint">Vol (%1$d)</string>
+    <string name="bin_target_full_summary">Melden wanneer vol (%1$d)</string>
+    <string name="bin_target_custom_summary">Melden bij %1$s · capaciteit %2$d</string>
+    <string name="bin_target_invalid">Voer een geheel getal van 1 tot %1$d in, of laat leeg voor vol.</string>
+    <string name="bin_notification_target">Geschat: %1$s bereikt</string>
+    <string name="bin_channel_name">Opslagmeldingen</string>
+    <string name="bin_channel_description">Geschatte en bevestigde meldingen voor materiaalbakken</string>
+</resources>

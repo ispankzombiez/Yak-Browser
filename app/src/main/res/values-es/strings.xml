@@ -88,7 +88,7 @@
     <string name="battle_alerts_on">Abre Combates para programar su próxima renovación de desafíos. Puedes recibir un aviso con la aplicación cerrada; vuelve a abrir Combates para programar el siguiente.</string>
     <string name="exact_alarms_title">Horario exacto de avisos</string>
     <string name="exact_alarms_off">Horario aproximado: Android puede retrasar los avisos para ahorrar batería</string>
-    <string name="exact_alarms_on">Horario exacto para avisos de zonas (requiere el permiso «Alarmas y recordatorios»)</string>
+    <string name="exact_alarms_on">Entrega exacta de alarmas (requiere el permiso «Alarmas y recordatorios»; las predicciones siguen siendo estimaciones)</string>
     <string name="test_notification_title">Enviar notificación de prueba</string>
     <string name="test_notification_summary">Envía una notificación de ejemplo para comprobar los avisos en este dispositivo</string>
     <string name="test_notification_sample_title">Prueba de YakBrowser</string>

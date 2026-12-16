@@ -88,7 +88,7 @@
     <string name="battle_alerts_on">打开战斗页面以安排下一次挑战刷新提醒。应用关闭后仍可收到一次提醒；再次打开战斗页面可安排下一次。</string>
     <string name="exact_alarms_title">精确提醒时间</string>
     <string name="exact_alarms_off">大致时间：Android 可能延迟提醒以节省电量</string>
-    <string name="exact_alarms_on">精确发送区域提醒（需要“闹钟和提醒”权限）</string>
+    <string name="exact_alarms_on">按准确时间发送提醒（需要“闹钟和提醒”权限；预测仍为估计值）</string>
     <string name="test_notification_title">发送测试通知</string>
     <string name="test_notification_summary">发送示例通知，检查此设备的提醒功能</string>
     <string name="test_notification_sample_title">YakBrowser 测试</string>

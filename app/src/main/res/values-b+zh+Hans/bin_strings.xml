@@ -1,0 +1,19 @@
+<resources>
+    <string name="bin_alerts_title">储存箱提醒</string>
+    <string name="bin_alerts_empty">打开游戏以发现你的储存箱。</string>
+    <string name="bin_alerts_notice">请保持游戏打开至少一分钟，以便观察生产速度。预计提醒可能提前或延后。留空数量可在储存箱满时提醒。</string>
+    <string name="bin_wood">木材箱</string>
+    <string name="bin_berry">浆果箱</string>
+    <string name="bin_stone">石头箱</string>
+    <string name="bin_crops">作物箱</string>
+    <string name="bin_water">水箱</string>
+    <string name="bin_clay">黏土箱</string>
+    <string name="bin_target_title">%1$s提醒数量</string>
+    <string name="bin_target_full_hint">满载（%1$d）</string>
+    <string name="bin_target_full_summary">满载时提醒（%1$d）</string>
+    <string name="bin_target_custom_summary">达到 %1$s 时提醒 · 容量 %2$d</string>
+    <string name="bin_target_invalid">请输入 1 到 %1$d 之间的整数，或留空以在满载时提醒。</string>
+    <string name="bin_notification_target">预计：已达到 %1$s</string>
+    <string name="bin_channel_name">储存箱提醒</string>
+    <string name="bin_channel_description">材料储存箱的预计和确认提醒</string>
+</resources>

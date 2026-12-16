@@ -172,6 +172,11 @@ class MainActivity : AppCompatActivity() {
         assets.open(ZONE_ALERTS_SCRIPT).bufferedReader(Charsets.UTF_8).use { it.readText() }
     }
 
+    /** Read-only per-bin observations for local notification estimates. */
+    private val binAlertsScript: String by lazy {
+        assets.open(BIN_ALERTS_SCRIPT).bufferedReader(Charsets.UTF_8).use { it.readText() }
+    }
+
     private val notificationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
@@ -567,7 +572,7 @@ class MainActivity : AppCompatActivity() {
         } else {
             betaGuardScript
         }
-        return "$emailCodeLoginScript\n$guard\n$portraitPopupScript\n$portraitBottomBarScript\n$portraitClockScript\n$zoneAlertsScript"
+        return "$emailCodeLoginScript\n$guard\n$portraitPopupScript\n$portraitBottomBarScript\n$portraitClockScript\n$zoneAlertsScript\n$binAlertsScript"
     }
 
     /**
@@ -997,6 +1002,7 @@ class MainActivity : AppCompatActivity() {
         private const val PORTRAIT_BOTTOM_BAR_SCRIPT = "portrait-bottom-bar-fix.js"
         private const val PORTRAIT_CLOCK_SCRIPT = "portrait-clock-fix.js"
         private const val ZONE_ALERTS_SCRIPT = "zone-alerts.js"
+        private const val BIN_ALERTS_SCRIPT = "bin-alerts.js"
         private const val ZONE_BRIDGE = "YakZoneBridge"
         private const val CAMERA_TEST_SCRIPT = "debug-camera-test.js"
         private const val ACTION_RELOAD = "com.yak.browser.action.RELOAD"

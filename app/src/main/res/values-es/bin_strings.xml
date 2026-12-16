@@ -1,0 +1,19 @@
+<resources>
+    <string name="bin_alerts_title">Avisos de depósitos</string>
+    <string name="bin_alerts_empty">Abre el juego para detectar tus depósitos.</string>
+    <string name="bin_alerts_notice">Mantén el juego abierto al menos un minuto para observar la producción. Las estimaciones pueden adelantarse o retrasarse. Deja la cantidad vacía para avisar cuando esté lleno.</string>
+    <string name="bin_wood">Depósito de madera</string>
+    <string name="bin_berry">Depósito de bayas</string>
+    <string name="bin_stone">Depósito de piedra</string>
+    <string name="bin_crops">Depósito de cultivos</string>
+    <string name="bin_water">Depósito de agua</string>
+    <string name="bin_clay">Depósito de arcilla</string>
+    <string name="bin_target_title">Cantidad de aviso: %1$s</string>
+    <string name="bin_target_full_hint">Lleno (%1$d)</string>
+    <string name="bin_target_full_summary">Avisar al llenarse (%1$d)</string>
+    <string name="bin_target_custom_summary">Avisar al llegar a %1$s · capacidad %2$d</string>
+    <string name="bin_target_invalid">Introduce un número entero entre 1 y %1$d, o déjalo vacío para avisar al llenarse.</string>
+    <string name="bin_notification_target">Estimado: %1$s alcanzados</string>
+    <string name="bin_channel_name">Avisos de depósitos</string>
+    <string name="bin_channel_description">Avisos estimados y confirmados de depósitos de materiales</string>
+</resources>
