@@ -62,6 +62,27 @@ class MainActivityTest {
         return controller!!.get()
     }
 
+    /**
+     * Answers the one-time first-run account question so the startup
+     * chain (what's new, notification permission) can continue.
+     */
+    private fun answerAccountPrompt(activity: MainActivity, noAccount: Boolean = false) {
+        val prompt = activity.supportFragmentManager.findFragmentByTag("startup_account_prompt")
+            as MainActivity.StartupAccountPromptDialog
+        val button = (prompt.dialog as AlertDialog).getButton(
+            if (noAccount) AlertDialog.BUTTON_NEGATIVE else AlertDialog.BUTTON_POSITIVE
+        )
+        button.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    /** Skips the first-run account question, as an existing install would. */
+    private fun existingInstall() {
+        val application = RuntimeEnvironment.getApplication()
+        AppPreferences.acknowledgeDisclaimer(application)
+        AppPreferences.markAccountQuestionAnswered(application)
+    }
+
     @Test
     @Config(sdk = [24], qualifiers = "en")
     fun changingLanguageUpdatesNativeViewsWithoutReplacingOrNavigatingTheGame() {
@@ -93,11 +114,47 @@ class MainActivityTest {
         assertFalse(AppPreferences.wasNotificationPermissionAsked(activity))
         (disclaimer.dialog as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         shadowOf(Looper.getMainLooper()).idle()
+        answerAccountPrompt(activity)
         assertTrue(AppPreferences.isDisclaimerAcknowledged(activity))
         assertTrue(AppPreferences.wasNotificationPermissionAsked(activity))
         controller!!.pause().stop().destroy()
         val reopened = openApp()
         assertNull(reopened.supportFragmentManager.findFragmentByTag("startup_disclaimer"))
+        assertNull(reopened.supportFragmentManager.findFragmentByTag("startup_account_prompt"))
+    }
+
+    @Test
+    fun firstRunAccountQuestionIsAskedOnceAndNoOpensTheSignupLink() {
+        val application = RuntimeEnvironment.getApplication()
+        // An upgrade-shaped install (so the fresh-install storage wipe is
+        // already marked and the answer decides the loaded URL directly).
+        PreferenceManager.getDefaultSharedPreferences(application).edit()
+            .putInt(AppPreferences.KEY_SESSION_COUNT, 1).commit()
+        val activity = openApp()
+        val disclaimer = activity.supportFragmentManager.findFragmentByTag("startup_disclaimer")
+            as MainActivity.StartupDisclaimerDialog
+        (disclaimer.dialog as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        val prompt = activity.supportFragmentManager.findFragmentByTag("startup_account_prompt")
+            as MainActivity.StartupAccountPromptDialog
+        assertFalse(AppPreferences.isAccountQuestionAnswered(activity))
+        (prompt.dialog as AlertDialog).getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertTrue(AppPreferences.isAccountQuestionAnswered(activity))
+        assertEquals(
+            "https://yakkamon.com/?code=UQNUGS",
+            activity.findViewById<WebView>(R.id.webView).url
+        )
+        assertNull(activity.supportFragmentManager.findFragmentByTag("startup_account_prompt"))
+
+        // Never asked again, on any later launch.
+        controller!!.pause().stop().destroy()
+        val reopened = openApp()
+        assertNull(reopened.supportFragmentManager.findFragmentByTag("startup_account_prompt"))
+        assertNull(reopened.supportFragmentManager.findFragmentByTag("startup_disclaimer"))
+        assertTrue(AppPreferences.isAccountQuestionAnswered(reopened))
     }
 
     @Test
@@ -107,6 +164,7 @@ class MainActivityTest {
             as MainActivity.StartupDisclaimerDialog
         (disclaimer.dialog as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         shadowOf(Looper.getMainLooper()).idle()
+        answerAccountPrompt(activity)
         assertFalse(AppPreferences.isPushNotificationsEnabled(activity))
         assertFalse(AppPreferences.isZoneStatusNotificationEnabled(activity))
         assertFalse(AppPreferences.wasNotificationPermissionAsked(activity))
@@ -125,9 +183,11 @@ class MainActivityTest {
         val disclaimer = activity.supportFragmentManager.findFragmentByTag("startup_disclaimer") as MainActivity.StartupDisclaimerDialog
         (disclaimer.dialog as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         shadowOf(Looper.getMainLooper()).idle()
+        answerAccountPrompt(activity)
         assertTrue(AppPreferences.isDisclaimerAcknowledged(activity))
         assertTrue(AppPreferences.wasNotificationPermissionAsked(activity))
         assertNull(activity.supportFragmentManager.findFragmentByTag("startup_disclaimer"))
+        assertNull(activity.supportFragmentManager.findFragmentByTag("startup_account_prompt"))
     }
 
     @Test
@@ -140,6 +200,7 @@ class MainActivityTest {
         assertEquals("1.0.10", AppPreferences.lastSeenVersion(activity))
         (disclaimer.dialog as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         shadowOf(Looper.getMainLooper()).idle()
+        answerAccountPrompt(activity)
         val updates = ShadowDialog.getLatestDialog() as AlertDialog
         assertTrue(updates.isShowing)
         assertNull(activity.supportFragmentManager.findFragmentByTag("startup_disclaimer"))
@@ -152,7 +213,7 @@ class MainActivityTest {
     @Test
     @Config(sdk = [28])
     fun systemBarsDefaultToHiddenAndCanBeEnabledIndependentlyOnReturnAndFocus() {
-        AppPreferences.acknowledgeDisclaimer(RuntimeEnvironment.getApplication())
+        existingInstall()
         val activity = openApp()
         val decor = activity.window.decorView
         val hiddenFlags = View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
@@ -177,7 +238,7 @@ class MainActivityTest {
 
     @Test
     fun keepScreenOnAppliesInBothDirectionsWhenReturningFromSettingsWithoutReloading() {
-        AppPreferences.acknowledgeDisclaimer(RuntimeEnvironment.getApplication())
+        existingInstall()
         val activity = openApp()
         val webView = activity.findViewById<View>(R.id.webView)
         val preferences = PreferenceManager.getDefaultSharedPreferences(activity)
@@ -195,7 +256,7 @@ class MainActivityTest {
     @Test
     fun orientationLockModeChoosesBetweenPortraitLandscapeAndSensor() {
         val application = RuntimeEnvironment.getApplication()
-        AppPreferences.acknowledgeDisclaimer(application)
+        existingInstall()
         val preferences = PreferenceManager.getDefaultSharedPreferences(application)
         val cases = listOf(
             Triple(false, AppPreferences.ORIENTATION_PORTRAIT, ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR),
@@ -214,7 +275,7 @@ class MainActivityTest {
 
     @Test
     fun persistentBarsReserveTheirInsetsButTransientBarsDoNotResizeTheGame() {
-        AppPreferences.acknowledgeDisclaimer(RuntimeEnvironment.getApplication())
+        existingInstall()
         val activity = openApp()
         val root = activity.findViewById<View>(R.id.gameRoot)
         val gear = activity.findViewById<View>(R.id.settingsButton)

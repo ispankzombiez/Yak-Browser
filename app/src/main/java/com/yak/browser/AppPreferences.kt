@@ -90,6 +90,13 @@ object AppPreferences {
     const val KEY_DISCLAIMER_ACKNOWLEDGED = "disclaimer_acknowledged"
 
     /**
+     * One-shot flag: set once the first-run "Do you already have a
+     * Yakkamon Account?" question has been answered (either way), so it
+     * is asked exactly once per install.
+     */
+    const val KEY_ACCOUNT_QUESTION_ANSWERED = "account_question_answered"
+
+    /**
      * One-shot flag set by the "Reload game" actions (settings row or the
      * long-press shortcut); the browser screen peeks it on resume (to
      * rebuild) and consumes it in onCreate, which then always lands on the
@@ -225,6 +232,17 @@ object AppPreferences {
     fun acknowledgeDisclaimer(context: Context) {
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit().putBoolean(KEY_DISCLAIMER_ACKNOWLEDGED, true).apply()
+    }
+
+    /** True once the first-run account question has been answered. */
+    fun isAccountQuestionAnswered(context: Context): Boolean =
+        PreferenceManager.getDefaultSharedPreferences(context)
+            .getBoolean(KEY_ACCOUNT_QUESTION_ANSWERED, false)
+
+    /** Records the first-run account question as answered (Yes or No). */
+    fun markAccountQuestionAnswered(context: Context) {
+        PreferenceManager.getDefaultSharedPreferences(context)
+            .edit().putBoolean(KEY_ACCOUNT_QUESTION_ANSWERED, true).apply()
     }
 
     fun requestReload(context: Context) {

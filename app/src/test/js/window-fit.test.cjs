@@ -560,6 +560,59 @@ test('portrait cup layout stacks the team and rewards and gives tab groups separ
   assert.ok(style.includes(tabs + ' { flex-direction: column !important;'));
 });
 
+test('Battles tab shows gym challenges above the independently scrollable fighters', () => {
+  const start = source.indexOf('  (function () {',source.indexOf('  /* 5. Portrait-native'));
+  const end = source.indexOf('    yakWatchWindows(fitModals);',start);
+  let style;
+  vm.runInNewContext(source.slice(start,end) + '  })();',{
+    document:{createElement:() => ({}),head:{appendChild:node => { style = node.textContent; }}}
+  });
+  const media = style.indexOf('@media (orientation: portrait) and (max-width: 639.98px)');
+  const row = style.indexOf('[data-yak-battle-columns] { flex-direction: column-reverse !important; overflow: hidden !important; }');
+  const fighters = style.indexOf('[data-yak-battle-columns] > :first-child {', row);
+  const gym = style.indexOf('[data-yak-battle-columns] > :nth-child(2) {', fighters);
+  const gymScroll = style.indexOf('[data-yak-battle-columns] > :nth-child(2) > .flex-col > .overflow-y-auto', gym);
+  assert.ok(media >= 0 && row > media && fighters > row && gym > fighters && gymScroll > gym,
+    'portrait Battles layout must place gym challenges before fighters');
+  assert.ok(style.slice(fighters,gym).includes('min-height: 0 !important; flex: 1 1 0% !important;'),
+    'fighters must fill the remaining height rather than expand over the gym');
+  assert.ok(style.slice(gym,gymScroll).includes('flex: 0 0 auto !important; max-height: 55% !important;'),
+    'the gym must retain its natural size with a cap for short screens');
+  assert.ok(style.slice(gymScroll,gymScroll + 130).includes('min-height: 0 !important;'),
+    'the existing gym list must be allowed to scroll inside its cap');
+  assert.ok(!style.slice(row,gymScroll).includes('zoom:'), 'neither pane should be shrunk');
+});
+
+test('portrait requirement cards stack sections and center full names beside their quantities', () => {
+  const start = source.indexOf('  (function () {',source.indexOf('  /* 5. Portrait-native'));
+  const end = source.indexOf('    yakWatchWindows(fitModals);',start);
+  let style;
+  vm.runInNewContext(source.slice(start,end) + '  })();',{
+    document:{createElement:() => ({}),head:{appendChild:node => { style = node.textContent; }}}
+  });
+  const grid = 'div[class~="grid-cols-[1fr_auto_1fr]"]' +
+    ':has(> div.flex.min-h-0.min-w-0.flex-col > div.overflow-y-auto.overscroll-contain)';
+  const row = grid + ' > :nth-child(3)' +
+    ' div.flex.items-center[class~="border-b"]' +
+    ':has(> span.flex.min-w-0.flex-1.flex-col + span.whitespace-nowrap)';
+  const media = style.indexOf('@media (orientation: portrait) and (max-width: 639.98px)');
+  const at = style.indexOf(grid + ' {');
+  const centered = style.indexOf(row + ' { justify-content: center !important; }',at);
+  const name = style.indexOf(grid + ' > :nth-child(3) .truncate.text-body.text-ink.capitalize {',centered);
+  assert.ok(media >= 0 && at > media && centered > at && name > centered,
+    'requirement rules must stay within the portrait-only style block');
+  assert.ok(style.slice(at,centered).includes('display: flex !important; flex-direction: column !important;'));
+  assert.ok(style.slice(at,centered).includes('overflow-y: auto !important; overscroll-behavior: contain !important;'));
+  assert.ok(style.includes(grid + ' > :first-child > .overflow-y-auto {\n' +
+    '    flex: 0 0 auto !important; flex-direction: row !important;'));
+  assert.ok(style.includes(grid + ' > :nth-child(2) { display: none !important; }'));
+  assert.ok(style.includes(row + ' > span.flex.min-w-0.flex-1.flex-col { flex: 0 1 auto !important; }'));
+  const nameRules = style.slice(name,name + grid.length + 350);
+  assert.ok(nameRules.includes('white-space: normal !important; overflow: visible !important; text-overflow: clip !important;'));
+  assert.ok(nameRules.includes('overflow-wrap: anywhere !important;'));
+  assert.ok(!style.slice(at,name).includes('font-size:'), 'requirement names must not be made smaller');
+});
+
 test('portrait reward strip wraps only its overflowing reward group and Trainer Centre stacks', () => {
   const start = source.indexOf('  (function () {',source.indexOf('  /* 5. Portrait-native'));
   const end = source.indexOf('    yakWatchWindows(fitModals);',start);
@@ -588,6 +641,38 @@ test('portrait reward strip wraps only its overflowing reward group and Trainer 
   // Scoping guards: neither rule may reach the Trade rows or the cup columns.
   assert.ok(!style.includes('[class~="max-w-5xl"] div.min-h-11'));
   assert.ok(!style.includes('div.flex.min-h-0.flex-1.gap-4 {'));
+});
+
+test('portrait Coin Cup team builder stacks LINE above RESERVES without shrinking slots', () => {
+  const start = source.indexOf('  (function () {',source.indexOf('  /* 5. Portrait-native'));
+  const end = source.indexOf('    yakWatchWindows(fitModals);',start);
+  let style;
+  vm.runInNewContext(source.slice(start,end) + '  })();',{
+    document:{createElement:() => ({}),head:{appendChild:node => { style = node.textContent; }}}
+  });
+  assert.ok(style.includes('@media (orientation: portrait) and (max-width: 639.98px)'));
+  assert.ok(style.includes('[data-yak-team-builder-window] { height: 100% !important; min-height: 0 !important; max-height: none !important; }'));
+  assert.ok(style.includes('[data-yak-team-builder-bench] { padding-top: 16px !important; }'));
+  assert.ok(style.includes('[data-yak-team-builder-rows] { flex-direction: column-reverse !important;'));
+  assert.ok(style.includes('align-items: center !important; gap: 4px !important;'));
+  assert.ok(style.includes('[data-yak-team-builder-separator] {'));
+  assert.ok(style.includes('width: 65% !important; height: 0 !important; margin: 0 !important;'));
+  assert.ok(style.includes('border-left: 0 !important; border-top: 2px dashed'));
+
+  const markerAt = source.indexOf('function fitTeamBuilder(modal)');
+  const fitAt = source.indexOf('    function fitModals()', markerAt);
+  const callAt = source.indexOf('fitTeamBuilder(document);', fitAt);
+  const layersAt = source.indexOf('var layers = root.children;', fitAt);
+  assert.ok(markerAt > -1 && fitAt > markerAt && callAt > fitAt && callAt < layersAt,
+    'team-builder scan must cover nested dialogs before modal fitting');
+  const marker = source.slice(markerAt, source.indexOf('function fitPortraitShell(modal)', markerAt));
+  assert.ok(marker.includes("classList.contains('max-h-[60%]')"));
+  assert.ok(marker.includes("classList.contains('h-[min(100%,26rem)]')"));
+  assert.ok(marker.includes("classList.contains('border-l-2')"));
+  assert.ok(marker.includes("querySelectorAll('button').length === 3"));
+  assert.ok(marker.includes("setAttribute('data-yak-team-builder-bench'"));
+  assert.ok(!marker.includes('YOUR TEAM') && !marker.includes('RESERVES'),
+    'team-builder detection must not depend on English text');
 });
 
 test('portrait feeding dialog stacks and wraps content while keeping its footer accessible', () => {
@@ -784,18 +869,20 @@ test('full-screen shell fitting is applied in the first synchronous pass', () =>
   backdrop.children = [shell];
   backdrop.getBoundingClientRect = () => ({width:384,height:832});
   const root = {children:[backdrop]}, calls = [];
+  const document = {documentElement:{clientWidth:384,clientHeight:832},getElementById:() => root};
   const context = vm.createContext({
-    document:{documentElement:{clientWidth:384,clientHeight:832},getElementById:() => root},
+    document,
     window:{innerWidth:384,innerHeight:832},
     getComputedStyle:node => ({position:node === backdrop ? 'fixed' : 'static',display:'flex'}),
     yakIsWorldLayer:() => false,
+    fitTeamBuilder:node => calls.push(['team',node === document]),
     yakPrepareWindow:(modal,nativeShell) => { calls.push(['prepare',modal === shell,nativeShell]); return true; },
     fitPortraitShell:modal => calls.push(['layout',modal === shell]),
     DESIGN_W:640,FIT_ATTR:'data-yak-fit',console
   });
   vm.runInContext(source.slice(start,end),context);
   context.fitModals();
-  assert.deepEqual(calls,[['prepare',true,true],['layout',true]]);
+  assert.deepEqual(calls,[['team',true],['prepare',true,true],['layout',true]]);
   assert.ok(shell.hasAttribute('data-yak-portrait-shell'));
   assert.equal(shell.getAttribute('data-yak-fit'),'native');
 });
@@ -872,11 +959,11 @@ test('fits the bottom action row in portrait and leaves landscape alone', () => 
       values, attributes
     };
   }
-  function fit(row, width = 384, height = 792) {
+  function fit(row, width = 384, height = 792, flexWrap = 'nowrap') {
     const context = vm.createContext({
       document: {documentElement:{clientWidth:width,clientHeight:height}, querySelectorAll:() => [row]},
       window: {innerWidth:width, innerHeight:height},
-      getComputedStyle:() => ({paddingLeft:'16px', paddingRight:'12px'}),
+      getComputedStyle:() => ({paddingLeft:'16px', paddingRight:'12px', flexWrap}),
       console: {warn() {}}
     });
     vm.runInContext(fitting, context);
@@ -911,6 +998,23 @@ test('fits the bottom action row in portrait and leaves landscape alone', () => 
   assert.equal(parseFloat(crowded.children[1].style.getPropertyValue('zoom')), 0.5);
   assert.ok(span(crowded) <= 349);
   assert.ok(parseFloat(crowded.children[0].style.getPropertyValue('min-width')) >= 120);
+
+  // The post-fight result sheet's row wraps: its children sit on two lines,
+  // so their widths sum past one line while every right edge stays inside
+  // the row. Section 4c measured that as overflow and zoomed the XP badge
+  // and the button group to MIN_ZOOM, leaving ~6px labels on screen — so a
+  // reflowing row that does not spill is left alone.
+  const wrapped = fit(actionRow([249, 95, 356]), 384, 792, 'wrap');
+  assert.equal(wrapped.hasAttribute('data-yak-action-fit'), false);
+  assert.equal(wrapped.values['column-gap'], undefined);
+  for (const kid of wrapped.children) {
+    assert.equal(kid.style.getPropertyValue('zoom'), '');
+  }
+
+  // A reflowing row whose child really does run off the right edge still
+  // gets the fit.
+  const spilling = fit(actionRow([249, 95, 420]), 384, 792, 'wrap');
+  assert.equal(spilling.hasAttribute('data-yak-action-fit'), true);
 
   // Landscape: the game's own layout, every override cleared again.
   const wide = actionRow([266,0,51,51,65]);
@@ -1023,4 +1127,86 @@ test('re-projects the battle "+" markers onto their dirt spots with the world zo
   w.context.yakFitSpotMarkers();
   assert.equal(w.context.yakWorldZoom, 1);
   assert.equal(marker.style.zoom, undefined);
+});
+
+test('post-fight result sheet wraps its button row onto its own line in portrait', () => {
+  // The sheet's inner row is `flex-wrap: nowrap`, so telling the button
+  // group to take a full-width basis is not enough on its own: without the
+  // wrap the `flex-1` result-text block collapsed to 0px wide (224px tall)
+  // on device. The rules have to ship together, in the portrait-only block
+  // that already carries the battle-HUD fixes, and the button/XP sizes are
+  // the ones previewed live on the Victory screen and approved.
+  const rowSel = '.fixed.bottom-0 > [class~="relative"][class~="flex"][class~="items-center"][class~="gap-3"]';
+  const groupSel = '.fixed.bottom-0 [class~="min-w-0"][class~="flex-1"][class~="justify-end"]';
+  const rowAt = source.indexOf(rowSel);
+  const groupAt = source.indexOf(groupSel);
+  assert.ok(rowAt > -1, 'row wrap rule missing');
+  assert.ok(groupAt > rowAt, 'button-group basis rule missing or out of order');
+  const wrapAt = source.indexOf('flex-wrap: wrap !important', rowAt);
+  const basisAt = source.indexOf('flex-basis: 100% !important', groupAt);
+  assert.ok(wrapAt > rowAt && wrapAt - rowAt < rowSel.length + 40, 'row rule does not enable wrapping');
+  assert.ok(basisAt > groupAt && basisAt - groupAt < groupSel.length + 40, 'group rule does not set the basis');
+  // the buttons: 41px box, 13.6px label, 10px side padding
+  const heightSelAt = source.indexOf(groupSel + ' > *', basisAt);
+  const heightAt = source.indexOf('min-height: 41px !important', basisAt);
+  assert.ok(heightSelAt > basisAt, 'button size rule is not scoped to the result-sheet buttons');
+  assert.ok(heightAt > heightSelAt && heightAt - heightSelAt < 400, 'button min-height rule missing');
+  const btnBlock = source.slice(heightSelAt, heightSelAt + 400);
+  assert.ok(btnBlock.includes('font-size: 13.6px !important'), 'button label size missing');
+  assert.ok(btnBlock.includes('padding-left: 10px !important'), 'button side padding missing');
+  // the +50 XP panel: 48px box, 5px/12px pill padding, 17px label, all
+  // scoped to this row so no other bottom sheet can match
+  const xpAt = source.indexOf('[class*="isolate"] {', heightSelAt);
+  assert.ok(xpAt > heightSelAt, 'XP panel rule missing');
+  assert.ok(source.lastIndexOf(rowSel, xpAt) > heightSelAt, 'XP panel rule is not row-scoped');
+  const xpBlock = source.slice(xpAt, xpAt + 700);
+  assert.ok(xpBlock.includes('height: 48px !important'), 'XP panel height missing');
+  assert.ok(xpBlock.includes('padding: 5px 12px !important'), 'XP pill padding missing');
+  assert.ok(xpBlock.includes('font-size: 17px !important'), 'XP label size missing');
+  // both sit inside the portrait media block that starts with the hint fix
+  const blockAt = source.indexOf('top: 66px !important');
+  assert.ok(blockAt > -1 && blockAt < rowAt, 'sheet rules are not in the battle-HUD portrait block');
+  const blockEnd = source.indexOf('appendChild(yakWindowStyle)', xpAt);
+  assert.ok(blockEnd > xpAt, 'sheet rules are outside the style block');
+});
+
+test('portrait battle reserve stacks stay in frame and remain visible with a skill row open', () => {
+  const selector = '[data-yak-battle-hud] [data-hud-keep-clear]';
+  const at = source.indexOf(selector + ' {');
+  assert.ok(at > -1, 'battle reserve stack rule missing');
+  const block = source.slice(at, at + 1200);
+  assert.ok(block.includes('flex: 0 0 auto !important;'),
+    'reserve stack can still shrink beside the gear control');
+  assert.ok(block.includes('height: max-content !important; min-height: max-content !important;'),
+    'reserve stack can still collapse below its heading and icon row');
+  assert.ok(block.includes('[data-yak-battle-hud] [data-hud-keep-clear] [class*="skill-row-open_&"] {') &&
+    block.includes('display: flex !important;'),
+    'the game hides reserve icons during the mobile skill-row state');
+  const portraitAt = source.lastIndexOf('@media (orientation: portrait) and (max-width: 639.98px)', at);
+  const portraitEnd = source.indexOf('appendChild(yakWindowStyle)', at);
+  assert.ok(portraitAt > -1 && portraitAt < at && portraitEnd > at,
+    'reserve fix must stay in the narrow portrait battle-style block');
+  assert.equal((source.match(/\[data-yak-battle-hud\] \[data-hud-keep-clear\] \{/g) || []).length, 1,
+    'reserve fix should be scoped to the two battle-side reserve stacks');
+});
+
+test('bottom action row fit skips rows that reflow instead of scaling them', () => {
+  // Section 4c matches `bg-blue > flex items-center gap-3`, which the
+  // result sheet's row also satisfies. Its children now sit on two lines,
+  // so their widths sum past one line even though nothing leaves the
+  // screen — measured as overflow it zoomed the XP badge and the button
+  // group to MIN_ZOOM (0.5), rendering labels ~6px tall on screen.
+  const start = source.indexOf('var yakFitActionRow = (function () {');
+  assert.ok(start > -1, 'action row fit missing');
+  const end = source.indexOf('/* Shared helpers', start);
+  const pass = source.slice(start, end);
+  assert.ok(pass.includes("getComputedStyle(row).flexWrap !== 'nowrap'"),
+    'action row fit has no reflow guard');
+  assert.ok(pass.includes('getBoundingClientRect().right > right + 1'),
+    'action row fit does not test for a real right-edge spill');
+  // clearRow() has to run first so a row we skip is healed of any styles
+  // an earlier pass left behind
+  assert.ok(pass.indexOf('clearRow(row)') < pass.indexOf("flexWrap !== 'nowrap'"),
+    'stale zoom/gap styles would survive the guard');
+  assert.ok(pass.includes('MIN_ZOOM = 0.5'), 'unexpected MIN_ZOOM');
 });

@@ -19,6 +19,9 @@
     <string name="disclaimer_title">非官方应用声明</string>
     <string name="disclaimer_message">YakBrowser 是由独立社区成员和爱好者创建并维护的非官方应用。本应用与 Yakkamon 及其开发团队没有任何隶属、认可或关联关系。</string>
     <string name="disclaimer_acknowledge">我明白了</string>
+    <string name="account_prompt_title">你已经有 Yakkamon 账号了吗？</string>
+    <string name="account_prompt_yes">有</string>
+    <string name="account_prompt_no">没有</string>
     <string name="battle_notification_title">有新的战斗挑战！</string>
     <string name="battle_notification_text">战斗页面已有新的挑战。</string>
     <string name="shortcut_settings_short">设置</string>
@@ -72,6 +75,11 @@
     <string name="privacy_title">隐私政策</string>
     <string name="privacy_summary">在浏览器中打开</string>
     <string name="support_title">联系支持</string>
+    <string name="discord_title">官方 Discord</string>
+    <string name="docs_title">官方文档</string>
+    <string name="helper_title">Yak-Helper</string>
+    <string name="play_store_title">SFL-Browser</string>
+    <string name="play_store_summary">在 Google Play 中打开</string>
     <string name="arrival_alerts_title">Yakkamon 到来提醒</string>
     <string name="arrival_alerts_off">不发送狩猎区域提醒</string>
     <string name="arrival_alerts_on">发送区域生成和满员提醒（打开游戏和地图以获取时间和容量）</string>
@@ -114,7 +122,6 @@
         <item>全新启动体验：应用始终打开 Yakkamon 官方页面，与浏览器访问相同</item>
     </string-array>
     <string-array name="whats_new_1_0_8">
-        <item>设置中新增登录按钮，可在应用内打开 yakkamon.com</item>
         <item>重新加载游戏现在始终返回游戏页面</item>
         <item>全新安装不保留旧数据，更新保留登录状态和缓存</item>
         <item>竖屏中的怪物信息弹窗更大，更易阅读和点击</item>

@@ -19,6 +19,9 @@
     <string name="disclaimer_title">非公式アプリについて</string>
     <string name="disclaimer_message">YakBrowser は、独立したコミュニティメンバーとファンが作成・管理する非公式アプリです。Yakkamon およびその開発チームとは提携しておらず、承認や支援を受けているものでもありません。</string>
     <string name="disclaimer_acknowledge">理解しました</string>
+    <string name="account_prompt_title">Yakkamon アカウントはすでに持っていますか？</string>
+    <string name="account_prompt_yes">はい</string>
+    <string name="account_prompt_no">いいえ</string>
     <string name="battle_notification_title">新しいバトルチャレンジ！</string>
     <string name="battle_notification_text">バトルに新しいチャレンジが登場しました。</string>
     <string name="shortcut_settings_short">設定</string>
@@ -72,6 +75,11 @@
     <string name="privacy_title">プライバシーポリシー</string>
     <string name="privacy_summary">ブラウザで開きます</string>
     <string name="support_title">サポートに問い合わせ</string>
+    <string name="discord_title">公式 Discord</string>
+    <string name="docs_title">公式ドキュメント</string>
+    <string name="helper_title">Yak-Helper</string>
+    <string name="play_store_title">SFL-Browser</string>
+    <string name="play_store_summary">Google Play で開きます</string>
     <string name="arrival_alerts_title">Yakkamon の出現通知</string>
     <string name="arrival_alerts_off">狩猟エリアの通知を送信しません</string>
     <string name="arrival_alerts_on">エリアの出現と満員を通知します（ゲームとマップを開いて時刻と定員を取得してください）</string>
@@ -114,7 +122,6 @@
         <item>ブラウザと同じように、常に Yakkamon の公式ページから起動します</item>
     </string-array>
     <string-array name="whats_new_1_0_8">
-        <item>アプリ内で yakkamon.com を開けるログインボタンを設定に追加</item>
         <item>再読み込みで常にゲームページに戻るようになりました</item>
         <item>新規インストールはデータなしで開始し、更新時はログインとキャッシュを保持します</item>
         <item>縦画面のモンスター情報を大きくし、読みやすさと操作性を向上</item>

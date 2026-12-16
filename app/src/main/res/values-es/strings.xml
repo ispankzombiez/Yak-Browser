@@ -19,6 +19,9 @@
     <string name="disclaimer_title">Aviso de aplicación no oficial</string>
     <string name="disclaimer_message">YakBrowser es una aplicación no oficial creada y mantenida por miembros independientes de la comunidad y aficionados. No está afiliada, respaldada ni vinculada a Yakkamon ni a su equipo de desarrollo.</string>
     <string name="disclaimer_acknowledge">Entendido</string>
+    <string name="account_prompt_title">¿Ya tienes una cuenta de Yakkamon?</string>
+    <string name="account_prompt_yes">Sí</string>
+    <string name="account_prompt_no">No</string>
     <string name="battle_notification_title">¡Nuevos desafíos de combate!</string>
     <string name="battle_notification_text">Hay nuevos desafíos disponibles en Combates.</string>
     <string name="shortcut_settings_short">Ajustes</string>
@@ -72,6 +75,11 @@
     <string name="privacy_title">Política de privacidad</string>
     <string name="privacy_summary">Se abre en tu navegador</string>
     <string name="support_title">Contactar con soporte</string>
+    <string name="discord_title">Discord oficial</string>
+    <string name="docs_title">Documentación oficial</string>
+    <string name="helper_title">Yak-Helper</string>
+    <string name="play_store_title">SFL-Browser</string>
+    <string name="play_store_summary">Se abre en Google Play</string>
     <string name="arrival_alerts_title">Avisos de llegada de Yakkamon</string>
     <string name="arrival_alerts_off">Sin avisos de zonas de caza</string>
     <string name="arrival_alerts_on">Avisos de apariciones y zonas llenas (abre el juego y el mapa para obtener tiempos y capacidades)</string>
@@ -114,7 +122,6 @@
         <item>Inicio limpio: la aplicación siempre abre la página oficial de Yakkamon, como un navegador</item>
     </string-array>
     <string-array name="whats_new_1_0_8">
-        <item>Nuevo botón para iniciar sesión en yakkamon.com dentro de la aplicación</item>
         <item>Recargar juego siempre vuelve a la página del juego</item>
         <item>Las instalaciones nuevas empiezan limpias; las actualizaciones conservan la sesión y la caché</item>
         <item>Ventana de información de monstruos más grande en vertical, más fácil de leer y tocar</item>

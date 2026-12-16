@@ -332,13 +332,25 @@ root); `onResume` only peeks (`isReloadRequested`) to trigger the
 rebuild, and the long-press shortcut's raw `webView.reload()` was routed
 through the same flag+recreate path so every entry point agrees.
 
+**Removed (v1.0.17):** the "Login" settings row and its one-shot URL
+hand-off are gone — `KEY_PENDING_URL`, `requestOpenUrl`,
+`consumeOpenUrlRequest`, the `login` preference and its four localized
+titles/summaries were dropped in `8446665`. The reload semantics above
+still apply; the sign-in page is reached by the site itself, not by a
+settings row. The 1.0.8 "What's New" bullet advertising the row was
+removed from all five locales at the same time. `email-code-login.js`
+(which hides the site's Google sign-in alternative inside the app) is
+unrelated to that row and is still injected.
+
 **Status (2026-10-20, later): v1.0.8 (versionCode 9) — the Play release.**
 v1.0.7 (versionCode 8) was never published (no GitHub release exists), so
 everything since v1.0.6 ships as 1.0.8: display-mode guard + Login row +
 reload-to-/play + fresh-install-only purge + site-owned caching, one
 build. WhatsNew split accordingly: the "official Yakkamon page" bullet
 stays under 1.0.7, the Login/reload/clean-slate bullets live under 1.0.8
-— a 1.0.6 updater sees all four bullets, each exactly once.
+— a 1.0.6 updater sees all four bullets, each exactly once. *(The Login
+bullet itself was later removed from all five locales when the settings
+row went away in v1.0.17; the other three remain.)*
 
 **Same day, later: minSdk 26 → 24 (Android 7.0).** Two more test devices
 (Verizon SM-N920V Note 5 and SM-G930V S7) run stock Android 7.0 / API 24
@@ -672,6 +684,47 @@ attr `data-yak-bar-lg`, pref `enlarge_bottom_bar`)
   ResizeObserver notifications, resource/font loads, and viewport changes
   keep it fitted without a two-second polling delay. The fitter discards its
   own DOM mutation records and does not resize its ResizeObserver targets.
+
+## About tab links
+
+The About tab (its own settings tab, `about_preferences.xml`) carries four
+external rows in addition to version / privacy / support:
+
+| Row | Key | URL |
+| --- | --- | --- |
+| Official Discord | `about_discord` | `https://discord.gg/yakkamon` |
+| Official Docs | `about_docs` | `https://docs.yakkamon.com/` |
+| Yak-Helper | `about_helper` | `https://ispankzombiez.github.io/Yak-Helper/` |
+| SFL-Browser | `about_play_store` | `https://play.google.com/store/apps/details?id=com.sfl.browser` |
+
+The three site rows reuse the privacy row's Custom-Tab `openUrl()` path
+(browser fallback, `no_browser_found` toast). The Play Store row deliberately
+does **not**: a Custom Tab cannot render a store listing, so it fires a plain
+`ACTION_VIEW` (`openStoreUrl`) and lets the Play Store app — or the browser —
+resolve `com.sfl.browser`.
+
+## First-run account question
+
+On the first open of a fresh install the startup chain is
+**disclaimer → account question → What's New → notification permission**:
+
+- `StartupAccountPromptDialog` asks *"Do you already have a Yakkamon
+  Account?"* with **Yes** / **No**. Non-cancelable, like the disclaimer.
+- Answered exactly once per install: `AppPreferences.KEY_ACCOUNT_QUESTION_ANSWERED`
+  is set by either button, so the question never returns (including for
+  installs that upgrade into this version — they get asked once too).
+- **Yes** just closes and the chain continues into the game as normal.
+- **No** loads `https://yakkamon.com/?code=UQNUGS` (the referral signup page)
+  in the app's own WebView.
+- The answer travels as a fragment result (`account_prompt_answered`, with an
+  `account_prompt_no` boolean), which is also what re-enters
+  `continueStartupDialogs()` — the `startupDialogsContinued` guard is only set
+  once the question is out of the way, so What's New can never race in front
+  of it.
+- Corner case: if the fresh-install storage wipe is still in flight when **No**
+  is tapped, the wipe's finalize step picks the destination, so
+  `startupUrlOverride` feeds `window.__yakStartupDestination` into
+  `PURGE_FINALIZE` instead of the usual `/play`.
 
 ## Build / run
 

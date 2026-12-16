@@ -400,7 +400,43 @@ class SettingsActivity : AppCompatActivity() {
                     true
                 }
 
+            // Four external links. The three site links open in a Custom Tab
+            // like the privacy row; the Play Store link is handed straight to
+            // ACTION_VIEW so the Play Store app (or the browser) resolves it —
+            // a Custom Tab cannot render a store listing.
+            linkPreference(KEY_DISCORD, DISCORD_URL)
+            linkPreference(KEY_DOCS, DOCS_URL)
+            linkPreference(KEY_HELPER, HELPER_URL)
+            findPreference<Preference>(KEY_PLAY_STORE)?.onPreferenceClickListener =
+                Preference.OnPreferenceClickListener {
+                    openStoreUrl(PLAY_STORE_URL)
+                    true
+                }
+
             updateNotificationSettings()
+        }
+
+        /** Wires [key] to open [url] in a Custom Tab, with a browser fallback. */
+        private fun linkPreference(key: String, url: String) {
+            findPreference<Preference>(key)?.onPreferenceClickListener =
+                Preference.OnPreferenceClickListener {
+                    openUrl(url)
+                    true
+                }
+        }
+
+        /**
+         * Opens a Play Store listing outside the app: plain ACTION_VIEW so
+         * the Play Store app handles it when installed, the browser
+         * otherwise. Never a Custom Tab — they have no store UI.
+         */
+        private fun openStoreUrl(url: String) {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            } catch (e: ActivityNotFoundException) {
+                Toast.makeText(requireContext(), R.string.no_browser_found, Toast.LENGTH_SHORT)
+                    .show()
+            }
         }
 
         /** Opens a URL outside the game, in a Custom Tab (browser fallback). */
@@ -429,8 +465,17 @@ class SettingsActivity : AppCompatActivity() {
             private const val KEY_VERSION = "about_version"
             private const val KEY_PRIVACY = "about_privacy"
             private const val KEY_SUPPORT = "about_support"
+            private const val KEY_DISCORD = "about_discord"
+            private const val KEY_DOCS = "about_docs"
+            private const val KEY_HELPER = "about_helper"
+            private const val KEY_PLAY_STORE = "about_play_store"
             private const val PRIVACY_URL = "https://ispankzombiez.github.io/Yak-Browser/privacy.html"
             private const val SUPPORT_EMAIL = "iSPANKapps@gmail.com"
+            private const val DISCORD_URL = "https://discord.gg/yakkamon"
+            private const val DOCS_URL = "https://docs.yakkamon.com/"
+            private const val HELPER_URL = "https://ispankzombiez.github.io/Yak-Helper/"
+            private const val PLAY_STORE_URL =
+                "https://play.google.com/store/apps/details?id=com.sfl.browser"
         }
     }
 }

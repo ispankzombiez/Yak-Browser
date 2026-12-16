@@ -19,6 +19,9 @@
     <string name="disclaimer_title">Niet-officiële app</string>
     <string name="disclaimer_message">YakBrowser is een niet-officiële app, gemaakt en onderhouden door onafhankelijke communityleden en fans. De app is niet verbonden aan, goedgekeurd door of gelieerd aan Yakkamon of het ontwikkelteam.</string>
     <string name="disclaimer_acknowledge">Ik begrijp het</string>
+    <string name="account_prompt_title">Heb je al een Yakkamon-account?</string>
+    <string name="account_prompt_yes">Ja</string>
+    <string name="account_prompt_no">Nee</string>
     <string name="battle_notification_title">Nieuwe gevechtsuitdagingen!</string>
     <string name="battle_notification_text">Er staan nieuwe uitdagingen klaar bij Gevechten.</string>
     <string name="shortcut_settings_short">Instellingen</string>
@@ -72,6 +75,11 @@
     <string name="privacy_title">Privacybeleid</string>
     <string name="privacy_summary">Opent in je browser</string>
     <string name="support_title">Contact met ondersteuning</string>
+    <string name="discord_title">Officiële Discord</string>
+    <string name="docs_title">Officiële documentatie</string>
+    <string name="helper_title">Yak-Helper</string>
+    <string name="play_store_title">SFL-Browser</string>
+    <string name="play_store_summary">Opent in Google Play</string>
     <string name="arrival_alerts_title">Yakkamon-aankomstmeldingen</string>
     <string name="arrival_alerts_off">Geen meldingen voor jachtgebieden</string>
     <string name="arrival_alerts_on">Meldingen voor nieuwe Yakkamon en volle gebieden (open het spel en de kaart om tijden en capaciteit op te halen)</string>
@@ -114,7 +122,6 @@
         <item>Een frisse start: de app opent altijd de officiële Yakkamon-pagina, net als een browser</item>
     </string-array>
     <string-array name="whats_new_1_0_8">
-        <item>Nieuwe inlogknop in de instellingen opent yakkamon.com binnen de app</item>
         <item>Spel herladen brengt je altijd terug naar de spelpagina</item>
         <item>Nieuwe installaties beginnen schoon; updates behouden je login en cache</item>
         <item>Groter informatievenster voor monsters in staande modus, makkelijker te lezen en aan te tikken</item>

@@ -20,6 +20,9 @@
     <string name="disclaimer_title">Unofficial app disclaimer</string>
     <string name="disclaimer_message">YakBrowser is an unofficial app created and maintained by independent community members and fans. It is not affiliated with, endorsed by, or connected to Yakkamon or its development team.</string>
     <string name="disclaimer_acknowledge">I understand</string>
+    <string name="account_prompt_title">Do you already have a Yakkamon Account?</string>
+    <string name="account_prompt_yes">Yes</string>
+    <string name="account_prompt_no">No</string>
     <string name="battle_notification_title">New battle challenges!</string>
     <string name="battle_notification_text">New challenges are ready in Battles.</string>
     <string name="shortcut_settings_short">Settings</string>
@@ -73,6 +76,11 @@
     <string name="privacy_title">Privacy Policy</string>
     <string name="privacy_summary">Opens in your browser</string>
     <string name="support_title">Contact support</string>
+    <string name="discord_title">Official Discord</string>
+    <string name="docs_title">Official Docs</string>
+    <string name="helper_title">Yak-Helper</string>
+    <string name="play_store_title">SFL-Browser</string>
+    <string name="play_store_summary">Opens in Google Play</string>
     <string name="arrival_alerts_title">Yakkamon arrival alerts</string>
     <string name="arrival_alerts_off">No hunting-zone notifications</string>
     <string name="arrival_alerts_on">Zone spawning and full alerts (open the game and Map to learn timers and capacities)</string>
@@ -115,7 +123,6 @@
         <item>Fresh start: the app now always opens to the official Yakkamon page, exactly like visiting in a browser</item>
     </string-array>
     <string-array name="whats_new_1_0_8">
-        <item>New in settings: a Login button that opens yakkamon.com right inside the app</item>
         <item>Reload game now always brings you back to the game page</item>
         <item>Fresh installs start clean — updates keep your login and cache</item>
         <item>Bigger monster info popup in portrait — easier to read and tap</item>

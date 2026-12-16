@@ -233,6 +233,10 @@ class SettingsActivityTest {
         assertNotNull(about.findPreference<Preference>("about_version"))
         assertNotNull(about.findPreference<Preference>("about_privacy"))
         assertNotNull(about.findPreference<Preference>("about_support"))
+        assertNotNull(about.findPreference<Preference>("about_discord"))
+        assertNotNull(about.findPreference<Preference>("about_docs"))
+        assertNotNull(about.findPreference<Preference>("about_helper"))
+        assertNotNull(about.findPreference<Preference>("about_play_store"))
         assertNull(about.findPreference<SwitchPreferenceCompat>(AppPreferences.KEY_KEEP_SCREEN_ON))
     }
 

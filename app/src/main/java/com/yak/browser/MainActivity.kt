@@ -85,6 +85,13 @@ class MainActivity : AppCompatActivity() {
     private var purgeFirstLoad = false
 
     /**
+     * Set when the first-run "No" answer lands while the storage purge is
+     * still in flight: the purge's finalize step navigates to this URL
+     * instead of the usual game page.
+     */
+    private var startupUrlOverride: String? = null
+
+    /**
      * True while an orientation lock is active: controls both the activity
      * orientation and whether the landscape spoof is injected at all. Captured
      * at onCreate and re-checked in onResume to detect settings changes.
@@ -105,6 +112,8 @@ class MainActivity : AppCompatActivity() {
     private var whatsNewDialog: AlertDialog? = null
     private var whatsNewFromVersion: String? = null
     private var startupDialogsContinued = false
+    /** Remembered while the first-run account question is on screen. */
+    private var startupShowUpdates = false
     private var reviewSessions: Int? = null
 
     private val emailCodeLoginScript: String by lazy {
@@ -175,6 +184,10 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         supportFragmentManager.setFragmentResultListener(DISCLAIMER_RESULT, this) { _, _ ->
             window.decorView.post { continueStartupDialogs(showUpdates = true) }
+        }
+        supportFragmentManager.setFragmentResultListener(ACCOUNT_PROMPT_RESULT, this) { _, args ->
+            if (args.getBoolean(ACCOUNT_NO_KEY, false)) openAccountSignupUrl()
+            window.decorView.post { continueStartupDialogs(showUpdates = startupShowUpdates) }
         }
 
         // Let Chrome DevTools (chrome://inspect) attach to this app's WebView in
@@ -316,10 +329,55 @@ class MainActivity : AppCompatActivity() {
                 .create()
     }
 
+    /**
+     * First-run question, asked exactly once per install: "Do you already
+     * have a Yakkamon Account?". Yes continues into the game as normal;
+     * No sends the player to the site with the referral code so they can
+     * sign up. Non-cancelable, like the disclaimer before it — it sits in
+     * the startup chain and its result re-enters [continueStartupDialogs].
+     */
+    class StartupAccountPromptDialog : DialogFragment() {
+        override fun onCreate(savedInstanceState: Bundle?) {
+            super.onCreate(savedInstanceState)
+            isCancelable = false
+        }
+
+        override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
+            AlertDialog.Builder(requireContext())
+                .setTitle(R.string.account_prompt_title)
+                .setPositiveButton(R.string.account_prompt_yes) { _, _ -> answer(noAccount = false) }
+                .setNegativeButton(R.string.account_prompt_no) { _, _ -> answer(noAccount = true) }
+                .create()
+
+        private fun answer(noAccount: Boolean) {
+            AppPreferences.markAccountQuestionAnswered(requireContext())
+            parentFragmentManager.setFragmentResult(
+                ACCOUNT_PROMPT_RESULT,
+                Bundle().apply { putBoolean(ACCOUNT_NO_KEY, noAccount) }
+            )
+        }
+    }
+
     private fun continueStartupDialogs(showUpdates: Boolean) {
         if (startupDialogsContinued || isFinishing || isDestroyed) return
+        startupShowUpdates = showUpdates
+        if (accountQuestionPending()) {
+            // Asked once; the dialog's own result brings us back here.
+            if (supportFragmentManager.findFragmentByTag(ACCOUNT_PROMPT_TAG) == null) {
+                StartupAccountPromptDialog().show(supportFragmentManager, ACCOUNT_PROMPT_TAG)
+            }
+            return
+        }
         startupDialogsContinued = true
-        if (showUpdates) maybeShowWhatsNew()
+        runStartupDialogs()
+    }
+
+    /** True until the one-time account question has been answered. */
+    private fun accountQuestionPending(): Boolean =
+        !AppPreferences.isAccountQuestionAnswered(this)
+
+    private fun runStartupDialogs() {
+        if (startupShowUpdates) maybeShowWhatsNew()
         val updates = whatsNewDialog
         if (updates?.isShowing == true) {
             updates.setOnDismissListener { maybeAskNotificationPermission() }
@@ -328,6 +386,20 @@ class MainActivity : AppCompatActivity() {
         }
         reviewSessions?.let { sessions ->
             window.decorView.postDelayed({ maybeAskForReview(sessions) }, REVIEW_DELAY_MS)
+        }
+    }
+
+    /**
+     * "No" on the first-run question: land on the site's signup page with
+     * the referral code. If the first-install storage wipe is still in
+     * flight, its finalize step chooses the destination — hand it ours
+     * instead of the usual /play.
+     */
+    private fun openAccountSignupUrl() {
+        if (purgeFirstLoad) {
+            startupUrlOverride = ACCOUNT_SIGNUP_URL
+        } else {
+            webView.loadUrl(ACCOUNT_SIGNUP_URL)
         }
     }
 
@@ -380,6 +452,11 @@ class MainActivity : AppCompatActivity() {
                     // cache, wait for both to settle, then navigate to the
                     // home URL, which now comes straight from the network.
                     purgeFirstLoad = false
+                    startupUrlOverride?.let { destination ->
+                        view?.evaluateJavascript(
+                            "window.__yakStartupDestination='$destination';", null
+                        )
+                    }
                     view?.evaluateJavascript(PURGE_FINALIZE, null)
                 }
             }
@@ -749,6 +826,13 @@ class MainActivity : AppCompatActivity() {
             setMessage(getString(R.string.disclaimer_message))
             getButton(AlertDialog.BUTTON_POSITIVE)?.setText(R.string.disclaimer_acknowledge)
         }
+        val accountPrompt = (supportFragmentManager.findFragmentByTag(ACCOUNT_PROMPT_TAG) as? StartupAccountPromptDialog)
+            ?.dialog as? AlertDialog
+        accountPrompt?.apply {
+            setTitle(R.string.account_prompt_title)
+            getButton(AlertDialog.BUTTON_POSITIVE)?.setText(R.string.account_prompt_yes)
+            getButton(AlertDialog.BUTTON_NEGATIVE)?.setText(R.string.account_prompt_no)
+        }
         whatsNewDialog?.takeIf { it.isShowing }?.apply {
             setTitle(getString(R.string.whats_new_title, AppPreferences.lastSeenVersion(this@MainActivity)))
             setMessage(WhatsNew.notesSince(this@MainActivity, whatsNewFromVersion).joinToString("\n") { "•  $it" })
@@ -901,6 +985,10 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val DISCLAIMER_TAG = "startup_disclaimer"
         private const val DISCLAIMER_RESULT = "disclaimer_acknowledged"
+        private const val ACCOUNT_PROMPT_TAG = "startup_account_prompt"
+        private const val ACCOUNT_PROMPT_RESULT = "account_prompt_answered"
+        private const val ACCOUNT_NO_KEY = "account_prompt_no"
+        private const val ACCOUNT_SIGNUP_URL = "https://yakkamon.com/?code=UQNUGS"
         private const val HOME_URL = "https://yakkamon.com/play"
         private const val YAKKAMON_HOST = "yakkamon.com"
         private const val ORIENTATION_SCRIPT = "orientation-override.js"
@@ -937,7 +1025,9 @@ class MainActivity : AppCompatActivity() {
          */
         private const val PURGE_FINALIZE = """
             (function () {
-              var go = function () { location.replace('https://yakkamon.com/play'); };
+              var go = function () {
+                location.replace(window.__yakStartupDestination || 'https://yakkamon.com/play');
+              };
               var a = (navigator.serviceWorker && navigator.serviceWorker.getRegistrations)
                 ? navigator.serviceWorker.getRegistrations().then(function (rs) {
                     return Promise.all(rs.map(function (r) { return r.unregister(); }));

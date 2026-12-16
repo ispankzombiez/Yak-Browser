@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The "About" settings tab: version, privacy policy and support contact.
-  Moved out of root_preferences.xml so it gets a tab of its own; the tab
-  label replaces the old "About" category heading.
+  The "About" settings tab: version, privacy policy, support contact and
+  the four external links. Moved out of root_preferences.xml so it gets a
+  tab of its own; the tab label replaces the old "About" category heading.
 -->
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
 
@@ -19,5 +19,25 @@
         app:key="about_support"
         app:summary="iSPANKapps@gmail.com"
         app:title="@string/support_title" />
+
+    <Preference
+        app:key="about_discord"
+        app:summary="@string/privacy_summary"
+        app:title="@string/discord_title" />
+
+    <Preference
+        app:key="about_docs"
+        app:summary="@string/privacy_summary"
+        app:title="@string/docs_title" />
+
+    <Preference
+        app:key="about_helper"
+        app:summary="@string/privacy_summary"
+        app:title="@string/helper_title" />
+
+    <Preference
+        app:key="about_play_store"
+        app:summary="@string/play_store_summary"
+        app:title="@string/play_store_title" />
 
 </PreferenceScreen>

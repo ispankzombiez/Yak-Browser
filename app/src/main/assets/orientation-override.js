@@ -717,6 +717,22 @@
           var natural = GAP_PX * (kids.length - 1);
           for (var i = 0; i < kids.length; i++) natural += kids[i].getBoundingClientRect().width;
           if (natural <= available) continue; // already fits natively
+          // A row that can reflow does not need scaling. The post-fight
+          // result sheet's row wraps (portrait rules in yakWindowStyle), so
+          // its children sit on two lines: their widths sum past one line
+          // even though nothing leaves the screen, and this pass would
+          // measure that as overflow and zoom the XP badge and the button
+          // group down to MIN_ZOOM — labels ended up ~6px tall on screen.
+          // Only act when the row cannot wrap, or a child really does run
+          // past the right edge. clearRow() has already run above, so
+          // skipping here also heals any styles left by an earlier pass.
+          if (getComputedStyle(row).flexWrap !== 'nowrap') {
+            var spills = false;
+            for (var m = 0; m < kids.length; m++) {
+              if (kids[m].getBoundingClientRect().right > right + 1) { spills = true; break; }
+            }
+            if (!spills) continue;
+          }
 
           row.style.setProperty('column-gap', GAP_PX + 'px', 'important');
           // The hint bubble is the only child carrying text: it shrinks to a
@@ -789,6 +805,113 @@
     '    position: absolute !important; right: 0 !important; bottom: 0 !important;\n' +
     '    width: 40px !important; height: 40px !important;\n' +
     '  }\n' +
+    // Both side reserve stacks sit beside a bottom-anchored control. The
+    // enemy-side stack shares its flex row with the gear button; at 384px the
+    // button's negative-margin hit target makes that row shrink-wrap around
+    // the gear, leaving the stack at 40px tall even though its heading + gap
+    // + reserve icon need 74px (measured: y=732..806, 14px below the viewport).
+    // Keep the reserve columns at their content size on both sides so the
+    // right stack grows upward from the same bottom edge as the left one.
+    '  [data-yak-battle-hud] [data-hud-keep-clear] {\n' +
+    '    flex: 0 0 auto !important;\n' +
+    '    height: max-content !important; min-height: max-content !important;\n' +
+    '  }\n' +
+    // The game's phone rule hides the Reserves label and every reserve after
+    // the active fighter while `.skill-row-open` is set. The move cards sit
+    // around y=391 in this layout while the reserve columns are at y=698+, so
+    // there is room for both; keep all reserve icons visible on portrait.
+    '  [data-yak-battle-hud] [data-hud-keep-clear] [class*="skill-row-open_&"] {\n' +
+    '    display: flex !important;\n' +
+    '  }\n' +
+    // The pre-fight hint "Drag your Yakkamon to change the order" is centred
+    // at `top-2` — the same line as the gym name/timer/Squad cluster (which
+    // ends at y=66) and the 1x/2x/4x selector (ends at y=43). In portrait
+    // those two spans already cover x=16-220 and x=251-368 of a 384px
+    // viewport, so the 199px hint is drawn straight over "Zevk's Gym", the
+    // timer, the Squad button and the speed control. There is no horizontal
+    // room to keep it on that line, so it drops 8px below the header row
+    // instead (top: 66px inside the inset-safe-area layer).
+    //
+    // Keys on the hint's own class combination (`top-2 left-1/2 flex-col
+    // -translate-x-1/2`): the back-arrow icon also carries `left-1/2` and
+    // `-translate-x-1/2`, and an earlier looser selector pushed it down the
+    // screen with the hint. Measured on device: hint y=74, header bottom
+    // y=66, no overlap with either cluster, back arrow untouched at y=32.
+    '  [data-yak-battle-hud] > [class~="top-2"][class~="left-1/2"][class~="flex-col"][class~="-translate-x-1/2"] {\n' +
+    '    top: 66px !important;\n' +
+    '  }\n' +
+    // The post-fight result sheet (`.fixed.inset-x-0.bottom-0.animate-sheet-in`)
+    // puts three children in one nowrap row: the result text (`flex-1`), the
+    // XP badge (`shrink-0`, 191px) and the button group (`flex-1`, containing
+    // Rematch + Edit team + Next opponent, 456px of buttons). In portrait the
+    // row's content box is 577px, so the two `flex-1` children each get 181px
+    // and the buttons — which cannot shrink below their text + px-5 padding —
+    // overflow. `justify-end` lays overflowing items out toward the start, so
+    // Rematch and Edit team were painted backwards over the result text and
+    // the +50 XP badge (measured: group box x=439..620 with children at
+    // x=153, 320, 454).
+    //
+    // Fix: let the row wrap and give the button group `flex-basis: 100%`, so
+    // line 1 keeps the text + XP badge and the buttons take a full-width line
+    // of their own, still right-aligned. Setting only the basis is not
+    // enough — the row is `flex-wrap: nowrap`, and with a 0px flex base the
+    // text block collapsed to 0px wide (224px tall) instead of wrapping.
+    //
+    // Both selectors are deliberately narrow: `.fixed.bottom-0 > relative
+    // flex items-center gap-3` and `.min-w-0 flex-1 justify-end` each match
+    // exactly one element on this screen (verified on device), so no other
+    // bottom bar or action row is touched. Measured after the fix: buttons on
+    // one line at y=1266, text 382px wide on line 1, zero overlaps, sheet
+    // 167px tall and flush with the bottom edge.
+    //
+    // Two follow-ups on top of that split, both sized on device (the result
+    // sheet was previewed live and approved before shipping):
+    //
+    //   * Buttons are the game's `Pt` / `Ne` components with `text-button`
+    //     labels. Left alone they come out ~25-37px tall with a 12.6px label
+    //     on a 384px-wide screen; 48px was tried first and read as too big,
+    //     so they ship at `min-height: 41px`, a 13.6px label and 10px side
+    //     padding (from the game's `px-5`). The label stays vertically
+    //     centred because the buttons are `inline-flex items-center`.
+    //   * The +50 XP panel ships at the game's own `h-12` (48px) with its
+    //     pill padding lifted to 5px/12px and its `text-h2` label at 17px —
+    //     before this it rendered at 8px of text once section 4c had zoomed
+    //     it. The `isolate` scope also reaches the "Next opponent" button's
+    //     inner panel, which is deliberate: it then gets the same 48px panel
+    //     height and 10px side padding as the XP panel, so the three buttons
+    //     stay even. Both rules are prefixed with the row selector so no
+    //     other bottom sheet can match them.
+    //   * The button group may wrap internally as well: labels are
+    //     translated (es/ja/nl/zh) and a long one would otherwise be shrunk
+    //     to its longest word, so `flex-wrap` lets it fall to a second line
+    //     instead of clipping. Widths stay content-based (`flex: 1 1 auto`
+    //     from the game), which keeps the three buttons filling the row.
+    '  .fixed.bottom-0 > [class~="relative"][class~="flex"][class~="items-center"][class~="gap-3"] {\n' +
+    '    flex-wrap: wrap !important;\n' +
+    '  }\n' +
+    '  .fixed.bottom-0 [class~="min-w-0"][class~="flex-1"][class~="justify-end"] {\n' +
+    '    flex-basis: 100% !important;\n' +
+    '    flex-wrap: wrap !important;\n' +
+    '  }\n' +
+    '  .fixed.bottom-0 [class~="min-w-0"][class~="flex-1"][class~="justify-end"] > * {\n' +
+    '    min-height: 41px !important;\n' +
+    '    font-size: 13.6px !important;\n' +
+    '    line-height: 1.2 !important;\n' +
+    '    padding-left: 10px !important;\n' +
+    '    padding-right: 10px !important;\n' +
+    '  }\n' +
+    '  .fixed.bottom-0 > [class~="relative"][class~="flex"][class~="items-center"][class~="gap-3"] [class*="isolate"] {\n' +
+    '    height: 48px !important;\n' +
+    '    padding-left: 10px !important;\n' +
+    '    padding-right: 10px !important;\n' +
+    '  }\n' +
+    '  .fixed.bottom-0 > [class~="relative"][class~="flex"][class~="items-center"][class~="gap-3"] [class*="isolate"] > span.rounded-full {\n' +
+    '    padding: 5px 12px !important;\n' +
+    '  }\n' +
+    '  .fixed.bottom-0 > [class~="relative"][class~="flex"][class~="items-center"][class~="gap-3"] [class*="isolate"] span[class*="text-h2"] {\n' +
+    '    font-size: 17px !important;\n' +
+    '    line-height: 1.2 !important;\n' +
+    '  }\n' +
     '}';
   (document.head || document.documentElement).appendChild(yakWindowStyle);
 
@@ -808,6 +931,76 @@
       if (yakIsWorldAnchor(layer.children[i])) return true;
     }
     return false;
+  }
+
+  /* 4c2. Portrait fit: the battle move strip shows every move, evenly ----- */
+  // Tapping "3 skills" opens a popup whose third child is a horizontal
+  // scroller holding the move cards. The game sizes and places it inline for
+  // landscape: `max-width: 360px` on the strip plus a fixed `translate:
+  // 120px` nudge that assumes that width. Below `lg` the cards lay out in a
+  // row with `min-w-40` (160px) each, so three moves need 492px inside the
+  // 344px row — the third card is clipped to a ~11px sliver poking out of
+  // the card's own white box (measured on device: scrollW 502 / clientW
+  // 360, card 3 at x=360..520 against a strip ending at 380).
+  //
+  // The popup itself is fine: it is centred on its Yakkamon, so its name /
+  // HP / "3 skills" children stay put no matter how wide it gets (they are
+  // centred on the popup's centre, which is the unit's centre). Only the
+  // strip needs work:
+  //
+  //   1. Cap it at the viewport minus 8px a side instead of 360px. The
+  //      cards are `flex-1 basis-0` between `min-w-160` and `max-w-240`, so
+  //      they simply share the extra room — three equal cards on one line,
+  //      no scrolling, nothing clipped.
+  //   2. Re-clamp its horizontal nudge. The popup is centred on the unit,
+  //      so for units near either edge the strip's natural position hangs
+  //      off-screen and the game's fixed 120px is wrong for every unit but
+  //      one. `translate` is measured in layout px inside the zoomed layer,
+  //      so: natural = unitLeft - popupWidth/2 - 8 (the strip's -8 margin),
+  //      then clamp that into [8, layerWidth - stripWidth - 8].
+  //
+  // Both writes are `!important` inline styles: React sets the same two
+  // properties inline on every render, and the window observer (which
+  // watches `style`) re-runs this pass immediately after, clearing its own
+  // records, so a re-render cannot leave the game's values on screen.
+  // Portrait only — in landscape the row is `lg:flex-col` and the strip is
+  // `lg:overflow-visible`, i.e. the game's own layout already works.
+  function yakFitSkillStrips(layer) {
+    var d = document.documentElement;
+    if (!(d.clientHeight >= d.clientWidth)) return; // portrait only
+    var vw = layer.offsetWidth;
+    if (!vw || !layer.querySelectorAll) return;
+    var strips = layer.querySelectorAll(
+      'div[class~="-translate-x-1/2"][class~="absolute"] > div[class*="overflow-x-auto"]');
+    for (var i = 0; i < strips.length; i++) {
+      var strip = strips[i];
+      var row = strip.firstElementChild;
+      // Only the move strip: the cards row carries `flex-row` even under
+      // `lg:flex-col`, so this holds in both orientations.
+      if (!row || !row.classList.contains('flex-row')) continue;
+      var popup = strip.parentElement;
+      if (!popup || !popup.style) continue;
+
+      var wantMax = (vw - 16) + 'px';
+      if (strip.style.getPropertyValue('max-width') !== wantMax ||
+          strip.style.getPropertyPriority('max-width') !== 'important') {
+        strip.style.setProperty('max-width', wantMax, 'important');
+      }
+
+      var unitLeft = parseFloat(popup.style.left);
+      if (!isFinite(unitLeft)) continue; // popup not anchored to a unit
+      var popupW = popup.offsetWidth;    // re-reads after the cap above
+      var stripW = strip.offsetWidth;
+      var natural = unitLeft - popupW / 2 - 8;
+      var lo = 8;
+      var hi = Math.max(8, vw - stripW - 8);
+      var want = Math.min(Math.max(natural, lo), hi);
+      var wantT = Math.round(want - natural) + 'px';
+      if (strip.style.getPropertyValue('translate') !== wantT ||
+          strip.style.getPropertyPriority('translate') !== 'important') {
+        strip.style.setProperty('translate', wantT, 'important');
+      }
+    }
   }
 
   function yakFitWorldOverlays() {
@@ -842,6 +1035,7 @@
           node.removeAttribute('data-yak-modal-fit');
           node.removeAttribute('data-yak-modal-pending');
         }
+        yakFitSkillStrips(layer);
       } else {
         layer.removeAttribute('data-yak-world-overlay');
       }
@@ -1140,6 +1334,43 @@
     // Trade offer rows (button + span) and the PvP list are unaffected.
     var REWARD_STRIP = '[data-yak-portrait-shell] [class~="max-w-5xl"]' +
       ' div.min-w-0.flex-1.items-center:has(> span.flex-1 + span.flex.shrink-0)';
+    // The Workshop detail card's action footer: a Cost pill plus the two
+    // craft buttons, and both of its bugs are the same bug: the pair is
+    // sized for a landscape footer. Below the game's 640px `sm` breakpoint
+    // each button is `min-w-18`/`max-sm:min-w-18` (72px) with 10px of
+    // padding, so the pair needs 152px — but the overlay is only 268px wide
+    // and the `shrink-0` Cost pill takes 93-142px of it, leaving 118-167px.
+    // The row is `flex-wrap`, so an over-wide pair wraps onto a second line
+    // inside a pinned `h-6` row in a pinned `h-10` footer in a card with
+    // `overflow:hidden` — and the wrapped button lands past the card's
+    // bottom edge and is clipped away entirely (measured on device: Craft 10
+    // at y=778 against a card ending at y=768 — only "Craft 1" visible).
+    //
+    // It also bites the *confirm* step: pressing Craft 10 relabels the
+    // button to "Confirm 10", injects a confirm icon and swaps the background
+    // to `red_wavy_button_shadow.svg` for 4s. That content needs 190px in the
+    // Cooking Pot's 167px row, so the button wraps and vanishes exactly when
+    // the player needs to see it (captured on device: frame 1797388833614
+    // shows only "Craft 1", slid right by the row's `justify-end`).
+    //
+    // Keyed on the row's own shape rather than the footer's height class:
+    // the Workshop footer is `h-13 max-sm:h-10`, the Cooking Pot's is
+    // `h-10 lg:h-13`, so `class~="h-13"` reaches only the first. The
+    // `min-w-18` guard (only the Craft pair carries it) keeps this off the
+    // squad card footer — whose action row is the overlay's only child —
+    // and off Trade's two-child footer.
+    var CRAFT_ROW = '[data-yak-portrait-columns] > :nth-child(2)' +
+      ' div[class~="absolute"][class~="inset-0"] > div[class~="flex-wrap"][class~="justify-end"]' +
+      ':has(> [class*="min-w-18"])';
+    // The confirm step's icon span (injected only while armed).
+    var CRAFT_CONFIRM_ICON = CRAFT_ROW + ' [class~="mr-1"]';
+    // Shared description/requirements cards: identify the grid structurally,
+    // not by English labels, recipe names, or quantities.
+    var REQUIREMENTS_GRID = 'div[class~="grid-cols-[1fr_auto_1fr]"]' +
+      ':has(> div.flex.min-h-0.min-w-0.flex-col > div.overflow-y-auto.overscroll-contain)';
+    var REQUIREMENT_ROW = REQUIREMENTS_GRID + ' > :nth-child(3)' +
+      ' div.flex.items-center[class~="border-b"]' +
+      ':has(> span.flex.min-w-0.flex-1.flex-col + span.whitespace-nowrap)';
 
     var style = document.createElement('style');
     style.textContent = [
@@ -1147,6 +1378,21 @@
       // it stays dormant and the game's own landscape layout is untouched.
       '[data-yak-squad-expand-button] { display: none !important; }',
       '@media (orientation: portrait) and (max-width: 639.98px) {',
+      // The PvP team-builder bench has two groups of three 68px slots. They
+      // are laid out side-by-side (410px total) inside a 308px portrait
+      // panel, so both outer slots are cut off. Stack the two groups without
+      // shrinking their slots, put the active LINE above RESERVES, and make
+      // room for the panel's absolutely positioned YOUR TEAM header. The
+      // team-builder card is capped at 26rem by the site's desktop-sized
+      // layout; let that card use the fixed overlay's full available height
+      // so its lower Yakkamon list can show more rows before scrolling.
+      '  [data-yak-team-builder-window] { height: 100% !important; min-height: 0 !important; max-height: none !important; }',
+      '  [data-yak-team-builder-bench] { padding-top: 16px !important; }',
+      '  [data-yak-team-builder-rows] { flex-direction: column-reverse !important; align-items: center !important; gap: 4px !important; }',
+      '  [data-yak-team-builder-separator] {',
+      '    width: 65% !important; height: 0 !important; margin: 0 !important;',
+      '    border-left: 0 !important; border-top: 2px dashed rgba(0,0,0,.15) !important;',
+      '  }',
       '  [data-yak-portrait-shell] div.grid.shrink-0[class*="grid-cols-"] {',
       '    grid-template-columns: minmax(0, 1fr) auto !important;',
       '  }',
@@ -1199,6 +1445,24 @@
       '  [data-yak-portrait-columns] > :nth-child(2) {',
       '    display: flex !important; min-height: 0 !important;',
       '    flex: 1 1 0 !important; overflow-y: auto !important;',
+      '  }',
+      // The Vs battles modal has no max-w-4xl/6xl wrapper for the loop above
+      // to mark — its body is a `max-w-5xl` column holding a single two-pane
+      // row (`div.flex.min-h-0.w-full.flex-1`, marked here when its detail
+      // pane is crushed). The panes need 224px + 281px side by side in a
+      // 280px row, so side-by-side is impossible at any width: stack them.
+      // The left pane ("Your team" + Set defence) is 188px of content and
+      // takes its natural height; the challenge pane takes the rest and was
+      // measured at 280x425 with nothing clipped (it was 48px wide before,
+      // spilling 15 elements past the modal's edge).
+      '  [data-yak-crushed-columns] {',
+      '    flex-direction: column !important; gap: 8px !important;',
+      '  }',
+      '  [data-yak-crushed-columns] > :first-child {',
+      '    width: 100% !important; flex: 0 0 auto !important;',
+      '  }',
+      '  [data-yak-crushed-columns] > :nth-child(2) {',
+      '    width: 100% !important; flex: 1 1 auto !important; min-height: 0 !important;',
       '  }',
       // Expand the selected squad card into the same space that previously
       // held both panes. Keep the tabs above it and the card's own scroller
@@ -1272,6 +1536,76 @@
       '  [data-yak-portrait-columns] > :nth-child(2) div[class~="h-13"] > div[class~="absolute"][class~="inset-0"] > div[class~="flex"]:only-child button {',
       '    flex: 1 1 0 !important; min-width: 0 !important;',
       '    padding-left: 0 !important; padding-right: 0 !important;',
+      '  }',
+      // Keep the craft buttons on ONE line in both of their states (see
+      // CRAFT_ROW above). Three changes, all size-only — the footer keeps its
+      // `h-10`, the overlay keeps `absolute inset-0`, and the card keeps its
+      // full 264px body (the earlier "let the footer grow" approach stacked
+      // the buttons vertically, which reads worse and cost the description
+      // 20px):
+      //
+      //   1. `min-width: 0` defeats `min-w-18`/`max-sm:min-w-18`, so the
+      //      72px floor stops forcing more buttons than the row can hold.
+      //   2. `padding: 4px` (from 10px) shrinks each button to its label
+      //      (41.6px "Craft 1", 50.1px "Craft 10"/"Craft 50"), which is what
+      //      buys back the room.
+      //   3. `flex-wrap: nowrap` is the guarantee: if a row were ever narrower
+      //      than its content, the buttons now shrink (allowed by `min-width:
+      //      0`) instead of wrapping a button out of the card's
+      //      `overflow:hidden` — a clipped label beats an invisible button.
+      //
+      // The Cooking Pot's row carries THREE buttons (Craft 1/10/50): at the
+      // game's own sizes the pair filled the line and "Craft 50" sat wrapped
+      // on line 2, clipped away — so this rule recovers that button too.
+      //
+      // `flex: 1 1 auto` keeps the flex basis at the label's own width rather
+      // than 0, so the free space is shared and the buttons grow to fill the
+      // row instead of sitting at their minimums.
+      '  ' + CRAFT_ROW + ' {',
+      '    flex-wrap: nowrap !important;',
+      '  }',
+      '  ' + CRAFT_ROW + ' > * {',
+      '    flex: 1 1 auto !important; min-width: 0 !important;',
+      '    padding-left: 4px !important; padding-right: 4px !important;',
+      '  }',
+      // The armed/confirm state adds a 17px icon plus a 4px gap to an already
+      // longer label. Even at 4px padding that is 155px — fine in the Cooking
+      // Pot's 167px row, but 37px over the Workshop's 118px, where `nowrap`
+      // would clip the tail off "Confirm 10". The label alone (68.5px) fits
+      // everywhere, and the button already turns red and says "Confirm 10",
+      // so the icon is redundant: drop it rather than clip the word the player
+      // has to read. The span only exists while armed, so this changes
+      // nothing at rest.
+      '  ' + CRAFT_CONFIRM_ICON + ' {',
+      '    display: none !important;',
+      '  }',
+      // On a portrait card the 114px requirements pane gave resource names
+      // only 19-23px after the icon and quantity, leaving "C..." and "W...".
+      // Put description above requirements; both use the full card width.
+      // The image and description stay in one row, as do each requirement's
+      // icon, name and quantity. Names can wrap as a last resort rather than
+      // being truncated; the card body scrolls when the content is taller.
+      '  ' + REQUIREMENTS_GRID + ' {',
+      '    display: flex !important; flex-direction: column !important; gap: 4px !important;',
+      '    overflow-y: auto !important; overscroll-behavior: contain !important;',
+      '  }',
+      '  ' + REQUIREMENTS_GRID + ' > :first-child { min-height: 0 !important; flex: 0 0 auto !important; gap: 4px !important; }',
+      '  ' + REQUIREMENTS_GRID + ' > :first-child > .overflow-y-auto {',
+      '    flex: 0 0 auto !important; flex-direction: row !important; align-items: center !important;',
+      '    margin-top: 0 !important; overflow: visible !important; padding-bottom: 0 !important;',
+      '  }',
+      '  ' + REQUIREMENTS_GRID + ' > :first-child > .overflow-y-auto > p {',
+      '    max-width: none !important; min-width: 0 !important; flex: 1 1 0% !important;',
+      '    text-align: left !important; overflow-wrap: anywhere !important;',
+      '  }',
+      '  ' + REQUIREMENTS_GRID + ' > :nth-child(2) { display: none !important; }',
+      '  ' + REQUIREMENTS_GRID + ' > :nth-child(3) { flex: 0 0 auto !important; min-height: 0 !important; }',
+      '  ' + REQUIREMENTS_GRID + ' > :nth-child(3) > .overflow-y-auto { flex: 0 0 auto !important; overflow: visible !important; }',
+      '  ' + REQUIREMENT_ROW + ' { justify-content: center !important; }',
+      '  ' + REQUIREMENT_ROW + ' > span.flex.min-w-0.flex-1.flex-col { flex: 0 1 auto !important; }',
+      '  ' + REQUIREMENTS_GRID + ' > :nth-child(3) .truncate.text-body.text-ink.capitalize {',
+      '    white-space: normal !important; overflow: visible !important; text-overflow: clip !important;',
+      '    overflow-wrap: anywhere !important;',
       '  }',
       // Squad and Trade share the two-pane markup but want the opposite
       // split. Squad's list is long and is the thing to browse, so it keeps
@@ -1398,6 +1732,21 @@
       '  }',
       '  [data-yak-battle-columns] { flex-direction: column !important; overflow-y: auto !important; }',
       '  [data-yak-battle-columns] > div { width: 100% !important; flex: 0 0 auto !important; }',
+      // The Battles tab's first child is the long Fighters roster and its
+      // second child is Gym challenges. The generic stacked fit let the
+      // roster grow to its full content height, collapsing the gym pane to
+      // zero. Keep the gym pane first at its natural height (up to 55% on
+      // shorter screens), and let each game's own list scroll separately.
+      // Nothing is zoomed or hidden: the roster uses the remaining height,
+      // and the gym scroller works when there are more cards than fit.
+      '  [data-yak-battle-columns] { flex-direction: column-reverse !important; overflow: hidden !important; }',
+      '  [data-yak-battle-columns] > :first-child {',
+      '    width: 100% !important; min-height: 0 !important; flex: 1 1 0% !important;',
+      '  }',
+      '  [data-yak-battle-columns] > :nth-child(2) {',
+      '    width: 100% !important; min-height: 0 !important; flex: 0 0 auto !important; max-height: 55% !important;',
+      '  }',
+      '  [data-yak-battle-columns] > :nth-child(2) > .flex-col > .overflow-y-auto { min-height: 0 !important; }',
       '  [data-yak-pvp-columns] {',
       '    flex-direction: column !important; gap: 8px !important;',
       '    height: 100% !important; min-height: 0 !important; overflow: hidden !important;',
@@ -1552,6 +1901,73 @@
       if (button.title !== label) button.title = label;
     }
 
+    // Identify the Coin Cup team builder by its DOM shape, not English UI
+    // text, so this remains valid in every supported translation. The panel
+    // owns an absolute heading and a centered row containing two 3-slot
+    // groups separated by a dashed vertical divider.
+    function fitTeamBuilder(modal) {
+      var previous = modal.querySelectorAll(
+        '[data-yak-team-builder-window], [data-yak-team-builder-bench], ' +
+        '[data-yak-team-builder-rows], [data-yak-team-builder-separator]'
+      );
+      for (var p = 0; p < previous.length; p++) {
+        previous[p].removeAttribute('data-yak-team-builder-window');
+        previous[p].removeAttribute('data-yak-team-builder-bench');
+        previous[p].removeAttribute('data-yak-team-builder-rows');
+        previous[p].removeAttribute('data-yak-team-builder-separator');
+      }
+
+      var panels = modal.querySelectorAll('div.relative.flex');
+      for (var i = 0; i < panels.length; i++) {
+        var panel = panels[i];
+        if (!panel.classList.contains('max-h-[60%]') ||
+            !panel.classList.contains('shrink-0') ||
+            !panel.classList.contains('flex-col')) continue;
+
+        var rows = null, header = false;
+        for (var c = 0; c < panel.children.length; c++) {
+          var child = panel.children[c];
+          if (child.classList.contains('pointer-events-none') &&
+              child.classList.contains('absolute') &&
+              child.classList.contains('justify-between')) header = true;
+          if (child.tagName === 'DIV' && child.classList.contains('flex') &&
+              child.classList.contains('justify-center')) rows = child;
+        }
+        if (!header || !rows || rows.children.length !== 3) continue;
+
+        var groups = [], separator = null;
+        for (var r = 0; r < rows.children.length; r++) {
+          var item = rows.children[r];
+          if (item.tagName === 'DIV' && item.classList.contains('flex') &&
+              item.classList.contains('flex-col') && item.classList.contains('items-center') &&
+              item.querySelector('div.flex.flex-row-reverse') &&
+              item.querySelectorAll('button').length === 3) groups.push(item);
+          if (item.tagName === 'SPAN' && item.classList.contains('border-l-2') &&
+              item.classList.contains('border-dashed')) separator = item;
+        }
+        if (groups.length !== 2 || !separator) continue;
+
+        // Walk from the bench to the card carrying the site's 26rem height
+        // cap. The fixed modal may be nested below another overlay, which is
+        // why fitTeamBuilder scans the document rather than only the direct
+        // children in fitModals().
+        var teamWindow = panel.parentElement;
+        while (teamWindow && teamWindow !== modal &&
+            !(teamWindow.classList.contains('relative') &&
+              teamWindow.classList.contains('w-full') &&
+              teamWindow.classList.contains('flex-col') &&
+              teamWindow.classList.contains('h-[min(100%,26rem)]'))) {
+          teamWindow = teamWindow.parentElement;
+        }
+        if (!teamWindow || teamWindow === modal) continue;
+
+        teamWindow.setAttribute('data-yak-team-builder-window', '');
+        panel.setAttribute('data-yak-team-builder-bench', '');
+        rows.setAttribute('data-yak-team-builder-rows', '');
+        separator.setAttribute('data-yak-team-builder-separator', '');
+      }
+    }
+
     function fitPortraitShell(modal) {
       var wrappers = modal.querySelectorAll('[class*="max-w-4xl"], [class*="max-w-6xl"]');
       for (var i = 0; i < wrappers.length; i++) {
@@ -1578,6 +1994,45 @@
           (children.length === 1 || children[1].classList.contains('min-w-0'));
         if (pvp) wrapper.setAttribute('data-yak-pvp-columns', '');
         else wrapper.removeAttribute('data-yak-pvp-columns');
+      }
+
+      // The Vs battles modal has no max-w-4xl/6xl wrapper for the loop above
+      // to mark: its body is a `max-w-5xl` column whose only child is the
+      // two-pane row itself (roster `shrink-0` at 224px + challenge pane
+      // `flex-1 min-w-0` crushed to 48px, spilling 15 elements past the
+      // modal's edge). Find that row structurally — a plain class selector
+      // is ambiguous because the `max-w-5xl` wrapper carries the same
+      // `flex min-h-0 w-full flex-1` class tokens — and mark it while a
+      // descendant still overflows to the right.
+      //
+      // The mark is sticky on purpose: once stacked, nothing overflows any
+      // more, so the test alone would flip the mark on and off between
+      // passes and the layout would oscillate. React re-creating the node
+      // drops the mark, and the next pass re-detects the spill on the fresh
+      // (unstyled) row. The CSS is inside the portrait media query, so a
+      // rotation to landscape leaves the game's own layout alone.
+      var paneRows = modal.querySelectorAll('div.flex.min-h-0.w-full.flex-1');
+      for (var pr = 0; pr < paneRows.length; pr++) {
+        var paneRow = paneRows[pr];
+        var paneKids = paneRow.children;
+        var shaped = paneKids.length === 2 && paneKids[0].classList.contains('shrink-0') &&
+          paneKids[1].classList.contains('min-w-0') &&
+          !paneRow.closest('[data-yak-portrait-columns]');
+        if (!shaped) {
+          paneRow.removeAttribute('data-yak-crushed-columns');
+          continue;
+        }
+        if (paneRow.hasAttribute('data-yak-crushed-columns')) continue;
+        var paneRect = paneRow.getBoundingClientRect();
+        if (paneRect.width <= 0) continue;
+        var spillNodes = paneRow.querySelectorAll('*');
+        for (var sp = 0; sp < spillNodes.length; sp++) {
+          var spillRect = spillNodes[sp].getBoundingClientRect();
+          if (spillRect.width > 15 && spillRect.right > paneRect.right + 1) {
+            paneRow.setAttribute('data-yak-crushed-columns', '');
+            break;
+          }
+        }
       }
 
       fitNestedTagDialogs(modal);
@@ -1679,6 +2134,11 @@
         var root = document.getElementById('react-root');
         if (!root) return;
 
+        // Some game dialogs (including the Coin Cup team builder) are mounted
+        // in a portal outside #react-root, so scanning root misses them.
+        // Search the document before the modal loop to cover both normal
+        // layers and portal-mounted windows.
+        fitTeamBuilder(document);
         var layers = root.children;
         for (var i = 0; i < layers.length; i++) {
           var layer = layers[i];
