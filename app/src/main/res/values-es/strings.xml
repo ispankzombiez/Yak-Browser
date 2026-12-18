@@ -58,9 +58,12 @@
     <string name="navigation_bar_title">Mostrar barra de navegación</string>
     <string name="navigation_bar_off">Se oculta al jugar; desliza para mostrarla</string>
     <string name="navigation_bar_on">Los botones de navegación o la barra de gestos de Android permanecen visibles</string>
-    <string name="clock_top_left_title">Reloj arriba a la izquierda</string>
+    <string name="clock_top_left_title">Mover reloj</string>
     <string name="clock_top_left_off">El reloj permanece en la esquina inferior derecha</string>
-    <string name="clock_top_left_on">Mueve el reloj arriba a la izquierda (solo en vertical; sin cambios en horizontal)</string>
+    <string name="clock_top_left_on">El reloj se mueve arriba a la izquierda o a la derecha (solo en vertical; sin cambios en horizontal)</string>
+    <string name="clock_side_title">Lado del reloj</string>
+    <string name="clock_side_left">Izquierda</string>
+    <string name="clock_side_right">Derecha</string>
     <string name="enlarge_bottom_bar_title">Ampliar barra inferior</string>
     <string name="enlarge_bottom_bar_off">La barra de objetos no se amplía</string>
     <string name="enlarge_bottom_bar_on" formatted="false">Amplía la barra de objetos hasta un ~18% para facilitar los toques (solo en vertical; sin cambios en horizontal)</string>
@@ -150,5 +153,13 @@
     <string-array name="orientation_lock_mode_values" translatable="false">
         <item>portrait</item>
         <item>landscape</item>
+    </string-array>
+    <string-array name="clock_side_entries">
+        <item>@string/clock_side_left</item>
+        <item>@string/clock_side_right</item>
+    </string-array>
+    <string-array name="clock_side_values" translatable="false">
+        <item>left</item>
+        <item>right</item>
     </string-array>
 </resources>

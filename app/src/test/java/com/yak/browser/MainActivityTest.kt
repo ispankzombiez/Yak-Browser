@@ -339,6 +339,17 @@ class MainActivityTest {
         for (attribute in listOf("data-yak-clock-tl", "data-yak-bar-lg", "data-yak-battle-tb")) {
             assertTrue(current.script.contains("setAttribute('$attribute','1')"))
         }
+        assertTrue(current.script.contains("setAttribute('data-yak-clock-side','left')"))
+        // Changing only the clock side must re-register the script too: the
+        // side rides in the same document-start payload as the on/off flag.
+        val beforeSide = DocumentStartScriptShadow.scripts.size
+        controller!!.pause()
+        preferences.edit().putString(AppPreferences.KEY_CLOCK_SIDE, AppPreferences.CLOCK_SIDE_RIGHT).commit()
+        controller!!.resume()
+        val sided = DocumentStartScriptShadow.portraitScripts().single()
+        assertTrue(current.removed)
+        assertTrue(sided.script.contains("setAttribute('data-yak-clock-side','right')"))
+        assertEquals(beforeSide + 1, DocumentStartScriptShadow.scripts.size)
         assertTrue(DocumentStartScriptShadow.scripts.filterNot { it.isPortraitState }.none { it.removed })
     }
 

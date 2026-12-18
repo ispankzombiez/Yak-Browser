@@ -53,6 +53,16 @@
         app:summaryOn="@string/clock_top_left_on"
         app:title="@string/clock_top_left_title" />
 
+    <!-- Only shown while "Move clock" is on: which top corner it nests
+         into (visibility driven in SettingsActivity.SettingsFragment). -->
+    <ListPreference
+        app:defaultValue="left"
+        app:entries="@array/clock_side_entries"
+        app:entryValues="@array/clock_side_values"
+        app:key="clock_side"
+        app:title="@string/clock_side_title"
+        app:useSimpleSummaryProvider="true" />
+
     <SwitchPreferenceCompat
         app:defaultValue="false"
         app:key="enlarge_bottom_bar"

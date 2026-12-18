@@ -59,9 +59,12 @@
     <string name="navigation_bar_title">Keep navigation bar visible</string>
     <string name="navigation_bar_off">Navigation bar hides during play; swipe to reveal it</string>
     <string name="navigation_bar_on">Android navigation buttons or gesture bar stay visible</string>
-    <string name="clock_top_left_title">Clock top-left</string>
+    <string name="clock_top_left_title">Move clock</string>
     <string name="clock_top_left_off">Clock stays in the bottom-right corner</string>
-    <string name="clock_top_left_on">Clock moves to the top-left (portrait only — landscape unchanged)</string>
+    <string name="clock_top_left_on">Clock moves to the top-left or top-right (portrait only — landscape unchanged)</string>
+    <string name="clock_side_title">Clock side</string>
+    <string name="clock_side_left">Left</string>
+    <string name="clock_side_right">Right</string>
     <string name="enlarge_bottom_bar_title">Enlarge bottom bar</string>
     <string name="enlarge_bottom_bar_off">Items bar is not enlarged</string>
     <string name="enlarge_bottom_bar_on" formatted="false">Items bar enlarges up to ~18% for easier taps (portrait only — landscape unchanged)</string>
@@ -151,5 +154,13 @@
     <string-array name="orientation_lock_mode_values" translatable="false">
         <item>portrait</item>
         <item>landscape</item>
+    </string-array>
+    <string-array name="clock_side_entries">
+        <item>@string/clock_side_left</item>
+        <item>@string/clock_side_right</item>
+    </string-array>
+    <string-array name="clock_side_values" translatable="false">
+        <item>left</item>
+        <item>right</item>
     </string-array>
 </resources>

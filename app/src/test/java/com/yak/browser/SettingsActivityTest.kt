@@ -144,6 +144,24 @@ class SettingsActivityTest {
     }
 
     @Test
+    fun clockSideChoiceShowsOnlyWhileMoveClockIsOn() {
+        val fragment = openSettings()
+        val prefs = PreferenceManager.getDefaultSharedPreferences(application)
+        val clock = fragment.findPreference<SwitchPreferenceCompat>(AppPreferences.KEY_CLOCK_TOP_LEFT)!!
+        val side = fragment.findPreference<ListPreference>(AppPreferences.KEY_CLOCK_SIDE)!!
+        assertFalse(clock.isChecked)
+        assertFalse("side choice must hide while Move clock is off", side.isVisible)
+        prefs.edit().putBoolean(AppPreferences.KEY_CLOCK_TOP_LEFT, true).commit()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue("side choice must show once Move clock is on", side.isVisible)
+        side.value = AppPreferences.CLOCK_SIDE_RIGHT
+        assertEquals(AppPreferences.CLOCK_SIDE_RIGHT, AppPreferences.clockSide(application))
+        prefs.edit().putBoolean(AppPreferences.KEY_CLOCK_TOP_LEFT, false).commit()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(side.isVisible)
+    }
+
+    @Test
     fun mergedAlertSwitchPreservesLegacyDisabledChoicesAndCanEnableWithoutHiddenGate() {
         val prefs = PreferenceManager.getDefaultSharedPreferences(application)
         for (oldMaster in listOf(false, true)) for (oldArrival in listOf(false, true)) {

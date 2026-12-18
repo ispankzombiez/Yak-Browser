@@ -12,7 +12,7 @@ An unofficial Android app for [Yakkamon](https://yakkamon.com/) built with Kotli
 - **Top vs bottom battles**: An optional portrait layout places your team below the enemy team; changes apply during preparation or the next battle if combat has started
 - **Tabbed settings**: Main contains display/game options; Notifications contains alert controls; Languages selects the app language
 - **App languages**: English, Spanish, Simplified Chinese, Japanese, Dutch, or System default for YakBrowser menus, dialogs, and notifications; the game language is unchanged
-- **Customizable portrait HUD**: Optional Clock top-left and Enlarge bottom bar settings
+- **Customizable portrait HUD**: Optional Move clock (top-left or top-right) and Enlarge bottom bar settings
 - **Independent Android bars**: Keep the status bar, navigation bar, both, or neither visible; both toggles default off, with swipe-to-reveal in fullscreen
 - **Optional Keep screen on**: Prevent the screen from sleeping during play when enabled
 - **Notification controls**: Opt-in master switch, per-zone "Only full" alerts with a seconds/minutes/hours advance offset, or repeating "Only X number" arrival alerts; permission status, optional exact alarm timing, and a test notification. Farm and battle reminders are no longer sent.

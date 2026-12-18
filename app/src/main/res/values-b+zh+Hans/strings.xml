@@ -58,9 +58,12 @@
     <string name="navigation_bar_title">保持导航栏可见</string>
     <string name="navigation_bar_off">游玩时隐藏导航栏，滑动可显示</string>
     <string name="navigation_bar_on">始终显示 Android 导航按钮或手势栏</string>
-    <string name="clock_top_left_title">时钟移至左上角</string>
+    <string name="clock_top_left_title">移动时钟</string>
     <string name="clock_top_left_off">时钟保持在右下角</string>
-    <string name="clock_top_left_on">将时钟移至左上角（仅限竖屏，横屏不变）</string>
+    <string name="clock_top_left_on">时钟会移到左上角或右上角（仅限竖屏，横屏不变）</string>
+    <string name="clock_side_title">时钟位置</string>
+    <string name="clock_side_left">左</string>
+    <string name="clock_side_right">右</string>
     <string name="enlarge_bottom_bar_title">放大底部栏</string>
     <string name="enlarge_bottom_bar_off">不放大道具栏</string>
     <string name="enlarge_bottom_bar_on" formatted="false">将道具栏放大最多约 18%，便于点击（仅限竖屏，横屏不变）</string>
@@ -150,5 +153,13 @@
     <string-array name="orientation_lock_mode_values" translatable="false">
         <item>portrait</item>
         <item>landscape</item>
+    </string-array>
+    <string-array name="clock_side_entries">
+        <item>@string/clock_side_left</item>
+        <item>@string/clock_side_right</item>
+    </string-array>
+    <string-array name="clock_side_values" translatable="false">
+        <item>left</item>
+        <item>right</item>
     </string-array>
 </resources>

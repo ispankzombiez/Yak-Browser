@@ -763,6 +763,7 @@ test('HUD and scaled popup writes settle together and still handle later game mu
     () => mutate('childList'),
     () => mutate('characterData'),
     () => mutate('attributes', 'data-yak-clock-tl'),
+    () => mutate('attributes', 'data-yak-clock-side'),
     () => mutate('attributes', 'data-yak-bar-lg'),
     () => events.load(),
     () => windowEvents.resize()
@@ -1209,4 +1210,81 @@ test('bottom action row fit skips rows that reflow instead of scaling them', () 
   assert.ok(pass.indexOf('clearRow(row)') < pass.indexOf("flexWrap !== 'nowrap'"),
     'stale zoom/gap styles would survive the guard');
   assert.ok(pass.includes('MIN_ZOOM = 0.5'), 'unexpected MIN_ZOOM');
+});
+
+test('overworld top HUD drops the resource stack below the title row in portrait', () => {
+  const start = source.indexOf('  /* 4e. Overworld top HUD');
+  assert.ok(start > -1, 'top-HUD section missing');
+  const end = source.indexOf('  /* 5. Portrait-native', start);
+  assert.ok(end > start, 'top-HUD section not followed by section 5');
+  let style;
+  vm.runInNewContext(source.slice(start, end), {
+    document: {
+      getElementById: () => null,
+      createElement: () => ({}),
+      head: { appendChild: node => { style = node.textContent; } }
+    }
+  });
+  assert.ok(style.includes('@media (orientation: portrait) and (max-width: 639.98px)'));
+  // Scoped to the overworld stack only: inside the safe-area HUD layer, off
+  // the battle HUD (whose layer carries the same inset-safe-area class), and
+  // keyed on the stack's own class combination.
+  assert.ok(style.includes('.fixed[class*="inset-safe-area"]:not([data-yak-battle-hud])'));
+  assert.ok(style.includes('[class~="top-3"][class~="right-3"][class~="flex-col"] {'));
+  assert.ok(style.includes('top: 64px !important;'));
+  // Install guard: a second injection must be a no-op.
+  assert.ok(source.slice(start, end).includes("getElementById('yak-world-top-hud')"));
+
+  // Move-clock title slide: left mode pushes the cluster right, right mode
+  // slides it left; Tailwind v4's centring lives in the CSS `translate`
+  // property, so both rules must reset translate (transform alone is not
+  // enough — verified live on device).
+  const title = '[class~="top-1.5"][class~="left-1/2"]';
+  assert.ok(style.includes('html[data-yak-clock-tl][data-yak-clock-side="left"]'));
+  assert.ok(style.includes('html[data-yak-clock-tl][data-yak-clock-side="right"]'));
+  const leftRule = style.slice(style.indexOf('[data-yak-clock-side="left"]'), style.indexOf('[data-yak-clock-side="right"]'));
+  assert.ok(leftRule.includes('right: 36px !important;'), 'left mode must push the title cluster right');
+  assert.ok(leftRule.includes('translate: none !important;'), 'left mode must cancel -translate-x-1/2');
+  const rightRule = style.slice(style.indexOf('[data-yak-clock-side="right"]'), style.indexOf('div.absolute.top-full'));
+  assert.ok(rightRule.includes('left: 36px !important;'), 'right mode must slide the title cluster left');
+  assert.ok(rightRule.includes('translate: none !important;'), 'right mode must cancel -translate-x-1/2');
+  assert.ok(style.includes(title), 'title-cluster selectors missing');
+
+  // The inbox dropdown ("Ready to come out!" bubble) drops below the whole
+  // stack: right-pinned to the inbox wrapper (never off-screen in left mode)
+  // and pushed under the stack (bottom y=170) — clear in left, right and
+  // clock-off modes alike, so this rule is not gated on the clock attrs.
+  const popup = style.slice(style.indexOf('div.absolute.top-full'));
+  assert.ok(popup.includes('right: 0 !important;'), 'popup must pin right of the inbox wrapper');
+  assert.ok(popup.includes('margin-top: 131px !important;'), 'popup must drop below the resource stack');
+  assert.ok(!style.slice(style.indexOf('div.absolute.top-full')).includes('data-yak-clock-tl'),
+    'popup dodge applies with the clock setting off too');
+});
+
+test('clock row nests into the chosen top corner at screen y=14, level with the title', () => {
+  const clock = fs.readFileSync(
+    path.join(__dirname, '..', '..', 'main', 'assets', 'portrait-clock-fix.js'), 'utf8');
+  // The GROUP offset is in zoom-local units; the app's portrait zoom is 0.78,
+  // so 17.95 local renders at exactly 14 screen px — the top row the location
+  // title occupies (panel y=14..63) — with section 4e sliding the title
+  // cluster aside for it and dropping the resource stack to y=72 below.
+  const top = /top: ([\d.]+)px !important/.exec(clock);
+  assert.ok(top, 'clock GROUP top missing');
+  assert.ok(Math.abs(parseFloat(top[1]) * 0.78 - 14) < 0.05,
+    'clock row is no longer at screen y=14 in the title row');
+  // Only while the opt-in attribute is set, portrait only.
+  assert.ok(clock.includes("html[data-yak-clock-tl] ' + GROUP"));
+  assert.ok(clock.includes("'@media (orientation: portrait) {'"));
+  // Side-aware: base rule nests left (5.13 local = 4 screen), the right-mode
+  // override swaps to right: 5.13; the inner scale grows inward from the
+  // anchored corner (top left / top right) so it never leaves the screen.
+  assert.ok(clock.includes("'    left: 5.13px !important;'"));
+  assert.ok(clock.includes('html[data-yak-clock-tl][data-yak-clock-side="right"]'));
+  assert.ok(clock.includes("'    right: 5.13px !important;'"));
+  assert.ok(clock.includes("'    transform: scale(1.2) !important;'"));
+  assert.ok(clock.includes("'    transform-origin: top left !important;'"));
+  assert.ok(clock.includes("'    transform-origin: top right !important;'"));
+  // The gear button stays bottom-right (fixed, not moved with the row).
+  assert.ok(clock.includes("'    position: fixed !important;'"));
+  assert.ok(clock.includes("'    bottom: 10.26px !important;'"));
 });

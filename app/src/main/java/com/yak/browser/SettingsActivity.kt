@@ -201,6 +201,10 @@ class SettingsActivity : AppCompatActivity() {
                 findPreference<SwitchPreferenceCompat>(key)?.isChecked =
                     AppPreferences.isOrientationLockEnabled(requireContext())
             }
+            if (key == AppPreferences.KEY_CLOCK_TOP_LEFT) {
+                findPreference<Preference>(AppPreferences.KEY_CLOCK_SIDE)?.isVisible =
+                    AppPreferences.isClockTopLeft(requireContext())
+            }
             if (key in listOf(
                     AppPreferences.KEY_PUSH_NOTIFICATIONS_ENABLED,
                     AppPreferences.KEY_ZONE_ALERT_MODE,
@@ -338,6 +342,11 @@ class SettingsActivity : AppCompatActivity() {
                     else -> R.xml.root_preferences
                 }, rootKey
             )
+
+            // "Clock side" (Left/Right) only exists while "Move clock" is on;
+            // the change listener below keeps it in sync live.
+            findPreference<Preference>(AppPreferences.KEY_CLOCK_SIDE)?.isVisible =
+                AppPreferences.isClockTopLeft(requireContext())
 
             for (key in listOf(AppPreferences.KEY_ZONE_ALERT_COUNT, AppPreferences.KEY_ZONE_ALERT_OFFSET)) {
                 findPreference<EditTextPreference>(key)?.apply {

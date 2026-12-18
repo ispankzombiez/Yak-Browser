@@ -1115,7 +1115,7 @@
       yakWindowObserver = new MutationObserver(yakFitWindows);
       yakWindowObserver.observe(document, {
         childList: true, subtree: true, characterData: true, attributes: true,
-        attributeFilter: ['class', 'style', 'data-yak-clock-tl', 'data-yak-bar-lg']
+        attributeFilter: ['class', 'style', 'data-yak-clock-tl', 'data-yak-clock-side', 'data-yak-bar-lg']
       });
       if (typeof ResizeObserver === 'function') {
         yakWindowSizes = new ResizeObserver(yakFitWindows);
@@ -1268,6 +1268,101 @@
   // Fit the HUD and every popup in the same pre-paint mutation delivery.
   yakWatchWindows(yakFitBottomBar);
   yakWatchWindows(yakFitActionRow);
+
+  /* 4e. Overworld top HUD: keep the title row and the resource stack apart -- */
+  // The overworld packs three clusters onto the top of a 384px portrait
+  // screen: the centred location title with the inbox button hanging off its
+  // right edge (`absolute top-0 left-full`) and the home button hanging off
+  // its left (`absolute top-0 right-full`), the resource stack at
+  // `top-3 right-3` with the level badge hanging off its left side
+  // (`absolute top-1/2 left-0 -translate-x-full`), and — only while
+  // "Move clock" is on — the clock/weather group (portrait-clock-fix.js),
+  // which nests into the top-left or top-right corner per the side setting.
+  // Landscape keeps them far apart; at portrait width they interlock.
+  // Measured on device (layout px, before any fix):
+  //
+  //   title button   x=98..287  y=14..63  (panel art to y=41)
+  //   inbox button   x=292..322 y=14..41
+  //   resource stack x=278..368 y=20..118, level badge x=248..278 y=18..52
+  //
+  //   level badge over the title panel: 30x38
+  //   inbox button over the first pill: 30x21
+  //   title panel over the first pill:   9x21
+  //
+  // Two moves, both scoped to this screen:
+  //   1) the resource stack drops below the title row: `top: 64px` puts
+  //      the first pill at y=72 and the level badge at y=70..104 — clear
+  //      of the title button (bottom y=63) and the inbox button (bottom
+  //      y=41), and clear of the moved clock row either way: the clock
+  //      group keeps the top row (y=14..42, portrait-clock-fix.js), so
+  //      the stack sits under it in both side modes.
+  //   2) with the clock moved, the title cluster slides aside for it:
+  //      side=left pushes the cluster right (`right: 36px`, measured
+  //      title x=155..344, home button at x=119 just clear of the clock
+  //      row ending x=113) so the clock nestles into the top-left
+  //      corner; side=right slides it left (`left: 36px`, measured
+  //      title x=40..229, inbox ending x=265 just clear of the clock
+  //      row starting x=272) so the clock owns the top-right corner and
+  //      the title sits naturally left-of-centre instead of being
+  //      pushed right. Tailwind v4 centres the cluster with the CSS
+  //      `translate` property, so both rules reset `translate` (and
+  //      `transform`) to none — resetting transform alone leaves
+  //      `-translate-x-1/2` in place (verified live: the cluster stayed
+  //      centred until `translate: none` was added).
+  //   3) the inbox dropdown (the white "Ready to come out!" bubble that
+  //      hangs off the inbox button via `div.absolute.top-full` +
+  //      `left-1/2` + `mt-2.5`) drops below the whole stack: its natural
+  //      spot (y=56..101) sits on the level badge, the first resource
+  //      pill and the title's edge — measured live in both side modes.
+  //      `right: 0` pins its right edge to the inbox wrapper (never past
+  //      the screen edge — in left mode the inbox sits at x=350..380,
+  //      so `left-1/2` would hang it off-screen) and `margin-top: 131px`
+  //      lands it at y=177..222, under the dropped stack (bottom y=170)
+  //      and above the bottom rail (top y=255), clear in every mode —
+  //      left, right and clock-off (verified live over CDP). Not gated
+  //      on the clock attributes: the stack drop is unconditional, so
+  //      the bubble must dodge it either way.
+  // The selector is scoped off the battle HUD — its layer carries the
+  // same `inset-safe-area` class — and keys on each element's own class
+  // combination (the stack's `top-3 right-3 flex-col`, the title's
+  // `top-1.5 left-1/2`), which match exactly one element on this
+  // screen; a site rename simply drops the rule and the game renders
+  // its own layout, never worse than before.
+  (function () {
+    if (document.getElementById('yak-world-top-hud')) return;
+    var st = document.createElement('style');
+    st.id = 'yak-world-top-hud';
+    st.textContent = [
+      '@media (orientation: portrait) and (max-width: 639.98px) {',
+      '  .fixed[class*="inset-safe-area"]:not([data-yak-battle-hud])',
+      '    [class~="top-3"][class~="right-3"][class~="flex-col"] {',
+      '    top: 64px !important;',
+      '  }',
+      '  html[data-yak-clock-tl][data-yak-clock-side="left"]',
+      '    .fixed[class*="inset-safe-area"]:not([data-yak-battle-hud])',
+      '    [class~="top-1.5"][class~="left-1/2"] {',
+      '    left: auto !important;',
+      '    right: 36px !important;',
+      '    transform: none !important;',
+      '    translate: none !important;',
+      '  }',
+      '  html[data-yak-clock-tl][data-yak-clock-side="right"]',
+      '    .fixed[class*="inset-safe-area"]:not([data-yak-battle-hud])',
+      '    [class~="top-1.5"][class~="left-1/2"] {',
+      '    left: 36px !important;',
+      '    transform: none !important;',
+      '    translate: none !important;',
+      '  }',
+      '  .fixed[class*="inset-safe-area"]:not([data-yak-battle-hud])',
+      '    [class~="top-1.5"][class~="left-1/2"] div.absolute.top-full {',
+      '    left: auto !important;',
+      '    right: 0 !important;',
+      '    margin-top: 131px !important;',
+      '  }',
+      '}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(st);
+  })();
 
   /* 5. Portrait-native windows: stack columns, reveal the hidden pane ------- */
   // These windows are two-column layouts designed for landscape widths. Below

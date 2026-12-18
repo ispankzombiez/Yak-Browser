@@ -65,11 +65,20 @@ object AppPreferences {
 
     /**
      * When true, the site's clock group (clock pill + the two icons in the
-     * bottom-right corner) is moved to the top-left corner — portrait
-     * screens only; landscape is never affected. Default false: the clock
-     * stays where the site puts it.
+     * bottom-right corner) is moved into a top corner of the screen —
+     * left or right per [KEY_CLOCK_SIDE] — portrait screens only;
+     * landscape is never affected. Default false: the clock stays where
+     * the site puts it.
      */
     const val KEY_CLOCK_TOP_LEFT = "clock_top_left"
+
+    /**
+     * Which top corner the moved clock nests into while [KEY_CLOCK_TOP_LEFT]
+     * is on: [CLOCK_SIDE_LEFT] (default) or [CLOCK_SIDE_RIGHT].
+     */
+    const val KEY_CLOCK_SIDE = "clock_side"
+    const val CLOCK_SIDE_LEFT = "left"
+    const val CLOCK_SIDE_RIGHT = "right"
 
     /** Enlarges the portrait items bar independently of the clock. Default false. */
     const val KEY_ENLARGE_BOTTOM_BAR = "enlarge_bottom_bar"
@@ -187,6 +196,13 @@ object AppPreferences {
     fun isClockTopLeft(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(KEY_CLOCK_TOP_LEFT, false)
+
+    /** Sanitised to [CLOCK_SIDE_LEFT]/[CLOCK_SIDE_RIGHT]; anything else reads as left. */
+    fun clockSide(context: Context): String {
+        val side = PreferenceManager.getDefaultSharedPreferences(context)
+            .getString(KEY_CLOCK_SIDE, CLOCK_SIDE_LEFT)
+        return if (side == CLOCK_SIDE_RIGHT) CLOCK_SIDE_RIGHT else CLOCK_SIDE_LEFT
+    }
 
     fun isEnlargeBottomBar(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context)

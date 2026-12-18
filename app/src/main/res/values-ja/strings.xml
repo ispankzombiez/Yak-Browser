@@ -58,9 +58,12 @@
     <string name="navigation_bar_title">ナビゲーションバーを表示</string>
     <string name="navigation_bar_off">プレイ中は非表示にします。スワイプで表示できます</string>
     <string name="navigation_bar_on">Android のナビゲーションボタンまたはジェスチャーバーを常に表示します</string>
-    <string name="clock_top_left_title">時計を左上に移動</string>
+    <string name="clock_top_left_title">時計を移動</string>
     <string name="clock_top_left_off">時計を右下に表示します</string>
-    <string name="clock_top_left_on">時計を左上に移動します（縦画面のみ。横画面は変更しません）</string>
+    <string name="clock_top_left_on">時計を左上または右上に移動します（縦画面のみ。横画面は変更しません）</string>
+    <string name="clock_side_title">時計の位置</string>
+    <string name="clock_side_left">左</string>
+    <string name="clock_side_right">右</string>
     <string name="enlarge_bottom_bar_title">下部バーを拡大</string>
     <string name="enlarge_bottom_bar_off">アイテムバーを拡大しません</string>
     <string name="enlarge_bottom_bar_on" formatted="false">アイテムバーを最大約 18% 拡大してタップしやすくします（縦画面のみ。横画面は変更しません）</string>
@@ -150,5 +153,13 @@
     <string-array name="orientation_lock_mode_values" translatable="false">
         <item>portrait</item>
         <item>landscape</item>
+    </string-array>
+    <string-array name="clock_side_entries">
+        <item>@string/clock_side_left</item>
+        <item>@string/clock_side_right</item>
+    </string-array>
+    <string-array name="clock_side_values" translatable="false">
+        <item>left</item>
+        <item>right</item>
     </string-array>
 </resources>

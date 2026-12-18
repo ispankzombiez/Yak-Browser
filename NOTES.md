@@ -617,17 +617,18 @@ Landscape retains the site's side-by-side layout.
 
 ### Portrait HUD settings - independent clock position and bottom-bar size
 
-Two independent, opt-in, portrait-only settings: **Clock top-left** moves the
-clock; **Enlarge bottom bar** controls item-bar enlargement. Both dormant CSS assets
+Two independent, opt-in, portrait-only settings: **Move clock** moves the
+clock into a top corner (Left or Right, chosen in a sub-option shown while
+the toggle is on); **Enlarge bottom bar** controls item-bar enlargement. Both dormant CSS assets
 are injected with the beta guard (`betaGuardEffective()` in MainActivity)
-and use separate `data-yak-clock-tl` / `data-yak-bar-lg` attributes on `<html>`.
+and use separate `data-yak-clock-tl` (+ `data-yak-clock-side`) / `data-yak-bar-lg` attributes on `<html>`.
 MainActivity applies both saved values at document-start and updates them on
 resume without reloading. Both default to **false**; landscape is unchanged.
 The bar setting reuses `enlarge_bottom_bar`, preserving any previously saved
 independent value rather than inheriting the clock setting.
 
-**Clock top-left** (`assets/portrait-clock-fix.js`, attr
-`data-yak-clock-tl`, pref `clock_top_left`)
+**Move clock** (`assets/portrait-clock-fix.js`, attrs
+`data-yak-clock-tl` + `data-yak-clock-side`, prefs `clock_top_left` + `clock_side`)
 
 - Structure: GROUP = `div.absolute.bottom-3.right-3.flex.items-center`;
   children = INNER `div.flex.items-center` (clock pill + the two icon
@@ -645,11 +646,19 @@ independent value rather than inheriting the clock setting.
      applied it after the HUD was already visible, causing a size/position
      jump. All lengths are in GROUP's LOCAL units (screen px / 0.78).
 - Geometry (S24 Ultra, CSS 384x832), validated live over CDP:
-  - GROUP fixed top 43.59 / left 5.13 -> renders 34/4 = the topmost
-    right pill's row (that pill measures `[278,34,90,32]`).
-  - INNER `scale(1.3465)` from top-left: natural ~23px row -> 31.5px =
-    the right pills' height (proportions kept, clock pill ~85 wide vs
-    their 90).
+  - GROUP fixed top 17.95, left or right 5.13 -> renders y=14 / x=4 from
+    the anchored edge: the top row, level with the location title
+    (panel y=14..63). Left mode nests the cluster top-left while section
+    4e of orientation-override.js slides the title cluster right
+    (`right: 36px`); right mode mirrors it (title slides to `left: 36px`,
+    clock owns the top-right above the resource stack, which 4e drops to
+    y=72 in both modes). The side attribute is missing-safe (defaults to
+    the base left placement).
+  - INNER `scale(1.2)` with transform-origin following the anchored
+    corner (top left / top right): natural ~23px row -> 28px, level with
+    the home/inbox buttons (27). A fixed origin grows the scaled row past
+    the screen edge in right mode (measured: rain icon to x=398 > 384),
+    hence the per-side origin.
   - Gear BUTTON keeps the chat bubble's footprint: width/height
     62.82/61.54 (renders 49x48), padding 15.38 (12), img 32.05x30.77
     (25x24), right 5.13 (4), bottom 10.26 (8) -> box at x331 = chat's x

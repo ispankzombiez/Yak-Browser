@@ -656,13 +656,15 @@ class MainActivity : AppCompatActivity() {
      */
     private fun portraitStateScript(): String {
         val clock = AppPreferences.isClockTopLeft(this)
+        val clockSide = AppPreferences.clockSide(this)
         val bar = AppPreferences.isEnlargeBottomBar(this)
         val battles = AppPreferences.isTopBottomBattles(this)
         return (
             "(function f(){var d=document.documentElement;" +
                 "if(!d){setTimeout(f,0);return;}" +
                 "try{" +
-                (if (clock) "d.setAttribute('data-yak-clock-tl','1');" else "d.removeAttribute('data-yak-clock-tl');") +
+                (if (clock) "d.setAttribute('data-yak-clock-tl','1');d.setAttribute('data-yak-clock-side','$clockSide');"
+                else "d.removeAttribute('data-yak-clock-tl');d.removeAttribute('data-yak-clock-side');") +
                 (if (bar) "d.setAttribute('data-yak-bar-lg','1');" else "d.removeAttribute('data-yak-bar-lg');") +
                 (if (battles) "d.setAttribute('data-yak-battle-tb','1');" else "d.removeAttribute('data-yak-battle-tb');") +
                 "}catch(e){console.warn('[YakBrowser] Could not apply portrait settings:',e);}})();"

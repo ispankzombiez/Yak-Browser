@@ -58,9 +58,12 @@
     <string name="navigation_bar_title">Navigatiebalk zichtbaar houden</string>
     <string name="navigation_bar_off">Verborgen tijdens het spelen; veeg om te tonen</string>
     <string name="navigation_bar_on">De Android-navigatieknoppen of gebarenbalk blijven zichtbaar</string>
-    <string name="clock_top_left_title">Klok linksboven</string>
+    <string name="clock_top_left_title">Klok verplaatsen</string>
     <string name="clock_top_left_off">De klok blijft rechtsonder</string>
-    <string name="clock_top_left_on">Verplaatst de klok naar linksboven (alleen staand; liggend ongewijzigd)</string>
+    <string name="clock_top_left_on">De klok verplaatst naar linksboven of rechtsboven (alleen staand; liggend ongewijzigd)</string>
+    <string name="clock_side_title">Zijde van de klok</string>
+    <string name="clock_side_left">Links</string>
+    <string name="clock_side_right">Rechts</string>
     <string name="enlarge_bottom_bar_title">Onderbalk vergroten</string>
     <string name="enlarge_bottom_bar_off">De voorwerpenbalk wordt niet vergroot</string>
     <string name="enlarge_bottom_bar_on" formatted="false">Vergroot de voorwerpenbalk tot ongeveer 18% voor makkelijker tikken (alleen staand; liggend ongewijzigd)</string>
@@ -151,5 +154,13 @@
     <string-array name="orientation_lock_mode_values" translatable="false">
         <item>portrait</item>
         <item>landscape</item>
+    </string-array>
+    <string-array name="clock_side_entries">
+        <item>@string/clock_side_left</item>
+        <item>@string/clock_side_right</item>
+    </string-array>
+    <string-array name="clock_side_values" translatable="false">
+        <item>left</item>
+        <item>right</item>
     </string-array>
 </resources>
