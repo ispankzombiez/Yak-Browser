@@ -1,4 +1,18 @@
 <resources>
+    <string-array name="whats_new_1_1_1">
+        <item>Renombra Reloj arriba a la izquierda a Mover reloj y elige Izquierda o Derecha para anclarlo en cualquier esquina superior</item>
+        <item>El reloj, el título de ubicación, la pila de recursos y el popup Listo para salir ya no se solapan</item>
+    </string-array>
+    <string-array name="whats_new_1_0_18">
+        <item>Responde una única pregunta sobre tu cuenta de Yakkamon la primera vez que abras la app</item>
+        <item>El Discord oficial, la documentación oficial y enlaces de ayuda están ahora en la pestaña Acerca de</item>
+        <item>Corrige diseños verticales en muchos menús y pantallas, incluido el constructor de equipos y las batallas</item>
+        <item>Nuevas alertas por bandeja: elige un objetivo opcional por bandeja descubierta con tiempo estimado</item>
+    </string-array>
+    <string-array name="whats_new_1_0_17">
+        <item>Muestra el botón del Codex y corrige el diálogo Etiquetas, la tarjeta del equipo y el feed del Centro de Entrenamiento en vertical</item>
+        <item>La tira de recompensas de copas ya no recorta el importe, y se eliminó el acceso de inicio de sesión obsoleto de Ajustes</item>
+    </string-array>
     <string-array name="whats_new_1_0_16">
         <item>Amplía la tarjeta del Yakkamon seleccionado en el equipo para ver más detalles en vertical</item>
         <item>Mejoras en los menús verticales y el texto superpuesto, con menos parpadeos al abrir menús</item>

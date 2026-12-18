@@ -23,7 +23,10 @@ object WhatsNew {
         "1.0.12" to R.array.whats_new_1_0_12,
         "1.0.14" to R.array.whats_new_1_0_14,
         "1.0.15" to R.array.whats_new_1_0_15,
-        "1.0.16" to R.array.whats_new_1_0_16
+        "1.0.16" to R.array.whats_new_1_0_16,
+        "1.0.17" to R.array.whats_new_1_0_17,
+        "1.0.18" to R.array.whats_new_1_0_18,
+        "1.1.1" to R.array.whats_new_1_1_1
     )
 
     /** Bullet points for everything newer than [lastSeenVersion], in order. */

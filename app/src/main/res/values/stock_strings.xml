@@ -1,4 +1,18 @@
 <resources>
+    <string-array name="whats_new_1_1_1">
+        <item>Rename Clock top-left to Move clock and pick Left or Right to nest it in either top corner</item>
+        <item>The clock, location title, resource stack and the Ready to come out popup never overlap now</item>
+    </string-array>
+    <string-array name="whats_new_1_0_18">
+        <item>Answer a one-time Yakkamon account question the first time you open the app</item>
+        <item>Official Discord, Official Docs and helper links are now in the About tab</item>
+        <item>Fix portrait layouts across many menus and screens, including the team builder and battles</item>
+        <item>New per-bin alerts: choose an optional target per discovered bin with estimated timing</item>
+    </string-array>
+    <string-array name="whats_new_1_0_17">
+        <item>Reveal the Codex button and fit the Tags dialog, squad card and Trainer Centre feed in portrait</item>
+        <item>Cup reward amounts no longer clip, and the obsolete Settings login shortcut is gone</item>
+    </string-array>
     <string-array name="whats_new_1_0_16">
         <item>Expand the selected Squad card in portrait to see more Yakkamon details</item>
         <item>Fix portrait menu layouts and overlapping text, and reduce flashing when menus open</item>

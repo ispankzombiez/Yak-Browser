@@ -1,4 +1,18 @@
 <resources>
+    <string-array name="whats_new_1_1_1">
+        <item>将“时钟移到左上”重命名为“移动时钟”，可选择左/右，放置在任意顶角</item>
+        <item>时钟、地点标题、资源堆和“准备出来了”弹窗不再重叠</item>
+    </string-array>
+    <string-array name="whats_new_1_0_18">
+        <item>首次启动时可一次性回答关于 Yakkamon 账户的问题</item>
+        <item>官方 Discord、官方文档和助手链接现已位于“关于”标签页</item>
+        <item>修复包括队伍编辑器和对战在内的多个界面的竖屏布局</item>
+        <item>新增按资源箱提醒：可为每个发现的资源箱单独设置目标和预计时间</item>
+    </string-array>
+    <string-array name="whats_new_1_0_17">
+        <item>重新显示图鉴按钮，修复标签对话框、队伍卡片和训练家中心信息流的竖屏布局</item>
+        <item>修复杯子奖励金额被裁切的问题，并移除设置中过时的登录快捷方式</item>
+    </string-array>
     <string-array name="whats_new_1_0_16">
         <item>在竖屏下展开队伍中所选Yakkamon的卡片，查看更多详情</item>
         <item>修复竖屏菜单布局和文字重叠问题，减少打开菜单时的闪烁</item>

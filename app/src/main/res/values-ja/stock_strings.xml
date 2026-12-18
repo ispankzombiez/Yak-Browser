@@ -1,4 +1,18 @@
 <resources>
+    <string-array name="whats_new_1_1_1">
+        <item>「時計を左上」を「時計を移動」に改名し、左/右を選んでどちらの上隅にも配置できます</item>
+        <item>時計・ロケーションタイトル・リソーススタック・出て来る準備完了のポップアップが重なりなくなりました</item>
+    </string-array>
+    <string-array name="whats_new_1_0_18">
+        <item>初回起動時にヤッカモンアカウントについての確認に一度だけ回答できます</item>
+        <item>公式Discord・公式ドキュメント・ヘルパーのリンクをAboutタブに追加しました</item>
+        <item>チームビルダーやバトルを含む多くの画面とメニューの縦画面配置を修正しました</item>
+        <item>新しい箱ごとアラート：見つかった箱ごとに任意の目標と推定時間を設定できます</item>
+    </string-array>
+    <string-array name="whats_new_1_0_17">
+        <item>縦画面でコデックスボタンを再表示し、タグダイアログ・チームカード・トレーナーセンターのフィードの配置を修正しました</item>
+        <item>カップ報酬の金額が切れる問題を修正し、設定内の古いログインボタンを削除しました</item>
+    </string-array>
     <string-array name="whats_new_1_0_16">
         <item>縦画面で選択中のチームのYakkamonカードを拡大し、詳細を見やすくしました</item>
         <item>縦画面のメニュー配置と文字の重なりを修正し、メニューを開く際のちらつきを軽減しました</item>

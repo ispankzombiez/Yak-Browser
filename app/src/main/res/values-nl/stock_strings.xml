@@ -1,4 +1,18 @@
 <resources>
+    <string-array name="whats_new_1_1_1">
+        <item>Hernoem Klok linksboven naar Verplaats klok en kies Links of Rechts om hem in elke bovenhoek te plaatsen</item>
+        <item>De klok, de locatietitel, de voorraadstapel en de witte popup overlappen niet meer</item>
+    </string-array>
+    <string-array name="whats_new_1_0_18">
+        <item>Beantwoord bij de eerste start eenmalig een vraag over je Yakkamon-account</item>
+        <item>Officiële Discord, officiële documentatie en hulplinks staan nu in het tabblad Over</item>
+        <item>Portretindelingen in veel menu\'s en schermen verbeterd, waaronder teambuilder en gevechten</item>
+        <item>Nieuwe meldingen per bak: kies een optioneel doel per gevonden bak met geschatte tijd</item>
+    </string-array>
+    <string-array name="whats_new_1_0_17">
+        <item>Toon de Codex-knop en repareer het Tags-venster, de Squad-kaart en de Trainer Centre-feed in portretstand</item>
+        <item>De bekerbeloningsstrook knipt het bedrag niet meer af; de verouderde login-snelkoppeling in Instellingen is weg</item>
+    </string-array>
     <string-array name="whats_new_1_0_16">
         <item>Vergroot de geselecteerde Squad-kaart in portretstand om meer Yakkamon-details te zien</item>
         <item>Verbeterde menu-indeling en overlappende tekst in portretstand, met minder geflikker bij het openen</item>
